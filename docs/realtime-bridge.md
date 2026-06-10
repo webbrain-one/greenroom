@@ -44,6 +44,21 @@ def build_context(slug: str) -> str:
 
 岗位切换 = 换 slug 重读，不需要在工具里硬编码任何一套口径。红线解析规则见 `docs/workspace-spec.md` 的 claims.md 契约。
 
+## 控制台内置实时助手与后端协议
+
+`app/greenroom.html` 的「实时助手」视图是一个通用提词客户端：双引擎转写（本地 FunASR WebSocket 优先、回退 Chrome Web Speech）、手动/静音自动触发、流式渲染（【这么起】起手句高亮、加粗要点、⚠️ 口径行）、追加快捷指令、手动打字兜底。它连接一个**你自己跑的本地后端**（默认 `http://127.0.0.1:8765`，可在界面里改），后端实现两个接口即可：
+
+```
+GET /config
+→ {"has_key": true, "model": "deepseek-chat", "personas": {"<key>": "<显示名>", ...}}
+
+POST /api/answer        # body 为 JSON 字符串；客户端不带自定义 header（CORS 简单请求，免预检）
+  {"question": "...", "persona": "<key>", "detail": "brief|detail", "history": [{role, content}, ...]}
+→ 流式 text/plain（直接 write 模型增量文本）
+```
+
+后端责任：按本文上方契约从工作台组装 system prompt（红线 + 逐字稿），代理模型流式接口、藏 key。响应头带 `Access-Control-Allow-Origin: *`；建议同时实现 `OPTIONS`（204 + CORS 头）兼容带 JSON header 的客户端。转写若用本地 FunASR：WebSocket 端口 8766，客户端发 `start` 后推 16kHz 单声道 Int16 PCM，服务端回 `{"text": "增量文本"}`。
+
 ## 实现建议（来自一个真实的自建提词器）
 
 - **手动触发优于 VAD 自动触发**：外放场景下自动触发会把自己的声音也当成问题。

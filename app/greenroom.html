@@ -232,6 +232,75 @@ body.quickref .qcard{padding:15px 20px}
 .method-note{max-width:760px;margin-top:26px;background:var(--card);border:1px solid var(--line-soft);border-radius:16px;padding:22px 26px;font-size:14px;color:var(--ink-2);line-height:2}
 .method-note b{color:var(--ink)}
 
+/* ---------- live（实时助手）---------- */
+#v-live{padding-bottom:88px}
+.lv-warnbar{display:none;align-items:center;gap:9px;background:#fbf2ef;border:1px solid var(--live);color:var(--live);border-radius:12px;padding:10px 15px;margin-bottom:16px;font-size:13.5px}
+.lv-warnbar.show{display:flex}
+.lv-prompter{background:var(--card);border:1px solid var(--line-soft);border-radius:20px;padding:20px 24px 22px;box-shadow:0 10px 34px rgba(20,19,16,.05);position:sticky;top:72px;z-index:10}
+.lv-meta{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding-bottom:13px;margin-bottom:15px;border-bottom:1px solid var(--line-soft)}
+.lv-stat{display:flex;align-items:center;gap:7px;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.lv-dot{width:9px;height:9px;border-radius:50%;background:var(--ink-3);flex:none}
+.lv-dot.live{background:var(--live);animation:lvpulse 1.6s var(--ease) infinite}
+.lv-dot.busy{background:var(--warn)}
+@keyframes lvpulse{0%{box-shadow:0 0 0 0 rgba(180,69,58,.4)}70%{box-shadow:0 0 0 7px rgba(180,69,58,0)}100%{box-shadow:0 0 0 0 rgba(180,69,58,0)}}
+.lv-tag{font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);background:rgba(20,19,16,.05);border-radius:6px;padding:3px 8px}
+.lv-hint{margin-left:auto;font-size:12px;color:var(--ink-3)}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--ink-2);background:var(--card)}
+.lv-question{font-size:14px;color:var(--ink-2);line-height:1.45;margin-bottom:13px;min-height:20px}
+.lv-qlabel{font:600 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-right:7px}
+.lv-answer{font-size:var(--answer-size,20px);line-height:1.55;color:var(--ink);white-space:pre-wrap;word-break:break-word;min-height:1.5em}
+.lv-answer .lv-ph{color:var(--ink-3);font-size:14px}
+.lv-answer .lead{display:inline-block;font-weight:700;background:linear-gradient(transparent 60%,rgba(180,69,58,.18) 60%)}
+.lv-answer .warn{color:var(--live);font-weight:600;font-size:.72em}
+.lv-answer.streaming::after{content:'▍';color:var(--live);animation:lvblink 1s steps(2) infinite;font-size:.8em}
+@keyframes lvblink{50%{opacity:0}}
+.lv-quick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line-soft)}
+.lv-qklabel{font:600 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-right:2px}
+.lv-qk{border:1px solid var(--line-soft);background:var(--card);border-radius:999px;padding:5px 13px;font:500 12.5px var(--sans);color:var(--ink-2);cursor:pointer;transition:.12s var(--ease)}
+.lv-qk:hover{border-color:var(--ink);color:var(--ink)}
+.lv-scribe{margin-top:18px;background:var(--card);border:1px solid var(--line-soft);border-radius:16px;overflow:hidden}
+.lv-scribe-h{display:flex;align-items:center;gap:9px;padding:11px 16px;border-bottom:1px solid var(--line-soft);background:rgba(20,19,16,.015)}
+.lv-scribe-h .t{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.lv-scribe-h .sub{font-size:11.5px;color:var(--ink-3)}
+.lv-vu{margin-left:auto;width:54px;height:7px;background:rgba(20,19,16,.08);border-radius:4px;overflow:hidden;flex:none}
+.lv-vu i{display:block;height:100%;width:0;background:var(--ok);border-radius:4px;transition:width .07s}
+.lv-scribe-body{padding:13px 16px;max-height:150px;overflow-y:auto;font-size:14px;line-height:1.6;color:var(--ink-2)}
+.lv-scribe-body .committed{color:var(--ink-3)}
+.lv-scribe-body .pending{color:var(--ink);background:rgba(180,69,58,.08);border-radius:3px;padding:0 2px}
+.lv-scribe-body .interim{color:var(--ink-3);font-style:italic}
+.lv-askline{display:flex;align-items:center;gap:9px;border-top:1px solid var(--line-soft);padding:9px 13px}
+.lv-askline input{flex:1;border:0;background:transparent;font:inherit;font-size:13.5px;color:var(--ink)}
+.lv-askline input:focus{outline:none}
+.lv-audio{margin-top:14px;background:var(--card);border:1px solid var(--line-soft);border-radius:14px;overflow:hidden}
+.lv-audio summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:12px 16px;font:600 12.5px var(--sans);color:var(--ink-2)}
+.lv-audio summary::-webkit-details-marker{display:none}
+.lv-audio .body{padding:2px 18px 16px;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.lv-audio .body ol{margin:6px 0 0 18px}
+.lv-audio .body li{margin-bottom:6px}
+.lv-audio .body code{font-family:var(--mono);font-size:12px;background:rgba(20,19,16,.05);padding:1px 6px;border-radius:5px}
+.lv-audio .body .danger{color:var(--live);font-weight:600}
+.lv-offline{margin-top:14px;border:1.5px dashed var(--hatch);border-radius:14px;padding:16px 18px;font-size:13.5px;color:var(--ink-2)}
+.lv-offline b{color:var(--ink)}
+.lv-offline input{font:inherit;font-size:12.5px;font-family:var(--mono);border:1px solid var(--line-soft);border-radius:8px;padding:5px 9px;background:var(--card);color:var(--ink);width:230px}
+.lv-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line-soft)}
+.lv-bar-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:11px 24px;flex-wrap:wrap}
+.lv-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-soft);background:var(--card);border-radius:999px;padding:8px 16px;font:600 13px var(--sans);color:var(--ink-2);cursor:pointer;transition:.13s var(--ease)}
+.lv-btn:hover{border-color:var(--ink);color:var(--ink)}
+.lv-btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.lv-btn.primary.on{background:var(--live);border-color:var(--live)}
+.lv-btn.ghost{border-color:transparent;color:var(--ink-3)}
+.lv-sep{width:1px;height:20px;background:var(--line-soft);flex:none}
+.lv-sel{display:flex;align-items:center;gap:6px;font:600 11px var(--mono);text-transform:uppercase;color:var(--ink-3)}
+.lv-sel select{font-family:var(--sans);font-size:13px;text-transform:none;color:var(--ink);border:1px solid var(--line-soft);border-radius:8px;padding:5px 8px;background:var(--card);cursor:pointer;max-width:280px}
+.lv-font{display:flex;align-items:center;gap:5px;font:600 11px var(--mono);color:var(--ink-3)}
+.lv-font button{width:28px;height:28px;border:1px solid var(--line-soft);background:var(--card);border-radius:8px;cursor:pointer;font:600 13px var(--sans);color:var(--ink-2)}
+.lv-key{margin-left:auto;font-size:10px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:6px;color:var(--ink-3);cursor:pointer}
+.lv-key .d{width:7px;height:7px;border-radius:50%;background:var(--ink-3)}
+.lv-key.ok .d{background:var(--ok)}
+.lv-key.bad{color:var(--live)}
+.lv-key.bad .d{background:var(--live)}
+.navdot{display:none;width:7px;height:7px;border-radius:50%;background:var(--live);margin-left:5px;vertical-align:1px}
+
 /* ---------- palette ---------- */
 .pal-mask{position:fixed;inset:0;background:rgba(20,19,16,.45);z-index:100;display:none;align-items:flex-start;justify-content:center;padding-top:14vh}
 .pal-mask.on{display:flex}
@@ -262,6 +331,7 @@ body.quickref .qcard{padding:15px 20px}
       <button data-r="#/overview">总览</button>
       <button data-r="#/bank">弹药库</button>
       <button data-r="#/claims">口径台账</button>
+      <button data-r="#/live">实时助手<i class="navdot" id="navlivedot"></i></button>
       <button data-r="#/method">方法论</button>
     </nav>
     <div class="top-right">
@@ -323,6 +393,87 @@ npx skills add YunyueLi/greenroom</div>
 
   <!-- ============ CLAIMS ============ -->
   <section class="view" id="v-claims"></section>
+
+  <!-- ============ LIVE（实时助手）============ -->
+  <section class="view" id="v-live">
+    <div class="lv-warnbar" id="lv-warnbar">⚠ 这个浏览器不支持实时语音转写，请用 Chrome 打开；仍可在下方输入框手动打字、按回车出提词。</div>
+
+    <section class="lv-prompter">
+      <div class="lv-meta">
+        <span class="lv-stat"><i class="lv-dot" id="lv-dot"></i><span id="lv-stat">未开始</span></span>
+        <span class="lv-tag" id="lv-personaTag">岗位</span>
+        <span class="lv-tag" id="lv-modeTag">手动触发</span>
+        <span class="lv-tag" id="lv-engineTag">转写引擎</span>
+        <span class="lv-hint">听完面试官的问题，按 <kbd>空格</kbd> 出提词</span>
+      </div>
+      <div class="lv-question" id="lv-question"><span class="lv-qlabel">待答</span>准备好后点下方「开始聆听」。</div>
+      <div class="lv-answer" id="lv-answer"><span class="lv-ph">提词会逐字流式显示在这里——第一行是能直接念的开场白，下面是加粗要点，⚠️ 行是口径提醒。</span></div>
+      <div class="lv-quick">
+        <span class="lv-qklabel">追加</span>
+        <button class="lv-qk" data-cmd="短，把上一条压成一句话、20-30 秒能讲完的版本">短</button>
+        <button class="lv-qk" data-cmd="展开，给上一条的完整详细版本，多铺一层细节">展开</button>
+        <button class="lv-qk" data-cmd="换个角度重答上一道题">换</button>
+        <button class="lv-qk" data-cmd="把上一条用英文口语版重说一遍">英文</button>
+        <button class="lv-qk" data-cmd="给我一句自然的过渡或反问，把球递回给面试官">怎么接</button>
+        <button class="lv-qk" data-cmd="预判面试官接下来最可能追问的 1-2 个问题，每个给一句话怎么答">追问</button>
+      </div>
+    </section>
+
+    <section class="lv-scribe">
+      <div class="lv-scribe-h">
+        <span class="t">实时转写</span>
+        <span class="sub">麦克风听到的（配好下方系统音频后，只剩面试官）</span>
+        <span class="lv-vu" title="输入音量"><i id="lv-vubar"></i></span>
+      </div>
+      <div class="lv-scribe-body" id="lv-scribebody"><span class="lv-ph" style="color:var(--ink-3)">未开始聆听。</span></div>
+      <div class="lv-askline">
+        <input id="lv-ask" placeholder="或在这里手动打字问题/指令，按回车生成（转写认错时的兜底）" autocomplete="off">
+      </div>
+    </section>
+
+    <details class="lv-audio">
+      <summary>🎧 让它只听面试官（系统音频设置 · 一次配好就行）<span style="margin-left:auto;color:var(--ink-3)">▸</span></summary>
+      <div class="body">
+        默认转写走麦克风，会混入你自己和环境音。想让它<b>只听面试官</b>、放心开自动模式，macOS 配一次 BlackHole 虚拟声卡（开源免费）：
+        <ol>
+          <li>终端装：<code>brew install blackhole-2ch</code></li>
+          <li>打开「音频 MIDI 设置」→ 左下 <code>+</code> → 创建<b>多输出设备</b> → 勾选扬声器/耳机 ＋ BlackHole 2ch</li>
+          <li>系统设置 → 声音 → <b>输出</b>选「多输出设备」（你照常能听见）</li>
+          <li>系统设置 → 声音 → <b>输入</b>选「BlackHole 2ch」（网页转写到的就是系统声音＝面试官）</li>
+          <li class="danger">⚠️ 会议软件里把麦克风手动选回你的真麦克风，否则对方听不到你</li>
+          <li>把下方「触发」切成<b>自动·静音1.5秒</b>——面试官一停就出词，全程不用按键</li>
+        </ol>
+      </div>
+    </details>
+
+    <div class="lv-offline" id="lv-offline" style="display:none">
+      <b>提词后端未连接。</b>实时助手需要一个本地后端（组装红线+逐字稿、代理模型流式接口，协议见仓库 <span class="k" style="font-family:var(--mono)">docs/realtime-bridge.md</span>）。
+      <div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="lv-backend-input" placeholder="http://127.0.0.1:8765">
+        <button class="lv-btn" onclick="lvSetBackend()">连接</button>
+      </div>
+    </div>
+
+    <footer class="lv-bar">
+      <div class="lv-bar-in">
+        <button class="lv-btn primary" id="lv-listen">开始聆听</button>
+        <button class="lv-btn" id="lv-gen">出提词 <kbd>空格</kbd></button>
+        <span class="lv-sep"></span>
+        <label class="lv-sel">岗位&nbsp;<select id="lv-persona"></select></label>
+        <label class="lv-sel">触发&nbsp;<select id="lv-mode">
+          <option value="manual">手动·按空格</option>
+          <option value="auto">自动·静音1.5秒</option>
+        </select></label>
+        <label class="lv-sel">详略&nbsp;<select id="lv-detail">
+          <option value="brief">要点</option>
+          <option value="detail">详答</option>
+        </select></label>
+        <span class="lv-font">字号<button id="lv-fdec">A−</button><button id="lv-finc">A+</button></span>
+        <button class="lv-btn ghost" id="lv-clear">清空</button>
+        <span class="lv-key" id="lv-key" title="点击修改后端地址"><i class="d"></i><span>检查后端…</span></span>
+      </div>
+    </footer>
+  </section>
 
   <!-- ============ METHOD ============ -->
   <section class="view" id="v-method">
@@ -647,7 +798,7 @@ function go(route){location.hash=route}
 addEventListener('hashchange',render);
 function render(){
   let r=location.hash||'#/start';
-  if(!state.ws&&r!=='#/method')r='#/start';
+  if(!state.ws&&r!=='#/method'&&r!=='#/live')r='#/start';
   state.route=r;
   $$('.view').forEach(v=>v.classList.remove('on'));
   $$('#mainnav button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
@@ -656,6 +807,7 @@ function render(){
   else if(r==='#/overview'){renderOverview();$('#v-overview').classList.add('on')}
   else if(r==='#/bank'){renderBank();$('#v-bank').classList.add('on')}
   else if(r==='#/claims'){renderClaims();$('#v-claims').classList.add('on')}
+  else if(r==='#/live'){$('#mainnav').style.display='';$('#v-live').classList.add('on');lvInit()}
   else if(r==='#/method'){$('#v-method').classList.add('on')}
   else{$('#v-start').classList.add('on')}
   scrollTo({top:0});
@@ -868,6 +1020,209 @@ function exportRealtime(slug){
   toast('已复制并下载上下文包');
 }
 
+/* ================= live（实时助手）=================
+   通用客户端：连本地提词后端（默认 http://127.0.0.1:8765，协议见 docs/realtime-bridge.md）。
+   转写双引擎：本地 FunASR WebSocket(8766) 优先，回退 Chrome Web Speech。逻辑移植自一个真实自用提词器。 */
+const LV={inited:false,backend:localStorage.getItem('gr_live_backend')||'http://127.0.0.1:8765',
+  asrUrl:localStorage.getItem('gr_live_asr')||'ws://127.0.0.1:8766',
+  listening:false,generating:false,recog:null,engine:'none',
+  committed:'',pending:'',interim:'',history:[],autoTimer:null,lastReq:0,
+  asrWs:null,audioCtx:null,micStream:null,procNode:null,font:+(localStorage.getItem('gr_live_font')||20)};
+const lvStore={get:(k,d)=>{const v=localStorage.getItem('gr_lv_'+k);return v===null?d:v},set:(k,v)=>localStorage.setItem('gr_lv_'+k,v)};
+
+function lvInit(){
+  if(LV.inited)return;LV.inited=true;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  $('#lv-mode').value=lvStore.get('mode','manual');
+  $('#lv-detail').value=lvStore.get('detail','brief');
+  lvApplyFont();lvSyncTags();
+  lvFetchConfig();
+  /* FunASR 探测（模型加载需几秒，扑空重试） */
+  (function probe(t){
+    try{
+      const ws=new WebSocket(LV.asrUrl);
+      ws.onopen=()=>{LV.engine='funasr';lvSyncTags();try{ws.close()}catch(e){}};
+      ws.onerror=()=>{try{ws.close()}catch(e){};
+        if(t<10&&!LV.listening&&LV.engine!=='funasr')setTimeout(()=>probe(t+1),3000);
+        else if(LV.engine!=='funasr'){LV.engine=SR?'webspeech':'none';lvSyncTags();if(LV.engine==='none')$('#lv-warnbar').classList.add('show')}};
+    }catch(e){LV.engine=SR?'webspeech':'none';lvSyncTags()}
+  })(0);
+  if(SR){
+    LV.recog=new SR();LV.recog.lang='zh-CN';LV.recog.continuous=true;LV.recog.interimResults=true;
+    LV.recog.onresult=e=>{
+      LV.interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const txt=e.results[i][0].transcript;
+        if(e.results[i].isFinal){const c=txt.trim();if(c&&!lvNoise(c))LV.pending+=(LV.pending?' ':'')+c;if($('#lv-mode').value==='auto')lvAuto()}
+        else LV.interim+=txt;
+      }
+      lvScribe();
+    };
+    LV.recog.onerror=e=>{
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('麦克风权限被拒');lvStop()}
+      else if(e.error==='audio-capture'){toast('没找到输入设备');lvStop()}
+    };
+    LV.recog.onend=()=>{if(LV.listening&&LV.engine==='webspeech'){try{LV.recog.start()}catch(e){}}};
+  }
+  /* 绑事件 */
+  $('#lv-listen').onclick=()=>LV.listening?lvStop():lvStart();
+  $('#lv-gen').onclick=()=>lvGenerate();
+  $('#lv-clear').onclick=lvClear;
+  $('#lv-key').onclick=lvSetBackend;
+  $('#lv-persona').onchange=()=>{lvStore.set('persona',$('#lv-persona').value);lvSyncTags();LV.history=[];toast('已切岗位，对话历史已清')};
+  $('#lv-mode').onchange=()=>{lvStore.set('mode',$('#lv-mode').value);lvSyncTags()};
+  $('#lv-detail').onchange=()=>lvStore.set('detail',$('#lv-detail').value);
+  $('#lv-finc').onclick=()=>{LV.font=Math.min(40,LV.font+1);lvApplyFont()};
+  $('#lv-fdec').onclick=()=>{LV.font=Math.max(14,LV.font-1);lvApplyFont()};
+  $('#lv-ask').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=$('#lv-ask').value.trim();if(q){$('#lv-ask').value='';lvGenerate(q)}}});
+  $$('.lv-qk').forEach(b=>b.onclick=()=>{if(!LV.history.length){toast('先出一条提词，再用快捷指令调整');return}lvGenerate(b.dataset.cmd)});
+  document.addEventListener('keydown',e=>{
+    if(state.route!=='#/live')return;
+    const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+    if(e.code==='Space'&&!typing){e.preventDefault();lvGenerate()}
+    else if(e.key==='Escape'&&!typing&&!$('#palmask').classList.contains('on'))lvClear();
+  });
+}
+function lvFetchConfig(){
+  fetch(LV.backend+'/config').then(r=>r.json()).then(cfg=>{
+    const sel=$('#lv-persona');sel.innerHTML='';
+    Object.entries(cfg.personas||{}).forEach(([k,name])=>{const o=document.createElement('option');o.value=k;o.textContent=name;sel.appendChild(o)});
+    const saved=lvStore.get('persona','');if(saved&&cfg.personas[saved])sel.value=saved;
+    lvSyncTags();$('#lv-offline').style.display='none';
+    const ks=$('#lv-key');
+    if(cfg.has_key){ks.className='lv-key ok';ks.innerHTML='<i class="d"></i><span>'+esc(cfg.model||'后端')+' 已就绪</span>'}
+    else{ks.className='lv-key bad';ks.innerHTML='<i class="d"></i><span>后端没配 API key</span>'}
+  }).catch(()=>{
+    const ks=$('#lv-key');ks.className='lv-key bad';ks.innerHTML='<i class="d"></i><span>后端未连接</span>';
+    $('#lv-offline').style.display='';$('#lv-backend-input').value=LV.backend;
+  });
+}
+function lvSetBackend(){
+  const v=($('#lv-backend-input').value||'').trim()||LV.backend;
+  LV.backend=v.replace(/\/$/,'');localStorage.setItem('gr_live_backend',LV.backend);
+  toast('连接 '+LV.backend+' …');lvFetchConfig();
+}
+function lvSyncTags(){
+  const sel=$('#lv-persona');
+  $('#lv-personaTag').textContent=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text.split('·')[0].trim():'岗位';
+  $('#lv-modeTag').textContent=$('#lv-mode').value==='auto'?'自动触发':'手动触发';
+  $('#lv-engineTag').textContent=LV.engine==='funasr'?'FunASR·高精度':LV.engine==='webspeech'?'浏览器转写':'无转写';
+}
+function lvApplyFont(){document.documentElement.style.setProperty('--answer-size',LV.font+'px');localStorage.setItem('gr_live_font',LV.font)}
+function lvNoise(t){return t.length<=1||['嗯','啊','哦','呃','嗯嗯','谢谢','你好','喂'].includes(t)}
+function lvScribe(){
+  const el=$('#lv-scribebody');
+  if(!LV.committed&&!LV.pending&&!LV.interim){el.innerHTML='<span style="color:var(--ink-3)">'+(LV.listening?'聆听中…':'未开始聆听。')+'</span>';return}
+  const tail=LV.committed.length>400?'…'+LV.committed.slice(-400):LV.committed;
+  el.innerHTML=(tail?'<span class="committed">'+esc(tail)+' </span>':'')+
+    (LV.pending?'<span class="pending">'+esc(LV.pending)+'</span>':'')+
+    (LV.interim?'<span class="interim"> '+esc(LV.interim)+'</span>':'');
+  el.scrollTop=el.scrollHeight;
+}
+function lvAuto(){clearTimeout(LV.autoTimer);LV.autoTimer=setTimeout(()=>{if(LV.pending.trim())lvGenerate()},1500)}
+async function lvStart(){
+  try{
+    if(LV.engine==='funasr')await lvStartFunasr();
+    else if(LV.engine==='webspeech'&&LV.recog){try{LV.recog.start()}catch(e){}}
+    else{toast('没有可用的转写引擎（可用下方输入框打字）');return}
+  }catch(err){toast('麦克风打不开：'+(err&&err.message||err));return}
+  LV.listening=true;
+  $('#lv-listen').textContent='停止聆听';$('#lv-listen').classList.add('on');
+  $('#lv-dot').className='lv-dot live';$('#lv-stat').textContent='聆听中';
+  $('#navlivedot').style.display='inline-block';
+  lvScribe();
+}
+function lvStop(){
+  LV.listening=false;
+  if(LV.engine==='funasr')lvStopFunasr();
+  else if(LV.recog){try{LV.recog.stop()}catch(e){}}
+  $('#lv-listen').textContent='开始聆听';$('#lv-listen').classList.remove('on');
+  $('#lv-dot').className='lv-dot';$('#lv-stat').textContent='已停止';
+  $('#navlivedot').style.display='none';
+}
+async function lvStartFunasr(){
+  LV.asrWs=new WebSocket(LV.asrUrl);LV.asrWs.binaryType='arraybuffer';
+  await new Promise((res,rej)=>{LV.asrWs.onopen=res;LV.asrWs.onerror=()=>rej(new Error('ASR 服务连不上'))});
+  LV.asrWs.send('start');
+  LV.asrWs.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.text){LV.pending+=d.text;lvScribe();if($('#lv-mode').value==='auto')lvAuto()}}catch(e){}};
+  // 不开回声消除/降噪：BlackHole 这类环回设备会被当回声消掉
+  LV.micStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1}});
+  LV.audioCtx=new AudioContext({sampleRate:16000});
+  if(LV.audioCtx.state==='suspended'){try{await LV.audioCtx.resume()}catch(e){}}
+  const inRate=LV.audioCtx.sampleRate;
+  const src=LV.audioCtx.createMediaStreamSource(LV.micStream);
+  LV.procNode=LV.audioCtx.createScriptProcessor(4096,1,1);
+  const mute=LV.audioCtx.createGain();mute.gain.value=0;
+  src.connect(LV.procNode);LV.procNode.connect(mute);mute.connect(LV.audioCtx.destination);
+  LV.procNode.onaudioprocess=e=>{
+    if(!LV.asrWs||LV.asrWs.readyState!==1)return;
+    let f=e.inputBuffer.getChannelData(0);
+    let sum=0;for(let i=0;i<f.length;i++)sum+=f[i]*f[i];
+    $('#lv-vubar').style.width=Math.min(100,Math.sqrt(sum/f.length)*400)+'%';
+    if(inRate!==16000)f=lvDown(f,inRate,16000);
+    const i16=new Int16Array(f.length);
+    for(let i=0;i<f.length;i++){const s=Math.max(-1,Math.min(1,f[i]));i16[i]=s<0?s*0x8000:s*0x7fff}
+    LV.asrWs.send(i16.buffer);
+  };
+}
+function lvDown(buf,inR,outR){if(outR>=inR)return buf;const r=inR/outR,n=Math.floor(buf.length/r),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=buf[Math.floor(i*r)];return o}
+function lvStopFunasr(){
+  try{if(LV.asrWs&&LV.asrWs.readyState===1)LV.asrWs.send('stop')}catch(e){}
+  if(LV.procNode){LV.procNode.onaudioprocess=null;try{LV.procNode.disconnect()}catch(e){}}
+  if(LV.micStream)LV.micStream.getTracks().forEach(t=>t.stop());
+  if(LV.audioCtx){try{LV.audioCtx.close()}catch(e){}}
+  setTimeout(()=>{try{if(LV.asrWs)LV.asrWs.close()}catch(e){}},400);
+  LV.procNode=LV.audioCtx=LV.micStream=null;
+}
+async function lvGenerate(forceText){
+  const q=(forceText!==undefined?forceText:LV.pending).trim();
+  if(!q){toast('还没听到要回答的内容');return}
+  if(LV.generating)return;
+  if(forceText===undefined){LV.committed+=(LV.committed?' ':'')+LV.pending;LV.pending='';lvScribe()}
+  clearTimeout(LV.autoTimer);
+  LV.generating=true;const my=++LV.lastReq;
+  $('#lv-dot').className='lv-dot busy';$('#lv-stat').textContent='生成中';
+  $('#lv-question').innerHTML='<span class="lv-qlabel">问题</span>'+esc(q);
+  const ans=$('#lv-answer');ans.textContent='';ans.classList.add('streaming');
+  let full='';
+  try{
+    // 不带自定义 header：保持 CORS 简单请求、免预检（极简本地后端通常没实现 OPTIONS）
+    const resp=await fetch(LV.backend+'/api/answer',{method:'POST',
+      body:JSON.stringify({question:q,persona:$('#lv-persona').value,detail:$('#lv-detail').value,history:LV.history})});
+    if(!resp.ok){const t=await resp.text();ans.classList.remove('streaming');ans.innerHTML='<span class="warn">出错</span> '+esc(t);lvDone();return}
+    const reader=resp.body.getReader();const dec=new TextDecoder();
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      if(my!==LV.lastReq)return;
+      full+=dec.decode(value,{stream:true});
+      ans.textContent=full;
+    }
+    ans.classList.remove('streaming');
+    lvRenderAnswer(full);
+    LV.history.push({role:'user',content:q},{role:'assistant',content:full});
+    if(LV.history.length>24)LV.history=LV.history.slice(-24);
+  }catch(err){ans.classList.remove('streaming');ans.innerHTML='<span class="warn">连接出错</span> '+esc(String(err))}
+  lvDone();
+}
+function lvDone(){LV.generating=false;$('#lv-dot').className=LV.listening?'lv-dot live':'lv-dot';$('#lv-stat').textContent=LV.listening?'聆听中':'已停止'}
+function lvFmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}
+function lvRenderAnswer(text){
+  text=text.replace(/\*?\*?【这么起】\*?\*?[：:]?[\s\n]*/,'【这么起】');
+  $('#lv-answer').innerHTML=text.split('\n').map(ln=>{
+    const t=ln.trim();if(!t)return'';
+    if(t.startsWith('【这么起】'))return'<span class="lead">'+lvFmt(t.replace('【这么起】','').trim())+'</span>';
+    if(t.startsWith('⚠'))return'<span class="warn">'+lvFmt(t)+'</span>';
+    return lvFmt(ln);
+  }).filter(Boolean).join('\n');
+}
+function lvClear(){
+  LV.committed=LV.pending=LV.interim='';LV.history=[];LV.lastReq++;
+  lvScribe();
+  $('#lv-question').innerHTML='<span class="lv-qlabel">待答</span>已清空，等待下一个问题。';
+  $('#lv-answer').innerHTML='<span class="lv-ph">提词会显示在这里。</span>';
+  $('#lv-answer').classList.remove('streaming');
+}
+
 /* ================= palette ================= */
 let palIndex=[],palSel=0;
 function buildPalIndex(){
@@ -875,6 +1230,7 @@ function buildPalIndex(){
     {t:'总览',s:'视图',act:()=>go('#/overview')},
     {t:'弹药库',s:'视图',act:()=>go('#/bank')},
     {t:'口径台账',s:'视图',act:()=>go('#/claims')},
+    {t:'实时助手',s:'视图',act:()=>go('#/live')},
     {t:'方法论',s:'视图',act:()=>go('#/method')},
   ];
   if(!state.ws)return;
