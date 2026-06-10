@@ -1,15 +1,15 @@
 ---
 name: story-bank
-description: Mines the candidate's real experience into a reusable story bank — fact-based story cards with sourced numbers, repackaged per role type. Use when the user wants to organize their projects and achievements for interviews, says 整理项目经历 / 挖掘亮点 / 弹药库 / 这段经历怎么讲 / 同一个项目怎么对不同岗位讲, or when interview-script lacks material to write from. Do NOT use for company research (use job-intel) or final verbatim answers (use interview-script).
+description: Mines the candidate's real experience into a reusable story bank — fact-based story cards with sourced numbers, repackaged per role type. Use when the user wants to organize their projects and achievements for interviews, says 整理项目经历 / 挖掘亮点 / 经历库 / 这段经历怎么讲 / 同一个项目怎么对不同岗位讲, or when interview-script lacks material to write from. Do NOT use for company research (use job-intel) or final verbatim answers (use interview-script).
 license: MIT
 metadata:
   author: Yunyue Li
   version: "0.1.0"
 ---
 
-# story-bank · 弹药库
+# story-bank · 经历库
 
-把候选人的真实经历挖成结构化故事卡，存进工作台根目录 `story-bank.md`。核心思想：**事实底座只有一份，包装角度随岗位变**。同一个项目，对 AI 产品岗讲模型选型和效果验证，对增长岗讲漏斗和 ROI，对投资岗讲市场判断——讲的是同一件事的不同切面，数字永远同一套。
+把候选人的真实经历挖成结构化经历卡，存进工作台根目录 `story-bank.md`。核心思想：**事实底座只有一份，包装角度随岗位变**。同一个项目，对 AI 产品岗讲模型选型和效果验证，对增长岗讲漏斗和 ROI，对投资岗讲市场判断——讲的是同一件事的不同切面，数字永远同一套。
 
 ## 挖掘流程
 
@@ -32,10 +32,10 @@ metadata:
 
 ### 3. 写卡
 
-每张卡一个 `## 故事卡：<名字>` 区块，格式严格遵守（控制台按此解析）：
+每张卡一个 `## 经历卡：<名字>` 区块，格式严格遵守（控制台按此解析）：
 
 ```markdown
-## 故事卡：<项目名>
+## 经历卡：<项目名>
 
 **事实底座**（数字必须带出处）
 
@@ -67,8 +67,8 @@ metadata:
 
 ### 4. 缺口反馈
 
-对照目标岗位 `intel.md` 的匹配表：哪些 JD 要求没有任何故事卡能接 → 列出来，和用户确认是真没有（逐字稿里要正面回应缺口）还是没挖到（继续挖）。
+对照目标岗位 `intel.md` 的匹配表：哪些 JD 要求没有任何经历卡能接 → 列出来，和用户确认是真没有（逐字稿里要正面回应缺口）还是没挖到（继续挖）。
 
 ## 产出后
 
-汇报：新增/更新了哪几张卡、进台账的草拟口径有几条、对目标岗位还缺什么弹药。下一步通常是 interview-script。
+汇报：新增/更新了哪几张卡、进台账的草拟口径有几条、对目标岗位还缺什么经历素材。下一步通常是 interview-script。

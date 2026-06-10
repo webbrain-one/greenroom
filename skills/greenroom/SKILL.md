@@ -1,30 +1,51 @@
 ---
 name: greenroom
-description: Interview preparation workbench entry point. Initializes a local Greenroom workspace and routes to the right prep step (job intel, story bank, verbatim script, claim ledger, mock interview, debrief). Use when the user says they have an interview coming up, wants to prepare for a job interview, mentions 面试准备 / 我要面试了 / 帮我准备面试 / 收到面试邀约 / 开始新一轮求职, or asks "where do I start" with interview prep — even if they don't name a specific document. Do NOT use for writing resumes from scratch, salary negotiation after offer, or live in-interview assistance.
+description: Interview preparation workbench entry point. Runs the full pipeline from resume + target company + JD to a complete prep workspace (research, experience bank, verbatim scripts, industry brief, claim records), or routes to a single step. Use when the user says they have an interview coming up, wants interview prep, uploads a resume with a target job, mentions 面试准备 / 我要面试了 / 帮我准备面试 / 帮我把面试材料全做出来 / 一条龙, or asks "where do I start". Do NOT use for writing resumes from scratch, salary negotiation after offer, or live in-interview assistance.
 license: MIT
 metadata:
   author: Yunyue Li
-  version: "0.1.0"
+  version: "0.3.0"
 ---
 
 # Greenroom · 候场
 
-Greenroom 把一次面试备战拆成六步闭环。这个 skill 是入口：识别用户处在哪一步，初始化工作台，把活路由给对应的专项 skill。
+入口 skill。两种用法：**全流程**（给齐简历 + 目标公司/岗位/JD，一次生成全套备战材料）或**单步路由**（识别用户处在哪一步，转给专项 skill）。
 
-## 六步闭环
+## 全流程（推荐的默认路径）
+
+用户给出（缺什么问什么，一次问全）：
+
+1. 简历（文本或文件路径）
+2. 目标公司 + 岗位名 + JD 原文（或链接）
+3. 表达风格偏好（可选：自己的说话样本/过往面试转写，或一句描述，如"沉稳、少修辞"；写进 profile.md 的「风格偏好」节，逐字稿按它调）
+
+然后按序执行，每步落盘后只汇报一行进度，不中途长篇输出：
+
+| 步 | 调用 | 产出 |
+|----|------|------|
+| 1 | 初始化工作台（见下） | profile.md / claims.md 骨架 |
+| 2 | job-intel | `jobs/<slug>/intel.md`（公司与面试官调研、JD 逐条对照、考题预测） |
+| 3 | story-bank | `story-bank.md`（经历卡，含本岗讲法） |
+| 4 | industry-brief | `library/<行业-岗位>-通识.md`（行业与岗位参考阅读） |
+| 5 | interview-script | `jobs/<slug>/script.md`（可朗读逐字稿） |
+| 6 | claim-ledger 建账 | claims.md 成形（静默完成，不当主角） |
+
+收尾：汇报生成清单 + 提示打开控制台 `app/greenroom.html` 阅读；建议面试前跑一次 mock-interview、面试后 24 小时内跑 debrief。这套工作台同时是实时提词后端的取数源（约束 + 逐字稿 + 调研，见 docs/realtime-bridge.md）。
+
+## 六步方法（单步路由用）
 
 | # | 步骤 | 做什么 | 专项 skill | 产出文件 |
 |---|------|--------|-----------|----------|
-| 1 | 岗位情报 | JD 拆解、公司/面试官调研、考题预测 | job-intel | `jobs/<slug>/intel.md` |
-| 2 | 弹药库 | 把真实经历挖成故事卡，按岗换包装 | story-bank | `story-bank.md` |
-| 3 | 逐字稿 | 口语化、可朗读、防 AI 腔的答题稿 | interview-script | `jobs/<slug>/script.md` |
-| 4 | 口径台账 | 统一每个数字和说法，检测漂移 | claim-ledger | `claims.md` |
-| 5 | 模拟面试 | 按面试官人格压力追问 + 评分 | mock-interview | `jobs/<slug>/rounds/mock-N.md` |
-| 6 | 面后复盘 | 复原问答、提取已出口口径回写台账 | debrief | `jobs/<slug>/rounds/rN-debrief.md` |
+| 1 | 岗位调研 | JD 拆解、公司/面试官调研、考题预测 | job-intel | `jobs/<slug>/intel.md` |
+| 2 | 经历库 | 把真实经历整理成经历卡，按岗选讲法 | story-bank | `story-bank.md` |
+| 3 | 逐字稿 | 口语化、可直接朗读的答题稿 | interview-script | `jobs/<slug>/script.md` |
+| 4 | 行业通识 | 行业格局、岗位画像、高频概念参考阅读 | industry-brief | `library/*.md` |
+| 5 | 模拟面试 | 按面试官背景出题、连续追问、评分 | mock-interview | `jobs/<slug>/rounds/mock-N.md` |
+| 6 | 面后复盘 | 复原问答、记录已说出的口径、回写 | debrief | `jobs/<slug>/rounds/rN-debrief.md` |
 
-闭环的含义：第 6 步提取的「已出口口径」回写台账，约束下一轮的逐字稿和模拟，跨轮不自相矛盾。台账（第 4 步）贯穿所有步骤：逐字稿里的每个数字都要对得上账。
+口径记录（claims.md）是底层机制而非一个"步骤"：所有 skill 写数字前对它核对、面试后往它回写，保证跨轮一致。它在控制台界面里权重很低（页脚入口），起作用的方式是默默约束生成。
 
-## 第一步：找到或创建工作台
+## 找到或创建工作台
 
 工作台是一个本地文件夹，格式契约见仓库 `docs/workspace-spec.md`。判定顺序：
 
@@ -41,36 +62,36 @@ Greenroom 把一次面试备战拆成六步闭环。这个 skill 是入口：识
 ├── profile.md
 ├── story-bank.md
 ├── claims.md
+├── library/
 └── jobs/
 ```
 
-3. 从简历提取生成 `profile.md`（frontmatter `type: profile`）：履历线（时间倒序）、教育背景、关键数字。
-4. **敏感事实采集**（口径台账的种子，这一步是 Greenroom 区别于普通面试准备的起点）。逐项问，用户可跳过：
+3. 从简历提取生成 `profile.md`（frontmatter `type: profile`）：履历线（时间倒序）、教育背景、关键数字；用户给了风格偏好就加「风格偏好」节。
+4. **敏感事实采集**（口径记录的种子）。逐项问，用户可跳过：
    - 上家职级和薪资（对外怎么说、对内真实值）
    - 真实离职原因 vs 对外口径
    - 简历上每个数字的出处（哪份报表/哪次复盘）
    - 时间线上有没有需要统一说法的断档或重叠
-5. 把采集结果写进 `claims.md`：红线区放绝不能说错的（职级、离职口径），台账区每行一个口径项，状态 📝草拟，提醒用户用 claim-ledger 逐条锁定。
+5. 把采集结果写进 `claims.md`：红线区放绝不能说错的（职级、离职口径），台账区每行一个口径项，状态 📝草拟。
 6. 建议用户在工作台目录 `git init`，私有保存。**提醒：工作台含敏感数据，永远不要放进公开仓库。**
 
-## 第二步：状态路由
-
-读工作台现状，按缺什么推荐下一步。规则表：
+## 单步路由表
 
 | 工作台状态 | 下一步 |
 |-----------|--------|
 | 没有 `jobs/<slug>/job.md`（用户提到新岗位） | 建岗位目录 + job.md，然后跑 job-intel |
 | 有 job.md、没 intel.md | job-intel |
-| story-bank.md 为空或缺该岗位角度 | story-bank |
-| 有情报和弹药、没 script.md | interview-script |
-| 有 script.md、claims.md 里有 📝草拟 或 ⚠️漂移 | claim-ledger 对账锁定 |
-| 稿子和台账齐了、面试在 48 小时内 | mock-interview |
+| story-bank.md 为空或缺该岗位讲法 | story-bank |
+| 有调研和经历卡、没 script.md | interview-script |
+| library/ 没有该行业岗位的通识 | industry-brief |
+| 有 script.md、claims.md 里有 📝草拟 或 ⚠️漂移 | claim-ledger 核对更新 |
+| 材料齐了、面试在 48 小时内 | mock-interview |
 | 用户说"刚面完" | debrief |
 
 路由方式：直接说明该做哪步、调用对应 skill（插件安装下是 `/greenroom:job-intel` 等；standalone 安装下按 skill 名触发）。如果用户一句话里带了材料（贴了 JD、贴了面试回忆），别走流程问答，直接进对应步骤。
 
 ## 姿态约定（贯穿所有步骤）
 
-- **诚实增强，而非作弊**。Greenroom 的立场：让用户把真实经历讲到最好，每个数字有出处、跨轮一致。生成内容时禁止编造用户没有的经历和数字，缺什么就问。
+- **只讲真话，讲到最好**。生成内容时禁止编造用户没有的经历和数字，缺什么就问。
 - 用户时间紧。能从工作台文件里读到的信息不要再问一遍。
 - 中文用户默认全程中文交付。

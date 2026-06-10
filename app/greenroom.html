@@ -330,14 +330,14 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
     </div>
     <nav class="nav" id="mainnav" style="display:none">
       <button data-r="#/overview">总览</button>
-      <button data-r="#/bank">弹药库</button>
-      <button data-r="#/claims">口径台账</button>
+      <button data-r="#/bank">经历库</button>
+      <button data-r="#/library">资料</button>
       <button data-r="#/live">实时助手<i class="navdot" id="navlivedot"></i></button>
       <button data-r="#/method">方法论</button>
     </nav>
     <div class="top-right">
       <span class="chip-demo" id="demochip" style="display:none">示例工作台 · 虚构数据</span>
-      <button class="kbtn" onclick="openPal()">⌘K 搜索</button>
+      <button class="kbtn" onclick="openPal()">搜索 ⌘F</button>
       <button class="btn ghost small" id="openbtn" onclick="pickFolder()">打开工作台</button>
     </div>
   </div>
@@ -362,7 +362,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
       <div class="scard">
         <div class="no">01 · 装上 skills</div>
         <h3>在 Claude Code 里生成材料</h3>
-        <p>七个 skills 覆盖六步闭环：岗位情报、弹药库、逐字稿、口径台账、模拟面试、面后复盘。</p>
+        <p>八个 skills 覆盖全流程：岗位调研、经历整理、行业通识、逐字稿、口径记录、模拟面试、复盘。</p>
         <div class="codebox"><button class="copy-fab" onclick="copyText(this.parentElement.innerText.replace('复制','').trim())">复制</button><span class="cm"># Claude Code（plugin 方式）</span>
 /plugin marketplace add YunyueLi/greenroom
 /plugin install greenroom@greenroom
@@ -373,12 +373,12 @@ npx skills add YunyueLi/greenroom</div>
       <div class="scard">
         <div class="no">02 · 生成工作台</div>
         <h3>一个文件夹就是全部</h3>
-        <p>对 Claude 说「我要面试了」，greenroom skill 会初始化工作台：候选人档案、弹药库、口径台账、岗位目录。全是 Markdown，建议 git 私有管理。</p>
+        <p>把简历、目标公司、岗位 JD 一次给全，greenroom skill 会完成调研并生成全套材料：候选人档案、经历库、逐字稿、行业通识。全是 Markdown，建议 git 私有管理。</p>
       </div>
       <div class="scard">
         <div class="no">03 · 打开这里</div>
         <h3>本页就是阅读器</h3>
-        <p>把工作台文件夹拖进来，逐字稿变速查题卡、口径变台账视图、轮次变时间线。临场背稿、对口径，都在这一页。</p>
+        <p>把工作台文件夹拖进来：逐字稿是速查题卡，调研和资料可页内阅读，轮次有时间线。面试前过稿、面试中开实时助手，都在这一页。</p>
       </div>
     </div>
   </section>
@@ -392,8 +392,11 @@ npx skills add YunyueLi/greenroom</div>
   <!-- ============ BANK ============ -->
   <section class="view" id="v-bank"></section>
 
-  <!-- ============ CLAIMS ============ -->
+  <!-- ============ CLAIMS（口径记录 · 低权重，入口在页脚） ============ -->
   <section class="view" id="v-claims"></section>
+
+  <!-- ============ LIBRARY（资料） ============ -->
+  <section class="view" id="v-library"></section>
 
   <!-- ============ LIVE（实时助手）============ -->
   <section class="view" id="v-live">
@@ -478,22 +481,22 @@ npx skills add YunyueLi/greenroom</div>
 
   <!-- ============ METHOD ============ -->
   <section class="view" id="v-method">
-    <h1 class="pg">六步闭环</h1>
-    <p class="pg-sub">每一步一个 skill，产出落进工作台文件；第 6 步提取的「已出口口径」回写台账，约束下一轮。跨数月、跨多轮、跨多份材料，每个事实只有一个对外版本。</p>
+    <h1 class="pg">方法</h1>
+    <p class="pg-sub">从简历和 JD 到全套面试材料，再到每轮复盘回写。一步一个 skill，产出都是工作台里的 Markdown 文件；也可以一句话让 greenroom 入口 skill 串完全程。</p>
     <div class="sect">
       <div class="loop">
-        <div class="loopcard"><span class="ln">1</span><h3>岗位情报</h3><p>JD 逐条匹配证据、公司与面试官调研、猎头口径双轨核对、下轮考题预测。</p><code onclick="copyText(this.innerText)">/greenroom:job-intel</code></div>
-        <div class="loopcard"><span class="ln">2</span><h3>弹药库</h3><p>把真实经历挖成故事卡：事实底座只有一份、数字必须带出处，角度随岗位换包装。</p><code onclick="copyText(this.innerText)">/greenroom:story-bank</code></div>
-        <div class="loopcard"><span class="ln">3</span><h3>逐字稿</h3><p>口语化、可朗读、防 AI 腔的答题稿，速查引语做背诵锚点，每个数字对得上台账。</p><code onclick="copyText(this.innerText)">/greenroom:interview-script</code></div>
-        <div class="loopcard"><span class="ln">4</span><h3>口径台账</h3><p>你说过什么、统一说什么：数字、职级、时间线、命名、归因，漂移自动标红。</p><code onclick="copyText(this.innerText)">/greenroom:claim-ledger</code></div>
-        <div class="loopcard"><span class="ln">5</span><h3>模拟面试</h3><p>按面试官人格出题，追问链挖到第五层，评分含「口径一致性」这个别处没有的维度。</p><code onclick="copyText(this.innerText)">/greenroom:mock-interview</code></div>
-        <div class="loopcard"><span class="ln">6</span><h3>面后复盘</h3><p>复原问答、提取已出口口径回写台账（出口即绑定）、捕捉下轮剧透。闭环在这里闭上。</p><code onclick="copyText(this.innerText)">/greenroom:debrief</code></div>
+        <div class="loopcard"><span class="ln">1</span><h3>岗位调研</h3><p>JD 逐条对照你的经历、公司与面试官调研、下轮考题预测。</p><code onclick="copyText(this.innerText)">/greenroom:job-intel</code></div>
+        <div class="loopcard"><span class="ln">2</span><h3>经历库</h3><p>把真实经历整理成经历卡：事实和数字只有一份、都标出处，讲法按岗位选。</p><code onclick="copyText(this.innerText)">/greenroom:story-bank</code></div>
+        <div class="loopcard"><span class="ln">3</span><h3>逐字稿</h3><p>口语化、可直接朗读的答题稿，每题带要点提纲，数字与口径记录一致。</p><code onclick="copyText(this.innerText)">/greenroom:interview-script</code></div>
+        <div class="loopcard"><span class="ln">4</span><h3>行业通识</h3><p>按目标行业与岗位生成参考阅读：格局、岗位画像、高频概念、值得引用的观点。</p><code onclick="copyText(this.innerText)">/greenroom:industry-brief</code></div>
+        <div class="loopcard"><span class="ln">5</span><h3>模拟面试</h3><p>按面试官背景出题，连续追问，评分包含与口径记录的一致性。</p><code onclick="copyText(this.innerText)">/greenroom:mock-interview</code></div>
+        <div class="loopcard"><span class="ln">6</span><h3>面后复盘</h3><p>复原问答、记录本轮说过的数字和说法、捕捉下一轮的信息，回写到工作台。</p><code onclick="copyText(this.innerText)">/greenroom:debrief</code></div>
       </div>
     </div>
     <div class="method-note">
-      <b>为什么有口径台账。</b>面试是一个跨数月的口供系统：简历、猎头、HR、几轮面试官、背调，彼此都会交叉核对，雇主侧已经在用工具比对你各轮的说法。台账让你说过的每句话有账可查——它的目的是让你<b>不需要编</b>：数字有出处、跨轮一致，比临场发挥更敢被追问。<br><br>
-      <b>立场。</b>greenroom 是赛前准备工具，站「诚实增强」这边：把真实经历讲到最好，而非现场代答。实时提词类工具如果你要用，工作台的红线导出可以约束它不编造（见仓库 docs/realtime-bridge.md）。<br><br>
-      <b>隐私。</b>工作台是你本地的一个文件夹；本页是纯静态 HTML，所有解析都在浏览器内完成，没有任何网络上传。
+      <b>口径记录。</b>一次求职会跨数月、跨多轮：简历、猎头沟通、HR、几轮面试官、背调，彼此会交叉核对。口径记录保存每个数字、职级、时间线的统一说法，每轮面试后回写；逐字稿生成和实时助手都以它为约束。它在界面里权重很低（入口在页脚），起作用的方式是默默对账。<br><br>
+      <b>知识库。</b>仓库 knowledge/ 目录维护按行业 × 岗位 × 方向组织的公共面试知识（高频题、通识、追问模式），industry-brief 会引用并补充它，欢迎贡献。<br><br>
+      <b>隐私。</b>工作台是你本地的一个文件夹；本页是纯静态 HTML，所有解析都在浏览器内完成，没有任何网络上传。实时助手连接的也只是你自己跑的本地后端。
     </div>
   </section>
 
@@ -501,6 +504,7 @@ npx skills add YunyueLi/greenroom</div>
 
 <footer class="foot">
   <span>greenroom · 候场 — 开源面试准备工作台</span>
+  <a href="#/claims">口径记录</a>
   <span>MIT License</span>
   <a href="https://github.com/YunyueLi/greenroom" target="_blank" rel="noopener">GitHub</a>
 </footer>
@@ -518,7 +522,7 @@ npx skills add YunyueLi/greenroom</div>
 <input type="file" id="dirinput" webkitdirectory multiple style="display:none" onchange="onDirInput(this.files)">
 
 <!--DEMO:START-->
-<script id="demo-data" type="application/json">{"claims.md": "---\ntype: claims\nupdated: 2026-06-10\n---\n\n# 口径台账 · 林一帆\n\n> 示例数据，数字均为虚构。每个事实只有一个对外版本。\n\n## 红线\n\n- 鲸跃职级统一说 L6，任何场合不说 L7\n- 离开鲸跃口径：增长业务收敛、想去 AI 一线，点到为止，不讲赛马细节\n- 所有业绩数字必须带出处口径，被追问时主动给统计口径\n\n## 台账\n\n| ID | 口径项 | 统一口径 | 出现过的版本 | 状态 | 范围 | 备注/出处 |\n|----|--------|----------|--------------|------|------|-----------|\n| C1 | 鲸跃职级 | L6 | L6 / L7(对猎头王琳口误) | ⚠️漂移 | 通用 | CV=L6；下次与该猎头沟通时自然带回 L6 |\n| C2 | 客服自助解决率 | 31%→52% | 31%→52% | 🗣已出口 | xinglan-ai-pm·R1 | 一面已说出；口径=未转人工且24h未重复进线 |\n| C3 | 离开鲸跃原因 | 增长业务收敛，想去 AI 一线 | 一致 | 🔒锁定 | 通用 | 不展开赛马；被追问就停在「组织选择，我尊重」 |\n| C4 | 注册转化提升 | +9.4% | +9.4% | 🔒锁定 | 通用 | 2023 增长年报；最大单实验贡献 2.1% |\n| C5 | 实验吞吐 | 月均 3→11 个 | 3→11 / 3→12(早期CV草稿) | 🔒锁定 | 通用 | 以实验平台统计为准=11 |\n| C6 | 带团队规模 | 直接 3 人 + 虚线算法 3 人 | 3人 / 6人 | 📝草拟 | 通用 | 说 6 人需立刻补「3直接+3虚线」结构，待锁定 |\n| C7 | 薪资期望 | 总包 65-75 万，看岗位匹配度 | 一致 | 🔒锁定 | 通用 | HR 轮口径 |\n| C8 | 2021 年空窗 | 巷口关停后休整一个月再看机会 | 一致 | 🔒锁定 | 通用 | 主动讲，别等背调发现 |\n", "jobs/xinglan-ai-pm/intel.md": "---\ntype: intel\njob: xinglan-ai-pm\nupdated: 2026-06-10\n---\n\n# 岗位情报 · 星澜科技 AI 产品经理\n\n> 示例数据，均为虚构。\n\n## 1. JD 逐条匹配表\n\n| JD 要求（原文） | 我的证据 | 匹配度 | 风险/缺口 | 面试策略 |\n|----------------|----------|--------|-----------|----------|\n| Agent 能力规划，从 0 到 1 优先 | 青柠客服 agent 改造整段（故事卡 1） | ✅强 | 会被追问「客服算不算真 Agent」 | 主动界定：单场景 agent，规划/工具调用都做了，多 agent 没做过，留白 |\n| 搭建评测体系，定义指标 | 1,200 条评测集 + 三类坏案例归因 | ✅强 | 评测方法论的系统性 | 用「先评测后改模型」的顺序讲，这是该岗最在意的 |\n| 完整实验方法论 | 鲸跃实验体系（故事卡 2） | ✅强 | — | 讲迁移：实验思维=评测思维 |\n| 多方协作推动 | 客服负责人谈判、算法虚线协同 | ⚠️中 | 没有大厂级跨 BU 案例 | 讲深一个真实冲突，别撑规模 |\n| Agent 框架前沿跟踪 | 无系统输出 | ❌弱 | 被问最新框架可能露怯 | 考前补：主流框架取舍 + 自己的判断，敢说在摸 |\n\n真正在招的人：能**用评测驱动模型迭代**的产品经理。JD 四条里两条在讲评测和指标，这是核心诉求；Agent 规划是方向，评测是日常。\n\n## 2. 公司与产品\n\n- 星澜智能助手：C 端效率工具，DAU 约百万级（公开报道口径，未核实）；今年战略从「问答」转「代办」，Agent 化是全年主线。\n- 竞品：两家大厂助手 + 一家创业公司；星澜的差异化打法是深耕垂直场景（行程、票务）。\n- 创始人 4 月播客提过「今年最重要的事是让助手敢替用户做事」——反问环节可以接这句问边界设计。\n\n## 3. 面试官档案\n\n**R1 滕雪（产品总监）**：增长出身转 AI 产品。风格=要数字、追归因（一面验证：对解决率追了三层）。prefer 账算得清的人。\n**R2 产品 VP（姓周，名待核）**：技术背景，公开演讲讲过「评测是 AI 产品的地基」。预判风格=往机理追问。打法调整：R2 评测题要能讲到坏案例分类的颗粒度，准备一个「评测集怎么防过拟合」的回答；置信度中，依据=两场公开演讲。\n\n## 4. 双轨核对：猎头口径 vs 实际\n\n| 项 | 猎头说法 | R1 面试中信息 | 差异 |\n|----|----------|---------------|------|\n| 汇报线 | 汇报产品 VP | 汇报滕雪（总监） | ⚠️ 差一级，R2 反问环节核实 |\n| 团队 | 「带一个小组」 | 当前编制 2 人、在扩 | ⚠️ 规模口径待核 |\n\n## 5. 下轮考题预测（R2 · VP 面）\n\n1. 评测体系从 0 搭你怎么设计（概率高；依据=VP 演讲主题 + R1 透露「下轮聊聊评测」）\n2. Agent 的边界：什么任务不该让它做（依据=创始人播客）\n3. 你的客服 agent 放到星澜场景，哪些迁移得过来哪些不行\n4. 实验体系那段的归因细节（依据=滕雪会把笔记同步给 VP）\n5. 行业判断：Agent 框架收敛到什么形态（弱项，考前补）\n\n## 6. 渠道情报\n\n- 社区面经 2 条（2026.03 / 2026.05）：均提到 VP 面会现场出「设计一个评测」题。可信度=二手。\n", "jobs/xinglan-ai-pm/job.md": "---\ntype: job\ncompany: 星澜科技\nrole: AI 产品经理（Agent 方向）\nstatus: interviewing\nsource: 猎头王琳 / 官网 JD\nupdated: 2026-06-10\n---\n\n# 星澜科技 · AI 产品经理（Agent 方向）\n\n> 示例 JD，公司与内容均为虚构。\n\n## 职责\n\n1. 负责星澜智能助手的 Agent 能力规划：任务规划、工具调用、多轮记忆方向的产品定义与落地；\n2. 搭建模型效果评测体系，定义核心指标，驱动模型与工程团队迭代；\n3. 深入真实用户场景，发现 Agent 化机会，设计人机协作流程；\n4. 跟踪行业前沿（Agent 框架、评测方法、上下文工程），转化为产品方案。\n\n## 要求\n\n1. 3 年以上产品经验，至少 1 年 AI/大模型产品一线经验，有 Agent 产品从 0 到 1 者优先；\n2. 懂评测：能自己定义指标、搭评测集、判读 bad case；\n3. 数据驱动，有完整的实验方法论；\n4. 沟通能力强，能推动算法、工程、业务多方协作。\n\n## 流程备注\n\n- R1 业务面（产品总监 滕雪）已完成，见 rounds/r1-debrief.md\n- R2 产品 VP 面，待约\n", "jobs/xinglan-ai-pm/rounds/mock-1.md": "---\ntype: mock\njob: xinglan-ai-pm\nround: 1\nupdated: 2026-06-09\n---\n\n# Mock 1 · 模拟 VP 面（评测专项）\n\n> 示例数据。专项练习：题 4 评测体系 + 追问链，30 分钟。\n\n## 逐题记录\n\n**Q1: 给星澜从 0 搭评测体系。**\n答到第三层指标时卡了一次（体验指标举例临时想）。追问链走到「评测集怎么防过拟合」第 4 层，答出换血机制。该题 4/5。\n\n**Q2: 你的 1,200 条评测集，标注一致性怎么保证？**\n卡壳，临场答了「双人标注」但没有数字。⚠️ 台账外风险：差点现场编一个一致率。最终答法=「具体一致率我要回去查，机制是双标 + 仲裁」。该题 2/5，但守住了不编数字。\n\n**Q3（压力）: 客服 agent 不就是个 FAQ 加强版吗？**\n接得住：没有反驳情绪，用工具调用和任务闭环两点把差别讲清。4/5。\n\n## 评分\n\n| 维度 | 分 | 依据 |\n|------|----|------|\n| 结构 | 4 | 分层清楚，开头有对话口 |\n| 证据密度 | 4 | 数字都带出处 |\n| 口径一致性 | 5 | 对账零违规，Q2 顶住了编数字的诱惑 |\n| 时长控制 | 3 | 题 4 实测 2 分 40 秒，超目标 40 秒，砍体验指标的第二个例子 |\n| 姿态与背诵感 | 4 | 题 4 中段有背稿感（「第二层第三层」节奏太匀），打散 |\n\n## 三个最该修的点\n\n1. 题 4 砍到 2 分钟内：体验指标只留「来回确认次数」一个例子。\n2. 标注一致性：去查真实数字，入台账后再写进答案；查不到就保持「机制讲清 + 数字待查」答法。\n3. 「第一层第二层第三层」换成更口语的推进（「最上面看结果……往下一层看断点」）。\n\n## 回写\n\n- claim-ledger：新增草拟项「标注一致性数字待查」\n- interview-script：题 4 按上述修订\n", "jobs/xinglan-ai-pm/rounds/r1-debrief.md": "---\ntype: debrief\njob: xinglan-ai-pm\nround: 1\nupdated: 2026-06-08\n---\n\n# R1 复盘 · 业务面（产品总监 滕雪）\n\n> 示例数据，均为虚构。面后 3 小时凭记忆复原，未录音。\n\n## 1. 问答复原\n\n**Q:** 自我介绍。\n**A:** 按准备稿讲了 1.5 分钟版。（对方在解决率数字处记了笔记）\n\n**Q:** 52% 是怎么统计的？\n**A:** 给了口径：未转人工且 24h 未重复进线。（追问）那同期你们做没做别的改动，怎么确定是 agent 带来的？\n**A:** 答了三档灰度有对照组，对照组同期持平。（点头，翻页）\n\n**Q:** 解决率剩下那部分为什么不继续做？\n**A:** 答了高风险单主动不接 + 长尾做不动两半。（对方接话：「我们也在纠结代办的边界」——信号，VP 面大概率聊边界）\n\n**Q:** 团队几个人？\n**A:** 说了「带 6 个人」，对方追「都是直接汇报吗」，补了「3 个直接、3 个算法虚线」。（⚠️ 先说 6 再拆，显得在撑，见口径冲突）\n\n**Q:** 为什么离开鲸跃？\n**A:** 按 C3 口径讲了 40 秒，对方没追。\n\n**Q（反问环节）:** 我问了团队现状。答：当前 2 个人，今年扩到 5-6 个，「所以需要能自己定标准的人」。（不确定：原话大意如此）\n对方主动说：下一轮是产品 VP，「他会想跟你聊聊评测怎么搭」。（下轮剧透，已进考题预测）\n\n## 2. 已出口口径提取\n\n| 口径项 | 本轮说法 | 与台账 | 处理 |\n|--------|----------|--------|------|\n| 解决率 31%→52% + 统计口径 | 一致 | C2 | 升 🗣已出口，范围 xinglan-ai-pm·R1 |\n| 离职原因 | 一致 | C3 | 沿用 |\n| 团队规模 | 先说 6 人，被追后拆 3+3 | C6 | ⚠️ 下轮开口直接说「3 直接 + 3 虚线」，待 claim-ledger 锁定 |\n\n摘要：出口 3 条——一致 2 / 冲突 0 / 需收敛说法 1（C6）。\n\n## 3. 面试官情报更新\n\n滕雪：追数字、追归因（解决率连追三层），不纠缠动机题。笔记会同步 VP（「他会想跟你聊聊」说明两人对过）。已回写 intel.md。\n\n## 4. 下轮预测与建议\n\n- VP 面核心题=评测体系从 0 搭（剧透 + 面经双重印证），逐字稿题 4 重点磨\n- 「代办边界」是他们内部正在纠结的事，反问环节问边界哲学会聊得开\n- 弱项「Agent 框架前沿」本轮没暴露，VP 技术背景，下轮大概率会碰——考前补\n\n## 5. 待办\n\n1. claim-ledger 锁定 C6（团队规模说法）\n2. 题 4 朗读三遍，把「防过拟合」段讲顺\n3. 补 Agent 框架取舍的判断（一页纸）\n4. 跟猎头核实汇报线差异，顺带把 C1 的 L6 带回去\n", "jobs/xinglan-ai-pm/script.md": "---\ntype: script\njob: xinglan-ai-pm\nupdated: 2026-06-10\n---\n\n# 星澜科技 AI 产品经理 · 面试逐字稿\n\n> 示例稿，人物与数字均为虚构。R2（VP 面）主用版。\n\n## 一、开场\n\n### 题 1. 自我介绍　[每轮开场必问]\n\n> 速查：现职 agent 战绩 → 鲸跃增长底子 → 收口到星澜评测诉求\n\n**逐字稿（约 1.5 分钟）**\n\n　　您好，我是林一帆。\n\n　　我现在在青柠出行做 AI 产品，负责把客服系统改成大模型 agent。这件事我从立项带到全量：先花六周搭了一个 1,200 条真实会话的评测集，然后才让模型进来，三档灰度放量。上线到现在，自助解决率从 31% 做到 52%，客服人力成本降了 18%。\n\n　　再往前，我在鲸跃科技做了两年半增长产品，把团队的增长实验从手工作坊做成流水线，实验吞吐从每月 3 个提到 11 个，注册转化累计提升 9.4%。\n\n　　这两段拼起来，就是我来聊这个岗位的原因。星澜今年要把助手从问答做到代办，这件事最缺的是把「模型能不能行」变成「指标说了算」的人。评测驱动这套，我在客服场景完整跑过一遍，想在一个更大的场景再做一次。\n\n**口径**\n- 解决率 31%→52%（C2，已出口，口径=未转人工且 24h 未重复进线）\n- 实验吞吐 3→11（C5，以实验平台统计为准）\n\n### 题 2. 为什么离开鲸跃？　[HR 面、业务面都问过，VP 可能再核]\n\n> 速查：业务收敛一句话 → 想去 AI 一线 → 讲完即停\n\n**逐字稿（约 40 秒）**\n\n　　两个原因。鲸跃的增长业务在收敛，几条线合并，我那摊事的边界越来越小。同一时间我在内部试用了公司接的大模型客服方案，判断这个方向值得用职业生涯去押。青柠给了我亲手做的机会，我就去了。\n\n　　回头看这个决定我挺踏实的，agent 这条线我会一直做下去。\n\n**口径**\n- 离职口径见 C3：业务收敛 + 想去 AI 一线，不讲赛马细节；被追问就停在「组织选择，我尊重」\n\n## 二、项目深挖\n\n### 题 3. 讲讲客服 agent 这个项目　[业务面必问 · R1 已讲过一轮]\n\n> 速查：烂摊子 → 先评测后模型 → 三档灰度 → 数字 → 边界判断\n\n**逐字稿（约 2 分钟）**\n\n　　我接手的时候，客服机器人是按钮树，用户点三层还找不到入口，自助解决率 31%，每天两千多单转人工。\n\n　　我做的第一个决定，是先不动模型，先搭尺子。我们花六周标了 1,200 条真实会话，按「检索错、工具调用错、兜底策略错」三类归因。这一步当时被挑战过，业务方觉得慢，我的理由是：没有这把尺子，后面每次改模型都在猜。\n\n　　**第二步**，模型进来跑评测集，过线才上灰度。灰度分三档，5%、30%、全量，每一档守两个指标：解决率和投诉率，任何一个破线就停。\n\n　　**第三步**是定边界。涉钱、涉安全的单子，我们主动不让 agent 接，全量转人工。这是设计出来的边界，模型能力够不够是另一回事，用户敢不敢用是这个产品的生死线。\n\n　　结果是解决率 31% 到 52%，客服人力成本降 18%。剩下那 48%，一半是我们故意不接的高风险单，一半是真做不动的长尾，这个账我们每个月都在重新算。\n\n**口径**\n- 数字同 C2；被追归因时主动讲：对照组同期解决率持平\n- 「52% 怎么统计」必被追问，主动给口径\n\n### 题 4. 让你给星澜助手从 0 搭评测体系，怎么搭？　[R2 预测题第 1 位]\n\n> 速查：先问清场景 → 指标分层（结果/过程/体验）→ 数据从真实会话来 → 防过拟合\n\n**逐字稿（约 2 分钟，开头留对话口）**\n\n　　我先确认一下：助手今年的主线是从问答到代办，那评测的主对象是「任务完成」而非「回答质量」，我按这个讲，您看对不对。\n\n　　**第一层，结果指标**。每类任务定一个不可争辩的完成判据，订票就是订到了没有、信息对不对。这层是给管理层看的，也是给模型团队定目标用的。\n\n　　**第二层，过程指标**。任务没完成时，断点在哪：意图理解、规划、工具调用、还是用户中途放弃。我在客服项目里用三类归因，代办场景会更细，但原则一样，坏案例必须能指到环节，修起来才有的放矢。\n\n　　**第三层，体验指标**。任务完成但用户体感差的部分：来回确认次数、响应时长。\n\n　　数据上我只信真实会话，造的 case 跑分再好看也不算数。冷启动可以人工标一千条量级，我上一个项目就是这个量起步的。\n\n　　另外有个坑我想提前说：评测集用久了，模型团队会无意识地往它上面过拟合。我的做法是评测集每季度换血三成，新 case 从最近的真实失败里抽。这块我也想听听星澜现在是怎么管的。\n\n**口径**\n- 评测集 1,200 条（出处=评测平台后台）；「每季度换血三成」是方法主张，没说成已有战绩——别讲成数字\n\n### 题 5. 讲一次失败　[行为题高频]\n\n> 速查：会员改版 11 天回滚 → 错在没跑受影响分布 → 变成上线前置清单\n\n**逐字稿（约 1 分钟）**\n\n　　鲸跃时期我主导过一次会员体系改版，上线 11 天回滚。错误在我：改了高频用户的权益门槛，上线前只看了整体收益模拟，没跑受影响用户的分布。结果伤到的全是最核心那批人，投诉量翻倍。\n\n　　回滚之后我做了两件事。**一**，给受影响用户逐批补偿，这个面子上难看但必须做。**二**，把「存量权益变更前必须跑受影响用户分布」写进团队的上线前置清单，放在第 1 条。后来两年这条挡下过至少三次类似的事故。\n\n**口径**\n- 失败题讲决策错误本身，不甩锅；「挡下三次」是定性回忆，被追问就说没精确统计\n\n## 三、反问\n\n### 题 6. 反问清单　[每轮留 5 分钟]\n\n> 速查：汇报线核实 → 评测现状 → 边界哲学\n\n**逐字稿（按对象选 2-3 条）**\n\n　　一、想跟您核实一下这个岗位的汇报线和团队现状，我从不同渠道听到的版本有点出入。（双轨核对：猎头说汇报 VP，R1 说汇报总监）\n\n　　二、星澜现在的评测体系到什么程度了，是已经有底子要我来加速，还是从 0 起？这决定我前三个月该干什么。\n\n　　三、创始人在播客里说今年要让助手敢替用户做事。「敢」的边界您怎么定，哪类任务是今年明确不碰的？\n\n**口径**\n- 第一条问法保持中性，别点猎头的名\n", "jobs/yuanyu-capital-analyst/job.md": "---\ntype: job\ncompany: 远屿资本\nrole: 投资分析师（AI 方向）\nstatus: applied\nsource: 朋友内推\nupdated: 2026-06-09\n---\n\n# 远屿资本 · 投资分析师（AI 方向）\n\n> 示例 JD，公司与内容均为虚构。\n\n## 职责\n\n1. 覆盖 AI 应用层赛道：行业研究、项目搜寻、尽调支持；\n2. 独立产出行业地图与投资备忘录；\n3. 维护创业者与行业专家网络。\n\n## 要求\n\n1. 2 年以上互联网产品/战略/投资经验，懂 AI 产品者优先；\n2. 商业判断与书面表达过硬；\n3. 自驱，能独立扛研究课题。\n\n## 流程备注\n\n- 简历已投，待约首轮\n", "profile.md": "---\ntype: profile\nupdated: 2026-06-10\n---\n\n# 候选人档案 · 林一帆\n\n> 示例数据，人物与数字均为虚构。\n\n## 履历线（时间倒序）\n\n- **2024.03 – 至今｜青柠出行 · AI 产品经理（智能客服方向）**\n  负责客服系统的 agent 化改造：从按钮式机器人改成大模型 agent，管需求、评测和上线节奏。直接带 3 人（产品 1 + 运营 2），虚线协同算法 3 人。\n- **2021.07 – 2024.02｜鲸跃科技 · 增长产品经理**\n  内容社区 App 增长线，先做注册转化，后搭建增长实验体系。职级 L6。\n- **2020.06 – 2021.06｜本地生活创业公司「巷口」 · 产品助理**\n  第一份工作，公司 2021 年关停。\n\n## 教育\n\n- 浙江大学 · 信息管理与信息系统 · 本科（2016 – 2020）\n\n## 敏感事实区（只进工作台，对外说法见 claims.md）\n\n- 鲸跃职级：真实定级 L5+，按惯例对外可讲 L6（CV 写 L6）。⚠️ 曾对一位猎头口误说成 L7，已入台账 C1。\n- 离开鲸跃真实原因：增长线两个团队赛马，我们组并入对方。对外口径见 C3。\n- 巷口那段：公司关停造成 2021.06-07 一个月空窗，对外说法见 C8。\n", "story-bank.md": "---\ntype: story-bank\nupdated: 2026-06-10\n---\n\n# 弹药库 · 林一帆\n\n> 示例数据，数字均为虚构。事实底座只有一份，角度随岗位变。\n\n## 故事卡：智能客服 agent 化改造\n\n**事实底座**（数字必须带出处）\n\n| 事实 | 数字/结论 | 出处 |\n|------|-----------|------|\n| 自助解决率 | 31% → 52% | 2026 Q1 经营分析会材料（C2） |\n| 客服人力成本 | 下降 18% | 同上 |\n| 评测集规模 | 1,200 条真实会话标注 | 评测平台后台 |\n| 上线方式 | 三档灰度（5%→30%→全量），每档守门指标 | 上线方案文档 |\n\n**一句话版**：把按钮式客服机器人改成大模型 agent，自助解决率从 31% 做到 52%，靠的是先搭评测集再动模型。\n\n**按岗包装**\n\n| 岗位类型 | 讲什么角度 | 别讲什么 |\n|----------|-----------|----------|\n| AI 产品 | 评测集怎么搭、坏案例怎么归因（检索 / 工具调用 / 兜底策略三类）、灰度怎么守门 | 客服团队的组织阵痛细节 |\n| 增长/商业化 | 解决率提升换算成的人力成本和留存收益 | 模型技术选型过程 |\n| 通用管理 | 怎么说服客服负责人接受机器先接管低风险单 | 具体 prompt 设计 |\n\n**可被追问点**\n\n- 52% 怎么统计的：口径=用户未转人工且 24h 未重复进线；追问时主动给口径，别等挖。\n- 归因：同期有没有别的变量？答法=改版分三档灰度，对照组同期解决率持平。\n- 剩下 48% 为什么不继续推：答法=高风险单（涉钱、涉安全）主动不让 agent 接，是边界设计而非能力不足——这句要讲成判断。\n\n## 故事卡：增长实验体系\n\n**事实底座**\n\n| 事实 | 数字/结论 | 出处 |\n|------|-----------|------|\n| 注册转化提升 | +9.4% | 2023 增长年报（C4） |\n| 实验吞吐 | 月均 3 个 → 11 个 | 实验平台统计（C5） |\n| 体系内容 | 实验模板 + 指标字典 + 双周评审会 | 内部 wiki |\n\n**一句话版**：在鲸跃把增长实验从手工作坊做成流水线，吞吐翻三倍，注册转化累计提升 9.4%。\n\n**按岗包装**\n\n| 岗位类型 | 讲什么角度 | 别讲什么 |\n|----------|-----------|----------|\n| AI 产品 | 实验思维迁移到模型评测：都是「先定指标再动手」 | 增长黑客式技巧 |\n| 增长/商业化 | 完整增长方法论：假设池怎么管、怎么砍实验 | — |\n\n**可被追问点**\n\n- 9.4% 的构成：是十几个实验的累计，最大单个贡献 2.1%（新人引导改版）；主动拆开讲，显得账算得清。\n- 赛马失利会被问：见 C3 口径，讲完即停，不展开内部细节。\n\n## 故事卡：会员体系改版回滚（失败题用）\n\n**事实底座**\n\n| 事实 | 数字/结论 | 出处 |\n|------|-----------|------|\n| 结果 | 上线 11 天回滚 | 复盘文档 |\n| 原因 | 把高频用户的权益门槛抬高，投诉量翻倍 | 同上 |\n| 学到 | 改存量权益前先跑受影响用户分布，后来成了团队上线前置清单第 1 条 | 团队 checklist |\n\n**一句话版**：一次改砸的会员体系，11 天回滚，换来一条所有改版前必跑的检查项。\n\n**按岗包装**\n\n| 岗位类型 | 讲什么角度 | 别讲什么 |\n|----------|-----------|----------|\n| 任意（失败题） | 决策当时的信息、错在哪、之后流程怎么变 | 甩锅给数据团队 |\n"}</script>
+<script id="demo-data" type="application/json">{"claims.md": "---\ntype: claims\nupdated: 2026-06-10\n---\n\n# 口径台账 · 林一帆\n\n> 示例数据，数字均为虚构。每个事实只有一个对外版本。\n\n## 红线\n\n- 鲸跃职级统一说 L6，任何场合不说 L7\n- 离开鲸跃口径：增长业务收敛、想去 AI 一线，点到为止，不讲赛马细节\n- 所有业绩数字必须带出处口径，被追问时主动给统计口径\n\n## 台账\n\n| ID | 口径项 | 统一口径 | 出现过的版本 | 状态 | 范围 | 备注/出处 |\n|----|--------|----------|--------------|------|------|-----------|\n| C1 | 鲸跃职级 | L6 | L6 / L7(对猎头王琳口误) | ⚠️漂移 | 通用 | CV=L6；下次与该猎头沟通时自然带回 L6 |\n| C2 | 客服自助解决率 | 31%→52% | 31%→52% | 🗣已出口 | xinglan-ai-pm·R1 | 一面已说出；口径=未转人工且24h未重复进线 |\n| C3 | 离开鲸跃原因 | 增长业务收敛，想去 AI 一线 | 一致 | 🔒锁定 | 通用 | 不展开赛马；被追问就停在「组织选择，我尊重」 |\n| C4 | 注册转化提升 | +9.4% | +9.4% | 🔒锁定 | 通用 | 2023 增长年报；最大单实验贡献 2.1% |\n| C5 | 实验吞吐 | 月均 3→11 个 | 3→11 / 3→12(早期CV草稿) | 🔒锁定 | 通用 | 以实验平台统计为准=11 |\n| C6 | 带团队规模 | 直接 3 人 + 虚线算法 3 人 | 3人 / 6人 | 📝草拟 | 通用 | 说 6 人需立刻补「3直接+3虚线」结构，待锁定 |\n| C7 | 薪资期望 | 总包 65-75 万，看岗位匹配度 | 一致 | 🔒锁定 | 通用 | HR 轮口径 |\n| C8 | 2021 年空窗 | 巷口关停后休整一个月再看机会 | 一致 | 🔒锁定 | 通用 | 主动讲，别等背调发现 |\n", "jobs/xinglan-ai-pm/intel.md": "---\ntype: intel\njob: xinglan-ai-pm\nupdated: 2026-06-10\n---\n\n# 岗位情报 · 星澜科技 AI 产品经理\n\n> 示例数据，均为虚构。\n\n## 1. JD 逐条匹配表\n\n| JD 要求（原文） | 我的证据 | 匹配度 | 风险/缺口 | 面试策略 |\n|----------------|----------|--------|-----------|----------|\n| Agent 能力规划，从 0 到 1 优先 | 青柠客服 agent 改造整段（故事卡 1） | ✅强 | 会被追问「客服算不算真 Agent」 | 主动界定：单场景 agent，规划/工具调用都做了，多 agent 没做过，留白 |\n| 搭建评测体系，定义指标 | 1,200 条评测集 + 三类坏案例归因 | ✅强 | 评测方法论的系统性 | 用「先评测后改模型」的顺序讲，这是该岗最在意的 |\n| 完整实验方法论 | 鲸跃实验体系（故事卡 2） | ✅强 | — | 讲迁移：实验思维=评测思维 |\n| 多方协作推动 | 客服负责人谈判、算法虚线协同 | ⚠️中 | 没有大厂级跨 BU 案例 | 讲深一个真实冲突，别撑规模 |\n| Agent 框架前沿跟踪 | 无系统输出 | ❌弱 | 被问最新框架可能露怯 | 考前补：主流框架取舍 + 自己的判断，敢说在摸 |\n\n真正在招的人：能**用评测驱动模型迭代**的产品经理。JD 四条里两条在讲评测和指标，这是核心诉求；Agent 规划是方向，评测是日常。\n\n## 2. 公司与产品\n\n- 星澜智能助手：C 端效率工具，DAU 约百万级（公开报道口径，未核实）；今年战略从「问答」转「代办」，Agent 化是全年主线。\n- 竞品：两家大厂助手 + 一家创业公司；星澜的差异化打法是深耕垂直场景（行程、票务）。\n- 创始人 4 月播客提过「今年最重要的事是让助手敢替用户做事」——反问环节可以接这句问边界设计。\n\n## 3. 面试官档案\n\n**R1 滕雪（产品总监）**：增长出身转 AI 产品。风格=要数字、追归因（一面验证：对解决率追了三层）。prefer 账算得清的人。\n**R2 产品 VP（姓周，名待核）**：技术背景，公开演讲讲过「评测是 AI 产品的地基」。预判风格=往机理追问。打法调整：R2 评测题要能讲到坏案例分类的颗粒度，准备一个「评测集怎么防过拟合」的回答；置信度中，依据=两场公开演讲。\n\n## 4. 双轨核对：猎头口径 vs 实际\n\n| 项 | 猎头说法 | R1 面试中信息 | 差异 |\n|----|----------|---------------|------|\n| 汇报线 | 汇报产品 VP | 汇报滕雪（总监） | ⚠️ 差一级，R2 反问环节核实 |\n| 团队 | 「带一个小组」 | 当前编制 2 人、在扩 | ⚠️ 规模口径待核 |\n\n## 5. 下轮考题预测（R2 · VP 面）\n\n1. 评测体系从 0 搭你怎么设计（概率高；依据=VP 演讲主题 + R1 透露「下轮聊聊评测」）\n2. Agent 的边界：什么任务不该让它做（依据=创始人播客）\n3. 你的客服 agent 放到星澜场景，哪些迁移得过来哪些不行\n4. 实验体系那段的归因细节（依据=滕雪会把笔记同步给 VP）\n5. 行业判断：Agent 框架收敛到什么形态（弱项，考前补）\n\n## 6. 渠道情报\n\n- 社区面经 2 条（2026.03 / 2026.05）：均提到 VP 面会现场出「设计一个评测」题。可信度=二手。\n", "jobs/xinglan-ai-pm/job.md": "---\ntype: job\ncompany: 星澜科技\nrole: AI 产品经理（Agent 方向）\nstatus: interviewing\nsource: 猎头王琳 / 官网 JD\nupdated: 2026-06-10\n---\n\n# 星澜科技 · AI 产品经理（Agent 方向）\n\n> 示例 JD，公司与内容均为虚构。\n\n## 职责\n\n1. 负责星澜智能助手的 Agent 能力规划：任务规划、工具调用、多轮记忆方向的产品定义与落地；\n2. 搭建模型效果评测体系，定义核心指标，驱动模型与工程团队迭代；\n3. 深入真实用户场景，发现 Agent 化机会，设计人机协作流程；\n4. 跟踪行业前沿（Agent 框架、评测方法、上下文工程），转化为产品方案。\n\n## 要求\n\n1. 3 年以上产品经验，至少 1 年 AI/大模型产品一线经验，有 Agent 产品从 0 到 1 者优先；\n2. 懂评测：能自己定义指标、搭评测集、判读 bad case；\n3. 数据驱动，有完整的实验方法论；\n4. 沟通能力强，能推动算法、工程、业务多方协作。\n\n## 流程备注\n\n- R1 业务面（产品总监 滕雪）已完成，见 rounds/r1-debrief.md\n- R2 产品 VP 面，待约\n", "jobs/xinglan-ai-pm/rounds/mock-1.md": "---\ntype: mock\njob: xinglan-ai-pm\nround: 1\nupdated: 2026-06-09\n---\n\n# Mock 1 · 模拟 VP 面（评测专项）\n\n> 示例数据。专项练习：题 4 评测体系 + 追问链，30 分钟。\n\n## 逐题记录\n\n**Q1: 给星澜从 0 搭评测体系。**\n答到第三层指标时卡了一次（体验指标举例临时想）。追问链走到「评测集怎么防过拟合」第 4 层，答出换血机制。该题 4/5。\n\n**Q2: 你的 1,200 条评测集，标注一致性怎么保证？**\n卡壳，临场答了「双人标注」但没有数字。⚠️ 台账外风险：差点现场编一个一致率。最终答法=「具体一致率我要回去查，机制是双标 + 仲裁」。该题 2/5，但守住了不编数字。\n\n**Q3（压力）: 客服 agent 不就是个 FAQ 加强版吗？**\n接得住：没有反驳情绪，用工具调用和任务闭环两点把差别讲清。4/5。\n\n## 评分\n\n| 维度 | 分 | 依据 |\n|------|----|------|\n| 结构 | 4 | 分层清楚，开头有对话口 |\n| 证据密度 | 4 | 数字都带出处 |\n| 口径一致性 | 5 | 对账零违规，Q2 顶住了编数字的诱惑 |\n| 时长控制 | 3 | 题 4 实测 2 分 40 秒，超目标 40 秒，砍体验指标的第二个例子 |\n| 姿态与背诵感 | 4 | 题 4 中段有背稿感（「第二层第三层」节奏太匀），打散 |\n\n## 三个最该修的点\n\n1. 题 4 砍到 2 分钟内：体验指标只留「来回确认次数」一个例子。\n2. 标注一致性：去查真实数字，入台账后再写进答案；查不到就保持「机制讲清 + 数字待查」答法。\n3. 「第一层第二层第三层」换成更口语的推进（「最上面看结果……往下一层看断点」）。\n\n## 回写\n\n- claim-ledger：新增草拟项「标注一致性数字待查」\n- interview-script：题 4 按上述修订\n", "jobs/xinglan-ai-pm/rounds/r1-debrief.md": "---\ntype: debrief\njob: xinglan-ai-pm\nround: 1\nupdated: 2026-06-08\n---\n\n# R1 复盘 · 业务面（产品总监 滕雪）\n\n> 示例数据，均为虚构。面后 3 小时凭记忆复原，未录音。\n\n## 1. 问答复原\n\n**Q:** 自我介绍。\n**A:** 按准备稿讲了 1.5 分钟版。（对方在解决率数字处记了笔记）\n\n**Q:** 52% 是怎么统计的？\n**A:** 给了口径：未转人工且 24h 未重复进线。（追问）那同期你们做没做别的改动，怎么确定是 agent 带来的？\n**A:** 答了三档灰度有对照组，对照组同期持平。（点头，翻页）\n\n**Q:** 解决率剩下那部分为什么不继续做？\n**A:** 答了高风险单主动不接 + 长尾做不动两半。（对方接话：「我们也在纠结代办的边界」——信号，VP 面大概率聊边界）\n\n**Q:** 团队几个人？\n**A:** 说了「带 6 个人」，对方追「都是直接汇报吗」，补了「3 个直接、3 个算法虚线」。（⚠️ 先说 6 再拆，显得在撑，见口径冲突）\n\n**Q:** 为什么离开鲸跃？\n**A:** 按 C3 口径讲了 40 秒，对方没追。\n\n**Q（反问环节）:** 我问了团队现状。答：当前 2 个人，今年扩到 5-6 个，「所以需要能自己定标准的人」。（不确定：原话大意如此）\n对方主动说：下一轮是产品 VP，「他会想跟你聊聊评测怎么搭」。（下轮剧透，已进考题预测）\n\n## 2. 已出口口径提取\n\n| 口径项 | 本轮说法 | 与台账 | 处理 |\n|--------|----------|--------|------|\n| 解决率 31%→52% + 统计口径 | 一致 | C2 | 升 🗣已出口，范围 xinglan-ai-pm·R1 |\n| 离职原因 | 一致 | C3 | 沿用 |\n| 团队规模 | 先说 6 人，被追后拆 3+3 | C6 | ⚠️ 下轮开口直接说「3 直接 + 3 虚线」，待 claim-ledger 锁定 |\n\n摘要：出口 3 条——一致 2 / 冲突 0 / 需收敛说法 1（C6）。\n\n## 3. 面试官情报更新\n\n滕雪：追数字、追归因（解决率连追三层），不纠缠动机题。笔记会同步 VP（「他会想跟你聊聊」说明两人对过）。已回写 intel.md。\n\n## 4. 下轮预测与建议\n\n- VP 面核心题=评测体系从 0 搭（剧透 + 面经双重印证），逐字稿题 4 重点磨\n- 「代办边界」是他们内部正在纠结的事，反问环节问边界哲学会聊得开\n- 弱项「Agent 框架前沿」本轮没暴露，VP 技术背景，下轮大概率会碰——考前补\n\n## 5. 待办\n\n1. claim-ledger 锁定 C6（团队规模说法）\n2. 题 4 朗读三遍，把「防过拟合」段讲顺\n3. 补 Agent 框架取舍的判断（一页纸）\n4. 跟猎头核实汇报线差异，顺带把 C1 的 L6 带回去\n", "jobs/xinglan-ai-pm/script.md": "---\ntype: script\njob: xinglan-ai-pm\nupdated: 2026-06-10\n---\n\n# 星澜科技 AI 产品经理 · 面试逐字稿\n\n> 示例稿，人物与数字均为虚构。R2（VP 面）主用版。\n\n## 一、开场\n\n### 题 1. 自我介绍　[每轮开场必问]\n\n> 速查：现职 agent 战绩 → 鲸跃增长底子 → 收口到星澜评测诉求\n\n**逐字稿（约 1.5 分钟）**\n\n　　您好，我是林一帆。\n\n　　我现在在青柠出行做 AI 产品，负责把客服系统改成大模型 agent。这件事我从立项带到全量：先花六周搭了一个 1,200 条真实会话的评测集，然后才让模型进来，三档灰度放量。上线到现在，自助解决率从 31% 做到 52%，客服人力成本降了 18%。\n\n　　再往前，我在鲸跃科技做了两年半增长产品，把团队的增长实验从手工作坊做成流水线，实验吞吐从每月 3 个提到 11 个，注册转化累计提升 9.4%。\n\n　　这两段拼起来，就是我来聊这个岗位的原因。星澜今年要把助手从问答做到代办，这件事最缺的是把「模型能不能行」变成「指标说了算」的人。评测驱动这套，我在客服场景完整跑过一遍，想在一个更大的场景再做一次。\n\n**口径**\n- 解决率 31%→52%（C2，已出口，口径=未转人工且 24h 未重复进线）\n- 实验吞吐 3→11（C5，以实验平台统计为准）\n\n### 题 2. 为什么离开鲸跃？　[HR 面、业务面都问过，VP 可能再核]\n\n> 速查：业务收敛一句话 → 想去 AI 一线 → 讲完即停\n\n**逐字稿（约 40 秒）**\n\n　　两个原因。鲸跃的增长业务在收敛，几条线合并，我那摊事的边界越来越小。同一时间我在内部试用了公司接的大模型客服方案，判断这个方向值得用职业生涯去押。青柠给了我亲手做的机会，我就去了。\n\n　　回头看这个决定我挺踏实的，agent 这条线我会一直做下去。\n\n**口径**\n- 离职口径见 C3：业务收敛 + 想去 AI 一线，不讲赛马细节；被追问就停在「组织选择，我尊重」\n\n## 二、项目深挖\n\n### 题 3. 讲讲客服 agent 这个项目　[业务面必问 · R1 已讲过一轮]\n\n> 速查：烂摊子 → 先评测后模型 → 三档灰度 → 数字 → 边界判断\n\n**逐字稿（约 2 分钟）**\n\n　　我接手的时候，客服机器人是按钮树，用户点三层还找不到入口，自助解决率 31%，每天两千多单转人工。\n\n　　我做的第一个决定，是先不动模型，先搭尺子。我们花六周标了 1,200 条真实会话，按「检索错、工具调用错、兜底策略错」三类归因。这一步当时被挑战过，业务方觉得慢，我的理由是：没有这把尺子，后面每次改模型都在猜。\n\n　　**第二步**，模型进来跑评测集，过线才上灰度。灰度分三档，5%、30%、全量，每一档守两个指标：解决率和投诉率，任何一个破线就停。\n\n　　**第三步**是定边界。涉钱、涉安全的单子，我们主动不让 agent 接，全量转人工。这是设计出来的边界，模型能力够不够是另一回事，用户敢不敢用是这个产品的生死线。\n\n　　结果是解决率 31% 到 52%，客服人力成本降 18%。剩下那 48%，一半是我们故意不接的高风险单，一半是真做不动的长尾，这个账我们每个月都在重新算。\n\n**口径**\n- 数字同 C2；被追归因时主动讲：对照组同期解决率持平\n- 「52% 怎么统计」必被追问，主动给口径\n\n### 题 4. 让你给星澜助手从 0 搭评测体系，怎么搭？　[R2 预测题第 1 位]\n\n> 速查：先问清场景 → 指标分层（结果/过程/体验）→ 数据从真实会话来 → 防过拟合\n\n**逐字稿（约 2 分钟，开头留对话口）**\n\n　　我先确认一下：助手今年的主线是从问答到代办，那评测的主对象是「任务完成」而非「回答质量」，我按这个讲，您看对不对。\n\n　　**第一层，结果指标**。每类任务定一个不可争辩的完成判据，订票就是订到了没有、信息对不对。这层是给管理层看的，也是给模型团队定目标用的。\n\n　　**第二层，过程指标**。任务没完成时，断点在哪：意图理解、规划、工具调用、还是用户中途放弃。我在客服项目里用三类归因，代办场景会更细，但原则一样，坏案例必须能指到环节，修起来才有的放矢。\n\n　　**第三层，体验指标**。任务完成但用户体感差的部分：来回确认次数、响应时长。\n\n　　数据上我只信真实会话，造的 case 跑分再好看也不算数。冷启动可以人工标一千条量级，我上一个项目就是这个量起步的。\n\n　　另外有个坑我想提前说：评测集用久了，模型团队会无意识地往它上面过拟合。我的做法是评测集每季度换血三成，新 case 从最近的真实失败里抽。这块我也想听听星澜现在是怎么管的。\n\n**口径**\n- 评测集 1,200 条（出处=评测平台后台）；「每季度换血三成」是方法主张，没说成已有战绩——别讲成数字\n\n### 题 5. 讲一次失败　[行为题高频]\n\n> 速查：会员改版 11 天回滚 → 错在没跑受影响分布 → 变成上线前置清单\n\n**逐字稿（约 1 分钟）**\n\n　　鲸跃时期我主导过一次会员体系改版，上线 11 天回滚。错误在我：改了高频用户的权益门槛，上线前只看了整体收益模拟，没跑受影响用户的分布。结果伤到的全是最核心那批人，投诉量翻倍。\n\n　　回滚之后我做了两件事。**一**，给受影响用户逐批补偿，这个面子上难看但必须做。**二**，把「存量权益变更前必须跑受影响用户分布」写进团队的上线前置清单，放在第 1 条。后来两年这条挡下过至少三次类似的事故。\n\n**口径**\n- 失败题讲决策错误本身，不甩锅；「挡下三次」是定性回忆，被追问就说没精确统计\n\n## 三、反问\n\n### 题 6. 反问清单　[每轮留 5 分钟]\n\n> 速查：汇报线核实 → 评测现状 → 边界哲学\n\n**逐字稿（按对象选 2-3 条）**\n\n　　一、想跟您核实一下这个岗位的汇报线和团队现状，我从不同渠道听到的版本有点出入。（双轨核对：猎头说汇报 VP，R1 说汇报总监）\n\n　　二、星澜现在的评测体系到什么程度了，是已经有底子要我来加速，还是从 0 起？这决定我前三个月该干什么。\n\n　　三、创始人在播客里说今年要让助手敢替用户做事。「敢」的边界您怎么定，哪类任务是今年明确不碰的？\n\n**口径**\n- 第一条问法保持中性，别点猎头的名\n", "jobs/yuanyu-capital-analyst/job.md": "---\ntype: job\ncompany: 远屿资本\nrole: 投资分析师（AI 方向）\nstatus: applied\nsource: 朋友内推\nupdated: 2026-06-09\n---\n\n# 远屿资本 · 投资分析师（AI 方向）\n\n> 示例 JD，公司与内容均为虚构。\n\n## 职责\n\n1. 覆盖 AI 应用层赛道：行业研究、项目搜寻、尽调支持；\n2. 独立产出行业地图与投资备忘录；\n3. 维护创业者与行业专家网络。\n\n## 要求\n\n1. 2 年以上互联网产品/战略/投资经验，懂 AI 产品者优先；\n2. 商业判断与书面表达过硬；\n3. 自驱，能独立扛研究课题。\n\n## 流程备注\n\n- 简历已投，待约首轮\n", "library/通用/ai-产品岗-通识速览.md": "---\ntitle: AI 产品岗 · 通识速览\nupdated: 2026-06-10\n---\n\n# AI 产品岗 · 通识速览\n\n> 示例资料：industry-brief 生成的行业岗位通识长这样，放在工作台 library/ 即被「资料」页收录。\n\n## 岗位画像\n\n定义场景与能力边界、搭评测体系、判读坏案例、把模糊痛点拆成模型能力缺口。产出按上线指标（任务完成率）和评测指标（测试集通过率）衡量。\n\n## 必须能讲清的概念\n\n1. **Agent loop**：感知→规划→工具调用→观察的循环。追问点：循环停不下来怎么办。\n2. **评测集**：先定判据再动手。追问点：怎么防过拟合。\n3. **灰度守门**：每档放量守指标线。追问点：破线谁拍板回滚。\n\n## 高频话题\n\n从 0 设计评测体系（最高频）；什么场景该上 agent；讲一个你做过的 AI 功能和数字。\n", "profile.md": "---\ntype: profile\nupdated: 2026-06-10\n---\n\n# 候选人档案 · 林一帆\n\n> 示例数据，人物与数字均为虚构。\n\n## 履历线（时间倒序）\n\n- **2024.03 – 至今｜青柠出行 · AI 产品经理（智能客服方向）**\n  负责客服系统的 agent 化改造：从按钮式机器人改成大模型 agent，管需求、评测和上线节奏。直接带 3 人（产品 1 + 运营 2），虚线协同算法 3 人。\n- **2021.07 – 2024.02｜鲸跃科技 · 增长产品经理**\n  内容社区 App 增长线，先做注册转化，后搭建增长实验体系。职级 L6。\n- **2020.06 – 2021.06｜本地生活创业公司「巷口」 · 产品助理**\n  第一份工作，公司 2021 年关停。\n\n## 教育\n\n- 浙江大学 · 信息管理与信息系统 · 本科（2016 – 2020）\n\n## 敏感事实区（只进工作台，对外说法见 claims.md）\n\n- 鲸跃职级：真实定级 L5+，按惯例对外可讲 L6（CV 写 L6）。⚠️ 曾对一位猎头口误说成 L7，已入台账 C1。\n- 离开鲸跃真实原因：增长线两个团队赛马，我们组并入对方。对外口径见 C3。\n- 巷口那段：公司关停造成 2021.06-07 一个月空窗，对外说法见 C8。\n", "story-bank.md": "---\ntype: story-bank\nupdated: 2026-06-10\n---\n\n# 经历库 · 林一帆\n\n> 示例数据，数字均为虚构。事实底座只有一份，角度随岗位变。\n\n## 经历卡：智能客服 agent 化改造\n\n**事实底座**（数字必须带出处）\n\n| 事实 | 数字/结论 | 出处 |\n|------|-----------|------|\n| 自助解决率 | 31% → 52% | 2026 Q1 经营分析会材料（C2） |\n| 客服人力成本 | 下降 18% | 同上 |\n| 评测集规模 | 1,200 条真实会话标注 | 评测平台后台 |\n| 上线方式 | 三档灰度（5%→30%→全量），每档守门指标 | 上线方案文档 |\n\n**一句话版**：把按钮式客服机器人改成大模型 agent，自助解决率从 31% 做到 52%，靠的是先搭评测集再动模型。\n\n**按岗包装**\n\n| 岗位类型 | 讲什么角度 | 别讲什么 |\n|----------|-----------|----------|\n| AI 产品 | 评测集怎么搭、坏案例怎么归因（检索 / 工具调用 / 兜底策略三类）、灰度怎么守门 | 客服团队的组织阵痛细节 |\n| 增长/商业化 | 解决率提升换算成的人力成本和留存收益 | 模型技术选型过程 |\n| 通用管理 | 怎么说服客服负责人接受机器先接管低风险单 | 具体 prompt 设计 |\n\n**可被追问点**\n\n- 52% 怎么统计的：口径=用户未转人工且 24h 未重复进线；追问时主动给口径，别等挖。\n- 归因：同期有没有别的变量？答法=改版分三档灰度，对照组同期解决率持平。\n- 剩下 48% 为什么不继续推：答法=高风险单（涉钱、涉安全）主动不让 agent 接，是边界设计而非能力不足——这句要讲成判断。\n\n## 经历卡：增长实验体系\n\n**事实底座**\n\n| 事实 | 数字/结论 | 出处 |\n|------|-----------|------|\n| 注册转化提升 | +9.4% | 2023 增长年报（C4） |\n| 实验吞吐 | 月均 3 个 → 11 个 | 实验平台统计（C5） |\n| 体系内容 | 实验模板 + 指标字典 + 双周评审会 | 内部 wiki |\n\n**一句话版**：在鲸跃把增长实验从手工作坊做成流水线，吞吐翻三倍，注册转化累计提升 9.4%。\n\n**按岗包装**\n\n| 岗位类型 | 讲什么角度 | 别讲什么 |\n|----------|-----------|----------|\n| AI 产品 | 实验思维迁移到模型评测：都是「先定指标再动手」 | 增长黑客式技巧 |\n| 增长/商业化 | 完整增长方法论：假设池怎么管、怎么砍实验 | — |\n\n**可被追问点**\n\n- 9.4% 的构成：是十几个实验的累计，最大单个贡献 2.1%（新人引导改版）；主动拆开讲，显得账算得清。\n- 赛马失利会被问：见 C3 口径，讲完即停，不展开内部细节。\n\n## 经历卡：会员体系改版回滚（失败题用）\n\n**事实底座**\n\n| 事实 | 数字/结论 | 出处 |\n|------|-----------|------|\n| 结果 | 上线 11 天回滚 | 复盘文档 |\n| 原因 | 把高频用户的权益门槛抬高，投诉量翻倍 | 同上 |\n| 学到 | 改存量权益前先跑受影响用户分布，后来成了团队上线前置清单第 1 条 | 团队 checklist |\n\n**一句话版**：一次改砸的会员体系，11 天回滚，换来一条所有改版前必跑的检查项。\n\n**按岗包装**\n\n| 岗位类型 | 讲什么角度 | 别讲什么 |\n|----------|-----------|----------|\n| 任意（失败题） | 决策当时的信息、错在哪、之后流程怎么变 | 甩锅给数据团队 |\n"}</script>
 <!--DEMO:END-->
 
 <script>
@@ -650,19 +654,25 @@ function rebase(files){
 }
 function buildWorkspace(filesIn){
   const files=rebase(filesIn);
-  const ws={profile:null,bank:{cards:[]},claims:{redlines:[],rows:[]},jobs:[],fileCount:files.size};
+  const ws={profile:null,bank:{cards:[]},claims:{redlines:[],rows:[]},jobs:[],library:[],fileCount:files.size};
   const jobsMap={};
   for(const[path,raw]of files){
     if(!path.endsWith('.md'))continue;
     if(path.split('/').some(seg=>seg.startsWith('.')))continue;
     const{fm,body}=splitFrontmatter(raw);
+    const lm=path.match(/^library\/(.+)\.md$/);
+    if(lm){
+      const h1=(body.match(/^#\s+(.*)$/m)||[])[1];
+      ws.library.push({path,title:fm.title||h1||lm[1].split('/').pop(),group:lm[1].includes('/')?lm[1].split('/')[0]:'通用',html:mdToHtml(body),updated:fm.updated||''});
+      continue;
+    }
     const jm=path.match(/^jobs\/([^/]+)\/(.*)$/);
     if(jm){
       const slug=jm[1],rest=jm[2];
       const job=jobsMap[slug]||(jobsMap[slug]={slug,fm:{},jdHtml:null,intelHtml:null,script:null,scriptRaw:null,rounds:[]});
       const type=fm.type||(rest==='job.md'?'job':rest==='intel.md'?'intel':rest==='script.md'?'script':/debrief/.test(rest)?'debrief':/mock/.test(rest)?'mock':'md');
       if(type==='job'){job.fm=fm;job.jdHtml=mdToHtml(body)}
-      else if(type==='intel'){job.intelHtml=mdToHtml(body)}
+      else if(type==='intel'){job.intelHtml=mdToHtml(body);job.intelRaw=raw}
       else if(type==='script'){job.script=parseScript(body);job.scriptRaw=raw}
       else if(type==='debrief'||type==='mock'){
         const rn=+(fm.round||((rest.match(/(\d+)/)||[])[1])||0);
@@ -679,10 +689,9 @@ function buildWorkspace(filesIn){
   ws.jobs=Object.values(jobsMap).map(j=>{
     j.rounds.sort((a,b)=>(a.round-b.round)||a.kind.localeCompare(b.kind));
     j.steps=[
-      {k:'intel',label:'情报',done:!!j.intelHtml,cmd:'/greenroom:job-intel'},
-      {k:'bank',label:'弹药',done:ws.bank.cards.length>0,cmd:'/greenroom:story-bank'},
+      {k:'intel',label:'调研',done:!!j.intelHtml,cmd:'/greenroom:job-intel'},
+      {k:'bank',label:'经历',done:ws.bank.cards.length>0,cmd:'/greenroom:story-bank'},
       {k:'script',label:'逐字稿',done:!!(j.script&&j.script.count),cmd:'/greenroom:interview-script'},
-      {k:'claims',label:'口径',done:ws.claims.rows.length>0&&!ws.claims.rows.some(r=>r.cls==='drift'&&(r.scope==='通用'||r.scope.startsWith(j.slug))),cmd:'/greenroom:claim-ledger'},
       {k:'mock',label:'模拟',done:j.rounds.some(r=>r.kind==='mock'),cmd:'/greenroom:mock-interview'},
       {k:'debrief',label:'复盘',done:j.rounds.some(r=>r.kind==='debrief'),cmd:'/greenroom:debrief'},
     ];
@@ -808,6 +817,7 @@ function render(){
   else if(r==='#/overview'){renderOverview();$('#v-overview').classList.add('on')}
   else if(r==='#/bank'){renderBank();$('#v-bank').classList.add('on')}
   else if(r==='#/claims'){renderClaims();$('#v-claims').classList.add('on')}
+  else if(r==='#/library'){renderLibrary();$('#v-library').classList.add('on')}
   else if(r==='#/live'){$('#mainnav').style.display='';$('#v-live').classList.add('on');lvInit()}
   else if(r==='#/method'){$('#v-method').classList.add('on')}
   else{$('#v-start').classList.add('on')}
@@ -826,17 +836,17 @@ const deEmoji=s=>String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]️?|�
 function renderOverview(){
   const ws=state.ws;
   const qTotal=ws.jobs.reduce((a,j)=>a+(j.script?j.script.count:0),0);
+  const rTotal=ws.jobs.reduce((a,j)=>a+j.rounds.length,0);
   const drift=ws.claims.rows.filter(r=>r.cls==='drift');
-  let h=`<h1 class="pg">总览</h1><p class="pg-sub">${state.demo?'示例工作台：虚构候选人「林一帆」的一次求职周期，演示六步闭环跑起来的样子。':'你的备战现状，一眼可扫。'}</p>`;
+  let h=`<h1 class="pg">总览</h1><p class="pg-sub">${state.demo?'示例工作台：虚构候选人「林一帆」的一次求职周期。':'准备进度一览。'}</p>`;
   h+=`<div class="stats">
     <div class="stat"><div class="v">${ws.jobs.length}</div><div class="k">在投岗位</div></div>
     <div class="stat"><div class="v">${qTotal}</div><div class="k">逐字稿题目</div></div>
-    <div class="stat"><div class="v">${ws.claims.rows.length}</div><div class="k">口径在账</div></div>
-    <div class="stat ${drift.length?'alert':''}"><div class="v">${drift.length}</div><div class="k">口径漂移待收敛</div></div>
+    <div class="stat"><div class="v">${ws.bank.cards.length}</div><div class="k">经历卡</div></div>
+    <div class="stat"><div class="v">${rTotal}</div><div class="k">轮次记录</div></div>
   </div>`;
   if(drift.length){
-    h+=`<div class="alertbox"><div class="t">口径漂移 · ${drift.length} 项待收敛</div><ul>${drift.map(r=>`<li><b>${esc(r.item)}</b>：${esc(deEmoji(r.versions))} —— ${esc(deEmoji(r.note))}</li>`).join('')}</ul>
-    <div style="margin-top:8px"><span class="cmdchip" onclick="copyText('/greenroom:claim-ledger')">/greenroom:claim-ledger<span class="cc">去收敛</span></span></div></div>`;
+    h+=`<p style="margin-top:12px;font-size:12.5px;color:var(--ink-3)">口径记录里有 ${drift.length} 项说法待统一 · <a href="#/claims" style="color:var(--ink-2)">查看</a></p>`;
   }
   h+=`<div class="sect"><div class="sect-t">岗位</div>`;
   if(!ws.jobs.length){
@@ -869,13 +879,13 @@ function renderJob(slug){
     <h1 class="pg" style="font-size:26px">${esc(j.fm.role||slug)}</h1>
   </div>
   <button class="btn small ghost" onclick="exportRealtime('${esc(slug)}')">导出实时提词上下文</button></div>`;
-  h+=`<div class="tabs">`+[['intel','情报'],['script','逐字稿'],['claims','口径'],['rounds','轮次记录']].map(([k,t])=>
+  h+=`<div class="tabs">`+[['intel','调研'],['script','逐字稿'],['rounds','轮次记录']].map(([k,t])=>
     `<button class="${tab===k?'on':''}" onclick="state.jobTab['${esc(slug)}']='${k}';renderJob('${esc(slug)}')">${t}</button>`).join('')+`</div>`;
 
   /* intel */
   h+=`<div class="tabpane ${tab==='intel'?'on':''}">`;
   h+=j.intelHtml?`<div class="prose">${j.intelHtml}</div>`
-    :emptyBlock('','还没有情报文件','JD 拆解、面试官档案、考题预测都会落在 intel.md。',`/greenroom:job-intel`);
+    :emptyBlock('','还没有调研文件','公司与岗位调研、面试官信息、考题预测都会落在 intel.md。',`/greenroom:job-intel`);
   if(j.jdHtml)h+=`<details style="max-width:820px;margin-top:14px"><summary style="cursor:pointer;font-size:13px;color:var(--ink-3)">查看 JD 原文</summary><div class="prose" style="margin-top:10px">${j.jdHtml}</div></details>`;
   h+=`</div>`;
 
@@ -883,7 +893,7 @@ function renderJob(slug){
   h+=`<div class="tabpane ${tab==='script'?'on':''}">`;
   if(j.script&&j.script.count){
     h+=`<div class="script-tools">
-      <span class="toggle" id="qrtoggle" onclick="toggleQuickref(this)"><span class="tr"></span>速查模式（只看背诵锚点）</span>
+      <span class="toggle" id="qrtoggle" onclick="toggleQuickref(this)"><span class="tr"></span>速查模式（只看每题要点）</span>
       <span style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">${j.script.count} 题 · ${j.script.mods.length} 模块</span>
     </div>`;
     h+=`<div class="script-layout"><nav class="stoc" id="stoc">`;
@@ -905,17 +915,7 @@ function renderJob(slug){
     });
     h+=`</div></div>`;
   }else{
-    h+=emptyBlock('','还没有逐字稿','弹药库和情报就绪后，interview-script 会生成可朗读、防 AI 腔、口径受控的答题稿。',`/greenroom:interview-script`);
-  }
-  h+=`</div>`;
-
-  /* claims (scoped) */
-  const scoped=state.ws.claims.rows.filter(r=>r.scope==='通用'||r.scope.startsWith(slug)||!r.scope);
-  h+=`<div class="tabpane ${tab==='claims'?'on':''}">`;
-  if(state.ws.claims.redlines.length||scoped.length){
-    h+=renderRedlines()+renderClaimsTable(scoped);
-  }else{
-    h+=emptyBlock('','台账还是空的','claim-ledger 会扫描你的材料建账：数字、职级、时间线、命名、归因。',`/greenroom:claim-ledger`);
+    h+=emptyBlock('','还没有逐字稿','经历库和调研就绪后，interview-script 会生成可直接朗读、口径受控的答题稿。',`/greenroom:interview-script`);
   }
   h+=`</div>`;
 
@@ -961,17 +961,42 @@ function renderClaimsTable(rows){
 }
 function renderClaims(){
   const ws=state.ws;
-  let h=`<h1 class="pg">口径台账</h1><p class="pg-sub">每个事实只有一个对外版本。说过的话有账可查，跨轮不自相矛盾——台账的目的是让你不需要编。</p>`;
+  let h=`<span class="crumb" onclick="go('#/overview')">← 总览</span>
+  <h1 class="pg">口径记录</h1><p class="pg-sub">对外说法的统一记录：数字、职级、时间线、项目说法。每轮面试后回写，保证前后一致；实时助手的约束也从这里取。</p>`;
   h+=`<div class="claims-tools" style="margin-top:20px">
-    <button class="btn small ghost" onclick="copyRedlines()">复制红线（给实时提词工具）</button>
-    <span class="cmdchip" onclick="copyText('/greenroom:claim-ledger')">/greenroom:claim-ledger<span class="cc">对账 / 锁定</span></span></div>`;
+    <button class="btn small ghost" onclick="copyRedlines()">复制约束（给提词后端）</button>
+    <span class="cmdchip" onclick="copyText('/greenroom:claim-ledger')">/greenroom:claim-ledger<span class="cc">核对 / 更新</span></span></div>`;
   if(ws.claims.redlines.length||ws.claims.rows.length){
     h+=renderRedlines()+renderClaimsTable(ws.claims.rows);
-    h+=`<p style="margin-top:14px;font-size:12.5px;color:var(--ink-3)">状态流转：草拟 → 锁定 → 已出口（出口即绑定）；漂移＝同一事实出现多版本，待收敛。</p>`;
+    h+=`<p style="margin-top:14px;font-size:12.5px;color:var(--ink-3)">状态流转：草拟 → 锁定 → 已出口；漂移＝同一事实出现过多个版本，待统一。</p>`;
   }else{
-    h+=emptyBlock('','台账还是空的','claim-ledger 会扫描简历、弹药库、逐字稿和复盘，把你说过的每个数字和说法入账。',`/greenroom:claim-ledger`);
+    h+=emptyBlock('','还没有口径记录','claim-ledger 会扫描简历、经历库、逐字稿和复盘，记录每个对外说法的统一版本。',`/greenroom:claim-ledger`);
   }
   $('#v-claims').innerHTML=h;
+}
+
+/* ---- library（资料） ---- */
+function renderLibrary(){
+  const docs=state.ws.library;
+  let h=`<h1 class="pg">资料</h1><p class="pg-sub">岗位之外的参考阅读：行业与岗位通识、范本拆解、长文摘记。放进工作台 library/ 目录即可被收录。</p><div class="sect">`;
+  if(!docs.length){
+    h+=emptyBlock('','还没有资料','industry-brief 会按目标岗位生成行业与岗位通识；也可以把任何 Markdown 文件放进 library/。','/greenroom:industry-brief');
+  }else{
+    const groups={};docs.forEach(d=>{(groups[d.group]=groups[d.group]||[]).push(d)});
+    for(const[g,list]of Object.entries(groups)){
+      h+=`<div class="sect-t">${esc(g)}</div><div class="bankgrid" style="margin-bottom:20px">`+list.map(d=>`
+        <div class="jobcard" onclick="libOpen('${esc(d.path)}')"><h3 style="font-size:16.5px;margin:0">${esc(d.title)}</h3>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:6px">${esc(d.path)}${d.updated?' · '+esc(d.updated):''}</div></div>`).join('')+`</div>`;
+    }
+  }
+  h+=`</div>`;
+  $('#v-library').innerHTML=h;
+}
+function libOpen(path){
+  const d=state.ws.library.find(x=>x.path===path);if(!d)return;
+  $('#v-library').innerHTML=`<span class="crumb" onclick="renderLibrary()">← 资料</span>
+  <div class="prose" style="margin-top:12px">${d.html}</div>`;
+  scrollTo({top:0});
 }
 function copyRedlines(){
   copyText(buildRedlineText(null));
@@ -988,14 +1013,14 @@ function buildRedlineText(slug){
 /* ---- bank ---- */
 function renderBank(){
   const ws=state.ws;
-  let h=`<h1 class="pg">弹药库</h1><p class="pg-sub">事实底座只有一份，角度随岗位换包装。数字必须带出处，进了底座的数字同步进口径台账。</p><div class="sect">`;
+  let h=`<h1 class="pg">经历库</h1><p class="pg-sub">同一段经历，按岗位选不同讲法。每个数字标注出处，逐字稿只从这里取材。</p><div class="sect">`;
   if(ws.profile){
     h+=`<details class="roundcard" style="max-width:860px;margin-bottom:16px"><summary><span class="rk">档案</span><span class="rt2">候选人档案（profile.md）</span><span class="rd">${esc(ws.profile.fm.updated||'')}</span></summary><div class="rbody"><div class="prose">${ws.profile.html}</div></div></details>`;
   }
   if(ws.bank.cards.length){
-    h+=`<div class="bankgrid">`+ws.bank.cards.map(c=>`<div class="bankcard"><h3>${esc(c.title)}</h3><div class="prose" style="border:0;padding:0;background:none">${c.html}</div></div>`).join('')+`</div>`;
+    h+=`<div class="bankgrid">`+ws.bank.cards.map(c=>`<div class="bankcard"><h3>${esc(c.title.replace(/^(故事卡|经历卡|经历)[：:]\s*/,''))}</h3><div class="prose" style="border:0;padding:0;background:none">${c.html}</div></div>`).join('')+`</div>`;
   }else{
-    h+=emptyBlock('','弹药库还是空的','story-bank 会引导你倾倒真实经历，挖成带出处的故事卡。','/greenroom:story-bank');
+    h+=emptyBlock('','经历库还是空的','story-bank 会引导你整理真实经历，生成带出处的经历卡。','/greenroom:story-bank');
   }
   h+=`</div>`;
   $('#v-bank').innerHTML=h;
@@ -1008,10 +1033,15 @@ function exportRealtime(slug){
   if(!j.scriptRaw&&!state.ws.claims.redlines.length){toast('该岗位还没有逐字稿和红线可导出');return}
   const parts=[
     `# 实时提词上下文 · ${j.fm.company||''} ${j.fm.role||slug}`,
-    `> 由 greenroom 导出 · 注入实时提词工具的 system prompt：红线在前（硬约束），逐字稿在后（取材库）。`,
+    `> 由 greenroom 导出 · 注入提词后端的 system prompt：约束在前，岗位调研与逐字稿在后（取材库）。`,
     ``,
     buildRedlineText(slug),
     ``,
+    ...(j.intelRaw?[
+      `==================== 岗位调研（面试官信息与考题预测）====================`,
+      j.intelRaw,
+      ``,
+    ]:[]),
     `==================== 逐字稿知识库 ====================`,
     j.scriptRaw||'（该岗位暂无逐字稿）',
     `==================== 知识库结束 ====================`,
@@ -1230,9 +1260,10 @@ let palIndex=[],palSel=0;
 function buildPalIndex(){
   palIndex=[
     {t:'总览',s:'视图',act:()=>go('#/overview')},
-    {t:'弹药库',s:'视图',act:()=>go('#/bank')},
-    {t:'口径台账',s:'视图',act:()=>go('#/claims')},
+    {t:'经历库',s:'视图',act:()=>go('#/bank')},
+    {t:'资料',s:'视图',act:()=>go('#/library')},
     {t:'实时助手',s:'视图',act:()=>go('#/live')},
+    {t:'口径记录',s:'视图',act:()=>go('#/claims')},
     {t:'方法论',s:'视图',act:()=>go('#/method')},
   ];
   if(!state.ws)return;
@@ -1245,6 +1276,7 @@ function buildPalIndex(){
       }});
     }));
   });
+  state.ws.library.forEach(d=>palIndex.push({t:d.title,s:'资料 · '+d.group,act:()=>{go('#/library');setTimeout(()=>libOpen(d.path),80)}}));
   state.ws.claims.rows.forEach(r=>palIndex.push({t:`${r.id} ${r.item} → ${r.canon}`,s:'口径',act:()=>go('#/claims')}));
 }
 function openPal(){$('#palmask').classList.add('on');$('#palinput').value='';palFilter();$('#palinput').focus()}
@@ -1268,7 +1300,8 @@ function palKey(e){
   $$('#pallist .pal-item').forEach((el,i)=>el.classList.toggle('sel',i===palSel));
 }
 addEventListener('keydown',e=>{
-  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#palmask').classList.contains('on')?closePal():openPal()}
+  const k=e.key.toLowerCase();
+  if((e.metaKey||e.ctrlKey)&&(k==='f'||k==='k')){e.preventDefault();$('#palmask').classList.contains('on')?closePal():openPal()}
   if(e.key==='Escape')closePal();
 });
 
