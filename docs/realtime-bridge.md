@@ -28,7 +28,9 @@ Greenroom 是赛前准备工具。如果你另外在用实时提词类工具（�
 
 **方式一：控制台导出（零开发）**。打开 `app/greenroom.html` → 进入岗位 → 「导出实时提词上下文」。得到一份 `realtime-context-<slug>.md`，内容就是上面契约里红线 + 逐字稿两段，粘进任何提词工具的自定义 prompt / 知识库即可。
 
-**方式二：程序直读工作台（自建工具）**。伪代码：
+**方式二：HTTP 直读工作台（推荐自建工具用）**。后端实现 `GET /workspace/bundle` 与 `GET /workspace/file?path=`（契约见 `docs/workspace-spec.md`「工具取数约定」），控制台即可自动直连、免选文件夹；同一个 bundle 也够提词后端组装上下文。仓库自带的 `serve.py` 是参考实现。
+
+**方式三：程序直读工作台文件（伪代码）**：
 
 ```python
 from pathlib import Path
@@ -58,6 +60,8 @@ POST /api/answer        # body 为 JSON 字符串；客户端不带自定义 hea
 ```
 
 后端责任：按本文上方契约从工作台组装 system prompt（红线 + 逐字稿），代理模型流式接口、藏 key。响应头带 `Access-Control-Allow-Origin: *`；建议同时实现 `OPTIONS`（204 + CORS 头）兼容带 JSON header 的客户端。转写若用本地 FunASR：WebSocket 端口 8766，客户端发 `start` 后推 16kHz 单声道 Int16 PCM，服务端回 `{"text": "增量文本"}`。
+
+客户端侧（v0.4.0 起）：实时助手视图为视口内布局——提词卡内部滚动、流式自动跟随（用户上翻即暂停跟随），转写区与操作条固定不被顶走；「输入设备」可选（deviceId 透传 FunASR 采集链，回声消除/降噪/自动增益显式关闭，配合 BlackHole 一类环回设备），带电平实测按钮；「悬浮窗」用 Document Picture-in-Picture 把问题+提词镜像到一个置顶小窗（可拖到摄像头正下方，Chrome 116+）。
 
 ## 实现建议（来自一个真实的自建提词器）
 

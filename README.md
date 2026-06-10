@@ -22,9 +22,11 @@ Manual: copy `skills/*` into `~/.claude/skills/`.
 ## Quick start
 
 1. Tell Claude: **「我要面试了，这是我的简历，目标是 X 公司的 Y 岗位，JD 如下」** — the `greenroom` skill runs the pipeline end to end: workspace init → research → experience bank → industry brief → verbatim scripts.
-2. Open **`app/greenroom.html`** in a browser and drag the workspace folder in: scripts become quick-reference cards, research and reference reading render in place. Press the demo button first to see a complete fictional example.
+2. Run **`python3 serve.py ~/my-greenroom`** — the console opens in your browser with the workspace auto-connected (no folder picking). Or open `app/greenroom.html` directly and drag the folder in; press the demo button to see a complete fictional example.
 3. Before the round: `mock-interview`. Within 24h after: `debrief` — what you said gets recorded and constrains the next round.
-4. During the round (optional): the built-in 实时助手 view connects to a local backend you run, fed by the same workspace.
+4. During the round (optional): the built-in live copilot view connects to a local backend you run, fed by the same workspace. A floating always-on-top prompt window (Document PiP) can sit right under your camera.
+
+The console UI is bilingual (中文 / English, toggle in the top bar).
 
 ---
 
@@ -61,17 +63,20 @@ Manual: copy `skills/*` into `~/.claude/skills/`.
 
 ### 控制台
 
-`app/greenroom.html`，单文件零依赖：
+`app/greenroom.html`，单文件零依赖，中英双语（顶栏切换）：
 
 - **总览**：岗位卡 + 五步进度 + 准备状态
+- **简历**：工作台 `resume.md` 的排版视图，可打印 / 存 PDF，可打开 PDF 原件
 - **逐字稿**：题卡视图（题号 / 谁高频问 / 要点提纲 / 折叠口径），左侧题目录随滚动高亮，速查模式一键只看提纲
-- **经历库 / 资料 / 轮次记录**：页内阅读，按组分类
-- **实时助手**：内置提词客户端——双引擎转写（本地 FunASR 优先 / Chrome Web Speech 回退）、静音自动触发、流式提词、追加指令、打字兜底；连接你自己跑的本地后端
-- **搜索**：⌘F / Ctrl+F 全局跳转（岗位、题目、资料、口径）
-- 口径记录在页脚入口，需要时再看
-- 数据载入三选一：内置虚构示例、拖文件夹进页面、Chromium 下选目录并记住。全部解析在浏览器本地完成，无任何上传。
+- **经历库**：左侧卡片索引随滚动高亮，告别从头翻到尾
+- **资料**：左侧分组目录树 + 右侧阅读窗，文内目录、上一篇/下一篇
+- **知识库**：随产品内置的行业 × 岗位公共条目，线条小人插图卡片，点开即读
+- **实时助手**：内置提词客户端——视口内布局（提词卡内部滚动，长答案不再把转写和操作条顶走）、双引擎转写（本地 FunASR 优先 / Chrome Web Speech 回退）、输入设备可选 + 电平实测（BlackHole 系统音频排障）、静音自动触发、流式提词、悬浮提词小窗（置顶，可拖到摄像头下方）、追加指令、打字兜底；连接你自己跑的本地后端
+- **搜索**：⌘F / Ctrl+F 全局跳转（岗位、题目、资料、知识库、口径）
+- 口径记录与方法论在页脚入口，需要时再看
+- 数据载入：本地服务直连（`serve.py` 或自建后端，免选文件夹）→ 记住的目录句柄 → 拖文件夹 / 选目录 / 内置示例。全部解析在本机完成，无任何上传。
 
-改了 `examples/demo-workspace/` 后跑 `python3 tools/embed-demo.py` 重新嵌入示例。
+改了 `examples/demo-workspace/` 跑 `python3 tools/embed-demo.py`，改了 `knowledge/` 跑 `python3 tools/embed-knowledge.py` 重新嵌入。
 
 ### 实时提词对接
 
@@ -93,11 +98,13 @@ Manual: copy `skills/*` into `~/.claude/skills/`.
 
 - [x] 控制台内置实时提词客户端（v0.2.0）
 - [x] 行业 × 岗位公共知识库底座 + industry-brief（v0.3.0）
+- [x] 服务直连免选文件夹（serve.py + /workspace/bundle 契约）、简历视图、双语界面、知识库前端、悬浮提词小窗（v0.4.0）
+- [ ] 悬浮提词 v2：Electron 常驻小窗——`setContentProtection` 对屏幕共享隐身、贴摄像头位置吸附、毛玻璃质感（对标 macOS 新 Siri 浮层）、系统音频直采（免 BlackHole）
 - [ ] knowledge/ 条目扩充：互联网增长、后端工程、咨询、金融等方向
 - [ ] 工作台生成的非 skills 实现（CLI / 托管 agent，同一契约）
 - [ ] 控制台：逐字稿朗读计时器；稿内数字与口径记录的前端对账
 - [ ] skill：offer 谈判与背调口径模块
-- [ ] 实时提词参考后端开源 + Electron 隐身窗、系统音频直采
+- [ ] 实时提词参考后端开源
 
 ## License
 

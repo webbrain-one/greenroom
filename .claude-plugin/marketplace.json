@@ -13,10 +13,16 @@
       "name": "greenroom",
       "source": "./",
       "description": "Interview prep workbench: job intel, story bank, verbatim scripts, cross-round claim ledger, mock interviews, debriefs. 面试准备工作台：岗位情报 / 弹药库 / 逐字稿 / 口径台账 / 模拟面试 / 面后复盘。",
-      "version": "0.3.0",
-      "author": { "name": "Yunyue Li" },
+      "version": "0.4.0",
+      "author": {
+        "name": "Yunyue Li"
+      },
       "license": "MIT",
-      "keywords": ["interview", "interview-prep", "job-search"]
+      "keywords": [
+        "interview",
+        "interview-prep",
+        "job-search"
+      ]
     }
   ]
 }

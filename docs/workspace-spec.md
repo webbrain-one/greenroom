@@ -13,6 +13,8 @@
 ```
 my-greenroom/                      # 工作台根目录（名字随意，私有）
 ├── profile.md                     # 候选人档案：履历事实底座 + 敏感事实
+├── resume.md                      # 简历（Markdown 转写）：控制台「简历」页的排版来源
+├── resume.pdf                     # 可选：简历 PDF 原件（服务直连模式下控制台可直接打开）
 ├── story-bank.md                  # 经历库：项目经历卡，按岗换包装
 ├── claims.md                      # 口径记录：你说过什么、统一说法、漂移警告（全局唯一）
 ├── library/                       # 资料：行业岗位通识、参考阅读（任意 Markdown，子目录名作分组）
@@ -36,7 +38,7 @@ my-greenroom/                      # 工作台根目录（名字随意，私有�
 
 ```yaml
 ---
-type: profile | story-bank | claims | job | intel | script | debrief | mock
+type: profile | resume | story-bank | claims | job | intel | script | debrief | mock
 job: <slug>            # jobs/ 下的文件填所属岗位
 round: 1               # debrief / mock 填轮次
 updated: 2026-06-10
@@ -48,6 +50,10 @@ updated: 2026-06-10
 ### profile.md（候选人档案）
 
 自由 Markdown，建议包含：基本履历线（时间倒序）、教育背景、**敏感事实区**（职级、薪资、离职真实原因、竞业等——这些只进工作台，逐字稿里怎么说由 claims.md 管）、**风格偏好**（可选：一句话描述或说话样本路径，interview-script 按它调整表达）。
+
+### resume.md（简历）
+
+简历的 Markdown 转写，控制台「简历」页据此排版（`# 姓名` → 抬头；紧随其后的段落 → 联系方式行；`## ` → 分区；`### 公司｜岗位｜日期` → 条目，末段日期自动右对齐）。事实以 PDF 原件为准，改简历先改 PDF 再同步这里；greenroom 入口 skill 在初始化时自动完成转写。`resume.pdf` 可选地放在工作台根目录（或用 symlink 指向原件），服务直连模式下「简历」页提供原件打开入口。
 
 ### library/（资料）
 
@@ -182,12 +188,19 @@ updated: 2026-06-10
 
 mock-interview skill 输出：逐题问答记录 + 评分（结构 / 证据密度 / 口径一致性 / 时长 / 背诵感）+ 修订建议。
 
-## 实时提词工具的取数约定
+## 工具取数约定
 
-实时面试辅助（如 Greenroom 生态外的自建提词器）按以下方式从工作台组装上下文，细节见 `docs/realtime-bridge.md`：
+**控制台直连（免选文件夹）**：本地服务暴露两个只读端点，控制台启动时自动探测（先同源，再 `localStorage` 里记住的后端，最后 `http://127.0.0.1:8765`）：
+
+- `GET /workspace/bundle` → `{root, files: {相对路径: md 全文}, assets: [pdf 等二进制相对路径]}`，每次请求实时读盘
+- `GET /workspace/file?path=<相对路径>` → 单文件原始字节（带 MIME），用于 pdf 原件等
+
+仓库自带 `serve.py`（`python3 serve.py ~/my-greenroom`）实现了这两个端点并直接服务控制台页面；自建提词后端也可以按同样契约实现，一个端口同时提供控制台、工作台与提词接口。没有服务时控制台降级为拖拽 / 目录选择 / IndexedDB 句柄重连，解析仍全部在浏览器本地。
+
+**实时提词工具**按以下方式从工作台组装上下文，细节见 `docs/realtime-bridge.md`：
 
 1. **红线** = claims.md `## 红线` 全部 + 台账中状态为 🔒/🗣 且范围匹配当前岗位的行
-2. **知识库** = jobs/<slug>/script.md 全文
+2. **知识库** = jobs/<slug>/script.md 全文（建议把 intel.md 作为第二段加入：面试官信息与考题预测）
 3. 注入 system prompt：红线在前（硬约束），逐字稿在后（取材库）
 
 ## 隐私约定
