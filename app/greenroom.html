@@ -18,7 +18,7 @@
   --ease:cubic-bezier(.32,0,.18,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html,body{overscroll-behavior:none}
 body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 ::selection{background:#141310;color:#F0EEE9}
@@ -47,7 +47,7 @@ a{color:inherit}
 .wrap{max-width:1080px;margin:0 auto;padding:34px 24px 110px}
 .view{display:none}
 .view.on{display:block;animation:fadein .28s var(--ease)}
-@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
 h1.pg{font-family:var(--serif);font-weight:600;font-size:30px;letter-spacing:-.015em;line-height:1.25}
 .pg-sub{color:var(--ink-2);font-size:14px;margin-top:6px;max-width:640px}
 .sect{margin-top:30px}
@@ -82,7 +82,7 @@ body.dragging::after{content:"松手载入工作台文件夹";position:fixed;ins
 .stat .k{font-size:12px;color:var(--ink-3);margin-top:2px}
 .stat.alert .v{color:var(--live)}
 .alertbox{margin-top:18px;border:1px solid color-mix(in srgb,var(--live) 38%,transparent);background:color-mix(in srgb,var(--live) 6%,var(--card));border-radius:14px;padding:14px 18px}
-.alertbox .t{font-weight:700;font-size:13.5px;color:var(--live)}
+.alertbox .t{font:600 11px var(--mono);letter-spacing:.18em;color:var(--live)}
 .alertbox ul{margin:6px 0 0 18px;font-size:13.5px;color:var(--ink-2)}
 .jobgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 @media(max-width:840px){.jobgrid{grid-template-columns:1fr}}
@@ -188,7 +188,8 @@ body.quickref .qcard{padding:15px 20px}
 .ctable td{padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top;line-height:1.65}
 .ctable tr:last-child td{border-bottom:0}
 .ctable tr.drift{background:color-mix(in srgb,var(--live) 5%,var(--card))}
-.cstat{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid}
+.cstat{font-family:var(--mono);font-size:11px;padding:2px 9px 2px 7px;border-radius:99px;white-space:nowrap;border:1px solid;display:inline-flex;align-items:center;gap:5px}
+.cstat::before{content:"";width:5.5px;height:5.5px;border-radius:50%;background:currentColor;flex:none}
 .cstat.drift{color:var(--live);border-color:color-mix(in srgb,var(--live) 45%,transparent)}
 .cstat.locked{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
 .cstat.spoken{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
@@ -212,9 +213,8 @@ body.quickref .qcard{padding:15px 20px}
 .roundcard .rbody .prose{border:0;padding:14px 0 0;background:none}
 
 /* ---------- empty ---------- */
-.empty{border:1.5px dashed var(--hatch);border-radius:16px;padding:38px 24px;text-align:center;max-width:660px}
-.empty .e-ico{font-size:26px}
-.empty h3{font-family:var(--serif);font-size:17.5px;font-weight:600;margin:10px 0 6px}
+.empty{border:1.5px dashed var(--hatch);border-radius:16px;padding:34px 24px;text-align:center;max-width:660px}
+.empty h3{font-family:var(--serif);font-size:17.5px;font-weight:600;margin:0 0 6px}
 .empty p{font-size:13.5px;color:var(--ink-2);max-width:420px;margin:0 auto 14px}
 .cmdchip{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12.5px;background:#1d1c19;color:#e8e5dd;padding:8px 14px;border-radius:10px;cursor:pointer}
 .cmdchip:hover{background:#2a2925}
@@ -252,6 +252,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
 .lv-answer .lv-ph{color:var(--ink-3);font-size:14px}
 .lv-answer .lead{display:inline-block;font-weight:700;background:linear-gradient(transparent 60%,rgba(180,69,58,.18) 60%)}
 .lv-answer .warn{color:var(--live);font-weight:600;font-size:.72em}
+.lv-answer .wtag{font:600 9.5px var(--mono);font-style:normal;letter-spacing:.1em;border:1px solid color-mix(in srgb,var(--live) 45%,transparent);border-radius:99px;padding:1px 7px;margin-right:7px;vertical-align:2px}
 .lv-answer.streaming::after{content:'▍';color:var(--live);animation:lvblink 1s steps(2) infinite;font-size:.8em}
 @keyframes lvblink{50%{opacity:0}}
 .lv-quick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line-soft)}
@@ -396,7 +397,7 @@ npx skills add YunyueLi/greenroom</div>
 
   <!-- ============ LIVE（实时助手）============ -->
   <section class="view" id="v-live">
-    <div class="lv-warnbar" id="lv-warnbar">⚠ 这个浏览器不支持实时语音转写，请用 Chrome 打开；仍可在下方输入框手动打字、按回车出提词。</div>
+    <div class="lv-warnbar" id="lv-warnbar">这个浏览器不支持实时语音转写，请用 Chrome 打开；仍可在下方输入框手动打字、按回车出提词。</div>
 
     <section class="lv-prompter">
       <div class="lv-meta">
@@ -407,7 +408,7 @@ npx skills add YunyueLi/greenroom</div>
         <span class="lv-hint">听完面试官的问题，按 <kbd>空格</kbd> 出提词</span>
       </div>
       <div class="lv-question" id="lv-question"><span class="lv-qlabel">待答</span>准备好后点下方「开始聆听」。</div>
-      <div class="lv-answer" id="lv-answer"><span class="lv-ph">提词会逐字流式显示在这里——第一行是能直接念的开场白，下面是加粗要点，⚠️ 行是口径提醒。</span></div>
+      <div class="lv-answer" id="lv-answer"><span class="lv-ph">提词会逐字流式显示在这里——第一行是能直接念的开场白，下面是加粗要点，口径提醒行会标红。</span></div>
       <div class="lv-quick">
         <span class="lv-qklabel">追加</span>
         <button class="lv-qk" data-cmd="短，把上一条压成一句话、20-30 秒能讲完的版本">短</button>
@@ -432,7 +433,7 @@ npx skills add YunyueLi/greenroom</div>
     </section>
 
     <details class="lv-audio">
-      <summary>🎧 让它只听面试官（系统音频设置 · 一次配好就行）<span style="margin-left:auto;color:var(--ink-3)">▸</span></summary>
+      <summary>让它只听面试官（系统音频设置 · 一次配好就行）<span style="margin-left:auto;color:var(--ink-3)">›</span></summary>
       <div class="body">
         默认转写走麦克风，会混入你自己和环境音。想让它<b>只听面试官</b>、放心开自动模式，macOS 配一次 BlackHole 虚拟声卡（开源免费）：
         <ol>
@@ -440,7 +441,7 @@ npx skills add YunyueLi/greenroom</div>
           <li>打开「音频 MIDI 设置」→ 左下 <code>+</code> → 创建<b>多输出设备</b> → 勾选扬声器/耳机 ＋ BlackHole 2ch</li>
           <li>系统设置 → 声音 → <b>输出</b>选「多输出设备」（你照常能听见）</li>
           <li>系统设置 → 声音 → <b>输入</b>选「BlackHole 2ch」（网页转写到的就是系统声音＝面试官）</li>
-          <li class="danger">⚠️ 会议软件里把麦克风手动选回你的真麦克风，否则对方听不到你</li>
+          <li class="danger">会议软件里把麦克风手动选回你的真麦克风，否则对方听不到你</li>
           <li>把下方「触发」切成<b>自动·静音1.5秒</b>——面试官一停就出词，全程不用按键</li>
         </ol>
       </div>
@@ -816,9 +817,10 @@ $$('#mainnav button').forEach(b=>b.onclick=()=>go(b.dataset.r));
 
 const STATUS_CN={tracking:'跟踪中',applied:'已投递',interviewing:'面试中',offer:'Offer',closed:'已关闭'};
 function emptyBlock(ico,title,desc,cmd){
-  return `<div class="empty"><div class="e-ico">${ico}</div><h3>${title}</h3><p>${desc}</p>
+  return `<div class="empty"><h3>${title}</h3><p>${desc}</p>
   ${cmd?`<span class="cmdchip" onclick="copyText('${cmd}')">${cmd}<span class="cc">点击复制</span></span>`:''}</div>`;
 }
+const deEmoji=s=>String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]️?|️/gu,'').trim();
 
 /* ---- overview ---- */
 function renderOverview(){
@@ -833,12 +835,12 @@ function renderOverview(){
     <div class="stat ${drift.length?'alert':''}"><div class="v">${drift.length}</div><div class="k">口径漂移待收敛</div></div>
   </div>`;
   if(drift.length){
-    h+=`<div class="alertbox"><div class="t">⚠️ 口径漂移</div><ul>${drift.map(r=>`<li><b>${esc(r.item)}</b>：${esc(r.versions)} —— ${esc(r.note)}</li>`).join('')}</ul>
+    h+=`<div class="alertbox"><div class="t">口径漂移 · ${drift.length} 项待收敛</div><ul>${drift.map(r=>`<li><b>${esc(r.item)}</b>：${esc(deEmoji(r.versions))} —— ${esc(deEmoji(r.note))}</li>`).join('')}</ul>
     <div style="margin-top:8px"><span class="cmdchip" onclick="copyText('/greenroom:claim-ledger')">/greenroom:claim-ledger<span class="cc">去收敛</span></span></div></div>`;
   }
   h+=`<div class="sect"><div class="sect-t">岗位</div>`;
   if(!ws.jobs.length){
-    h+=emptyBlock('▦','还没有岗位','在 Claude 里把 JD 丢给 job-intel，工作台会出现第一个岗位目录。','/greenroom:job-intel');
+    h+=emptyBlock('','还没有岗位','在 Claude 里把 JD 丢给 job-intel，工作台会出现第一个岗位目录。','/greenroom:job-intel');
   }else{
     h+=`<div class="jobgrid">`+ws.jobs.map(j=>{
       const st=(j.fm.status||'').trim();
@@ -873,7 +875,7 @@ function renderJob(slug){
   /* intel */
   h+=`<div class="tabpane ${tab==='intel'?'on':''}">`;
   h+=j.intelHtml?`<div class="prose">${j.intelHtml}</div>`
-    :emptyBlock('◌','还没有情报文件','JD 拆解、面试官档案、考题预测都会落在 intel.md。',`/greenroom:job-intel`);
+    :emptyBlock('','还没有情报文件','JD 拆解、面试官档案、考题预测都会落在 intel.md。',`/greenroom:job-intel`);
   if(j.jdHtml)h+=`<details style="max-width:820px;margin-top:14px"><summary style="cursor:pointer;font-size:13px;color:var(--ink-3)">查看 JD 原文</summary><div class="prose" style="margin-top:10px">${j.jdHtml}</div></details>`;
   h+=`</div>`;
 
@@ -897,13 +899,13 @@ function renderJob(slug){
         if(q.dur)h+=`<div class="q-dur">${esc(q.dur)}</div>`;
         if(q.lead.length)h+=`<div class="q-lead">${inline(esc(q.lead.join(' ')))}</div>`;
         if(q.body.length)h+=`<div class="q-body">${q.body.map(p=>'<p>'+inline(esc(p))+'</p>').join('')}</div>`;
-        if(q.note.length)h+=`<details class="qnote"><summary><span class="tri">▶</span>⚠️ 口径与备注</summary><div class="qnote-body">${q.note.map(p=>'<p>'+inline(esc(p))+'</p>').join('')}</div></details>`;
+        if(q.note.length)h+=`<details class="qnote"><summary><span class="tri">›</span>口径与备注</summary><div class="qnote-body">${q.note.map(p=>'<p>'+inline(esc(p))+'</p>').join('')}</div></details>`;
         h+=`</div>`;
       });
     });
     h+=`</div></div>`;
   }else{
-    h+=emptyBlock('✎','还没有逐字稿','弹药库和情报就绪后，interview-script 会生成可朗读、防 AI 腔、口径受控的答题稿。',`/greenroom:interview-script`);
+    h+=emptyBlock('','还没有逐字稿','弹药库和情报就绪后，interview-script 会生成可朗读、防 AI 腔、口径受控的答题稿。',`/greenroom:interview-script`);
   }
   h+=`</div>`;
 
@@ -913,7 +915,7 @@ function renderJob(slug){
   if(state.ws.claims.redlines.length||scoped.length){
     h+=renderRedlines()+renderClaimsTable(scoped);
   }else{
-    h+=emptyBlock('☰','台账还是空的','claim-ledger 会扫描你的材料建账：数字、职级、时间线、命名、归因。',`/greenroom:claim-ledger`);
+    h+=emptyBlock('','台账还是空的','claim-ledger 会扫描你的材料建账：数字、职级、时间线、命名、归因。',`/greenroom:claim-ledger`);
   }
   h+=`</div>`;
 
@@ -927,7 +929,7 @@ function renderJob(slug){
         <div class="rbody"><div class="prose">${r.html}</div></div>
       </details>`).join('')+`</div>`;
   }else{
-    h+=emptyBlock('▣','还没有轮次记录','面试前用 mock-interview 练，面完 24 小时内用 debrief 复盘——已出口的口径会回写台账。',`/greenroom:debrief`);
+    h+=emptyBlock('','还没有轮次记录','面试前用 mock-interview 练，面完 24 小时内用 debrief 复盘——已出口的口径会回写台账。',`/greenroom:debrief`);
   }
   h+=`</div>`;
 
@@ -950,12 +952,12 @@ function setupSpy(){
 function renderRedlines(){
   const rl=state.ws.claims.redlines;
   if(!rl.length)return'';
-  return `<div class="redbox"><div class="rt">RED LINES · 红线</div><ul>${rl.map(r=>'<li>'+inline(esc(r))+'</li>').join('')}</ul></div>`;
+  return `<div class="redbox"><div class="rt">RED LINES · 红线</div><ul>${rl.map(r=>'<li>'+inline(esc(deEmoji(r)))+'</li>').join('')}</ul></div>`;
 }
 function renderClaimsTable(rows){
   if(!rows.length)return'';
   return `<div class="ctable"><table><tr><th>ID</th><th>口径项</th><th>统一口径</th><th>出现过的版本</th><th>状态</th><th>范围</th><th>备注/出处</th></tr>
-  ${rows.map(r=>`<tr class="${r.cls==='drift'?'drift':''}"><td style="font-family:var(--mono)">${esc(r.id)}</td><td><b>${esc(r.item)}</b></td><td>${inline(esc(r.canon))}</td><td>${inline(esc(r.versions))}</td><td><span class="cstat ${r.cls}">${esc(r.status)}</span></td><td style="font-family:var(--mono);font-size:11.5px">${esc(r.scope)}</td><td style="color:var(--ink-2)">${inline(esc(r.note))}</td></tr>`).join('')}</table></div>`;
+  ${rows.map(r=>`<tr class="${r.cls==='drift'?'drift':''}"><td style="font-family:var(--mono)">${esc(r.id)}</td><td><b>${esc(r.item)}</b></td><td>${inline(esc(r.canon))}</td><td>${inline(esc(deEmoji(r.versions)))}</td><td><span class="cstat ${r.cls}">${esc(deEmoji(r.status))}</span></td><td style="font-family:var(--mono);font-size:11.5px">${esc(r.scope)}</td><td style="color:var(--ink-2)">${inline(esc(deEmoji(r.note)))}</td></tr>`).join('')}</table></div>`;
 }
 function renderClaims(){
   const ws=state.ws;
@@ -965,9 +967,9 @@ function renderClaims(){
     <span class="cmdchip" onclick="copyText('/greenroom:claim-ledger')">/greenroom:claim-ledger<span class="cc">对账 / 锁定</span></span></div>`;
   if(ws.claims.redlines.length||ws.claims.rows.length){
     h+=renderRedlines()+renderClaimsTable(ws.claims.rows);
-    h+=`<p style="margin-top:14px;font-size:12.5px;color:var(--ink-3)">状态：📝草拟 → 🔒锁定 → 🗣已出口（出口即绑定）；⚠️漂移 = 同一事实出现多版本，待收敛。</p>`;
+    h+=`<p style="margin-top:14px;font-size:12.5px;color:var(--ink-3)">状态流转：草拟 → 锁定 → 已出口（出口即绑定）；漂移＝同一事实出现多版本，待收敛。</p>`;
   }else{
-    h+=emptyBlock('☰','台账还是空的','claim-ledger 会扫描简历、弹药库、逐字稿和复盘，把你说过的每个数字和说法入账。',`/greenroom:claim-ledger`);
+    h+=emptyBlock('','台账还是空的','claim-ledger 会扫描简历、弹药库、逐字稿和复盘，把你说过的每个数字和说法入账。',`/greenroom:claim-ledger`);
   }
   $('#v-claims').innerHTML=h;
 }
@@ -993,7 +995,7 @@ function renderBank(){
   if(ws.bank.cards.length){
     h+=`<div class="bankgrid">`+ws.bank.cards.map(c=>`<div class="bankcard"><h3>${esc(c.title)}</h3><div class="prose" style="border:0;padding:0;background:none">${c.html}</div></div>`).join('')+`</div>`;
   }else{
-    h+=emptyBlock('◈','弹药库还是空的','story-bank 会引导你倾倒真实经历，挖成带出处的故事卡。','/greenroom:story-bank');
+    h+=emptyBlock('','弹药库还是空的','story-bank 会引导你倾倒真实经历，挖成带出处的故事卡。','/greenroom:story-bank');
   }
   h+=`</div>`;
   $('#v-bank').innerHTML=h;
@@ -1211,7 +1213,7 @@ function lvRenderAnswer(text){
   $('#lv-answer').innerHTML=text.split('\n').map(ln=>{
     const t=ln.trim();if(!t)return'';
     if(t.startsWith('【这么起】'))return'<span class="lead">'+lvFmt(t.replace('【这么起】','').trim())+'</span>';
-    if(t.startsWith('⚠'))return'<span class="warn">'+lvFmt(t)+'</span>';
+    if(t.startsWith('⚠'))return'<span class="warn"><i class="wtag">口径</i>'+lvFmt(t.replace(/^[⚠️\s]+/,''))+'</span>';
     return lvFmt(ln);
   }).filter(Boolean).join('\n');
 }
