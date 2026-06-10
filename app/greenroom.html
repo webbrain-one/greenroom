@@ -280,6 +280,7 @@ body.quickref .qcard{padding:15px 20px}
       <div class="mark">greenroom<span class="cn-mark">候 场</span></div>
       <p class="tag">上台之前，把每一句话备好、对好。<br>面试准备的开源工作台：六步方法封装成 Claude skills，材料全在你本地的一个文件夹里。</p>
       <div class="hero-acts">
+        <button class="btn big" id="reconnectbtn" style="display:none" onclick="reconnect()">重新打开上次的工作台</button>
         <button class="btn big" onclick="loadDemo()">看示例工作台</button>
         <button class="btn big ghost" onclick="pickFolder()">打开我的工作台</button>
         <button class="btn big ghost" onclick="go('#/method')">方法论</button>
@@ -426,7 +427,7 @@ const MOD=/^#{1,2}\s+([一二三四五六七八九十百]+)、\s*(.*?)\s*$/;
 const QLINE=/^#{2,3}\s+(?:题\s*)?(\d+)[.、]\s*(.*?)\s*$/;
 const TAGRX=/^(.*?)[\s　]*[\[【](.+?)[\]】]\s*$/;
 const DURRX=/^\*\*([^*]*(?:逐字稿|快版|完整版|Script)[^*]*)\*\*\s*$/;
-const NOTERX=/^\*\*(口径|提示|改了什么|备注|Notes?)\*\*\s*$/;
+const NOTERX=/^\*\*\s*(?:⚠️\s*)?(口径红线|口径|提示|改了什么|备注|Notes?)\s*\*\*[：:]?\s*(.*)$/;
 function parseScript(body){
   const res={pre:[],mods:[]};
   let mod=null,q=null,phase='pre';
@@ -442,9 +443,10 @@ function parseScript(body){
     if(!line.trim())return;
     if(/^---+$/.test(line.trim()))return;
     if(q){
-      if(NOTERX.test(line.trim())){phase='note';return}
+      const nm=line.trim().match(NOTERX);
+      if(nm){phase='note';if(nm[2])q.note.push(nm[2]);return}
       const dm=line.trim().match(DURRX);
-      if(dm&&phase!=='note'){if(q.dur)q.dur+=' / ';q.dur+=dm[1];phase='body';return}
+      if(dm&&phase!=='note'){if(!q.dur){q.dur=dm[1]}else{q.body.push('**'+dm[1]+'**')}phase='body';return}
       if(phase==='qpre'&&/^>\s?/.test(line)){q.lead.push(line.replace(/^>\s?/,''));return}
       if(phase==='note'){q.note.push(line.replace(/^[-*]\s+/,''));return}
       q.body.push(line.trim());phase='body';return}
@@ -560,6 +562,7 @@ async function pickFolder(){
   if(window.showDirectoryPicker){
     try{
       const dir=await showDirectoryPicker();
+      saveHandle(dir);
       const files=new Map();
       await walkDir(dir,'',files,0);
       if(!files.size){toast('文件夹里没有找到 .md 文件');return}
@@ -587,6 +590,32 @@ async function onDirInput(fileList){
   }
   if(!files.size){toast('没有找到 .md 文件');return}
   loadFromFiles(files,false);
+}
+/* ---- 记住工作台（IndexedDB 存目录句柄，Chromium）---- */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('greenroom',1);r.onupgradeneeded=()=>r.result.createObjectStore('handles');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function saveHandle(h){try{const db=await idb();const tx=db.transaction('handles','readwrite');tx.objectStore('handles').put(h,'ws');await new Promise(r=>tx.oncomplete=r)}catch(e){}}
+async function loadHandle(){try{const db=await idb();const rq=db.transaction('handles','readonly').objectStore('handles').get('ws');return await new Promise(r=>{rq.onsuccess=()=>r(rq.result||null);rq.onerror=()=>r(null)})}catch(e){return null}}
+async function openFromHandle(h){
+  const files=new Map();await walkDir(h,'',files,0);
+  if(!files.size){toast('记住的文件夹里没有 .md 文件');return false}
+  loadFromFiles(files,false);return true;
+}
+async function reconnect(){
+  const h=await loadHandle();if(!h){toast('没有记住的工作台');return}
+  try{
+    let p=await h.queryPermission({mode:'read'});
+    if(p!=='granted')p=await h.requestPermission({mode:'read'});
+    if(p!=='granted'){toast('未授权读取');return}
+    await openFromHandle(h);
+  }catch(e){toast('重新连接失败，请重新选择文件夹');console.error(e)}
+}
+async function tryAutoReconnect(){
+  if(!window.showDirectoryPicker)return;
+  const h=await loadHandle();if(!h)return;
+  try{
+    if(await h.queryPermission({mode:'read'})==='granted'){if(await openFromHandle(h))return}
+  }catch(e){}
+  const b=document.getElementById('reconnectbtn');if(b)b.style.display='';
 }
 /* drag & drop */
 let dragDepth=0;
@@ -806,6 +835,9 @@ function buildRedlineText(slug){
 function renderBank(){
   const ws=state.ws;
   let h=`<h1 class="pg">弹药库</h1><p class="pg-sub">事实底座只有一份，角度随岗位换包装。数字必须带出处，进了底座的数字同步进口径台账。</p><div class="sect">`;
+  if(ws.profile){
+    h+=`<details class="roundcard" style="max-width:860px;margin-bottom:16px"><summary><span class="rk">档案</span><span class="rt2">候选人档案（profile.md）</span><span class="rd">${esc(ws.profile.fm.updated||'')}</span></summary><div class="rbody"><div class="prose">${ws.profile.html}</div></div></details>`;
+  }
   if(ws.bank.cards.length){
     h+=`<div class="bankgrid">`+ws.bank.cards.map(c=>`<div class="bankcard"><h3>${esc(c.title)}</h3><div class="prose" style="border:0;padding:0;background:none">${c.html}</div></div>`).join('')+`</div>`;
   }else{
@@ -885,6 +917,7 @@ addEventListener('keydown',e=>{
 /* ================= boot ================= */
 buildPalIndex();
 render();
+tryAutoReconnect();
 </script>
 </body>
 </html>
