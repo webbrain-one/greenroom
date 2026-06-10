@@ -1,0 +1,21 @@
+{
+  "name": "greenroom",
+  "displayName": "Greenroom · 候场",
+  "version": "0.1.0",
+  "description": "Open-source interview prep workbench: 7 skills covering the full loop — job intel, story bank, verbatim scripts, cross-round claim ledger, mock interviews, debriefs — plus a local-first console to read it all.",
+  "author": {
+    "name": "Yunyue Li",
+    "url": "https://github.com/YunyueLi"
+  },
+  "homepage": "https://github.com/YunyueLi/greenroom",
+  "repository": "https://github.com/YunyueLi/greenroom",
+  "license": "MIT",
+  "keywords": [
+    "interview",
+    "interview-prep",
+    "job-search",
+    "career",
+    "claim-ledger",
+    "mock-interview"
+  ]
+}
