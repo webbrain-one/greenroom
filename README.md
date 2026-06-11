@@ -22,7 +22,7 @@ Manual: copy `skills/*` into `~/.claude/skills/`.
 ## Quick start
 
 1. Tell Claude: **「我要面试了，这是我的简历，目标是 X 公司的 Y 岗位，JD 如下」** — the `greenroom` skill runs the pipeline end to end: workspace init → research → experience bank → industry brief → verbatim scripts.
-2. Run **`python3 serve.py ~/my-greenroom`** — the console opens in your browser with the workspace auto-connected (no folder picking). Or open `app/greenroom.html` directly and drag the folder in; press the demo button to see a complete fictional example.
+2. Run **`python3 serve.py ~/my-greenroom`** — the console opens in your browser with the workspace auto-connected (no folder picking). Add `MODEL_API_KEY=sk-xxx` to a `.env` in the workspace to unlock the live copilot and mock interviews (any OpenAI-compatible API via `MODEL_API_BASE`/`MODEL_NAME`; jobs under `jobs/` become personas automatically). Or open `app/greenroom.html` directly and drag the folder in; press the demo button to see a complete fictional example.
 3. Before the round: `mock-interview`. Within 24h after: `debrief` — what you said gets recorded and constrains the next round.
 4. During the round (optional): the built-in live copilot view connects to a local backend you run, fed by the same workspace. A floating always-on-top prompt window (Document PiP) can sit right under your camera.
 
@@ -75,6 +75,7 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 - **搜索**：⌘F / Ctrl+F 全局跳转（岗位、题目、资料、岗位百科、口径）
 - 口径记录与方法论在页脚入口，需要时再看
 - 数据载入：本地服务直连（`serve.py` 或自建后端，免选文件夹）→ 记住的目录句柄 → 拖文件夹 / 选目录 / 内置示例。全部解析在本机完成，无任何上传。
+- **实时助手与模拟面试**：`serve.py` 即参考后端——工作台 `.env` 里写 `MODEL_API_KEY`（可选 `MODEL_API_BASE`/`MODEL_NAME`，任意 OpenAI 兼容接口）即解锁；`jobs/` 下的岗位自动成为可选 persona，红线、逐字稿、JD、面试官情报全部按契约实时读盘，零配置零硬编码。
 
 改了 `examples/demo-workspace/` 跑 `python3 tools/embed-demo.py`，改了 `knowledge/` 跑 `python3 tools/embed-knowledge.py` 重新嵌入。
 
@@ -108,7 +109,7 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 - [ ] 工作台生成的非 skills 实现（CLI / 托管 agent，同一契约）
 - [ ] 控制台：逐字稿朗读计时器；稿内数字与口径记录的前端对账
 - [ ] skill：offer 谈判与背调口径模块
-- [ ] 实时提词参考后端开源
+- [x] 实时提词 + 模拟面试参考后端并入 serve.py（persona 自动扫 jobs/、OpenAI 兼容任意模型、/api/answer + /api/mock，v0.8.0）
 
 ## License
 

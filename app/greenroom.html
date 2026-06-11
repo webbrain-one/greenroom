@@ -1861,7 +1861,7 @@ function exportRealtime(slug){
 /* ================= live（实时助手）=================
    通用客户端：连本地提词后端（默认 http://127.0.0.1:8765，协议见 docs/realtime-bridge.md）。
    转写双引擎：本地 FunASR WebSocket(8766) 优先，回退 Chrome Web Speech。逻辑移植自一个真实自用提词器。 */
-const LV={inited:false,backend:localStorage.getItem('gr_live_backend')||'http://127.0.0.1:8765',
+const LV={inited:false,backend:localStorage.getItem('gr_live_backend')||(location.protocol.startsWith('http')?location.origin:'http://127.0.0.1:8765'),
   asrUrl:localStorage.getItem('gr_live_asr')||'ws://127.0.0.1:8766',
   listening:false,generating:false,recog:null,engine:'none',
   committed:'',pending:'',interim:'',history:[],autoTimer:null,lastReq:0,

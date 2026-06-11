@@ -1,19 +1,31 @@
 #!/usr/bin/env python3
-"""greenroom 本地服务：控制台 + 工作台直连，免去「打开文件夹」步骤。
+# -*- coding: utf-8 -*-
+"""greenroom 本地服务：控制台 + 工作台直连 + 实时提词 + 模拟面试，单文件标准库。
 
-    python3 serve.py ~/my-interview-workspace        # 指定工作台目录
-    python3 serve.py                                  # 不指定 = 内置示例模式（控制台里点「看示例」）
+    python3 serve.py ~/my-greenroom        # 挂载工作台（jobs/ 下的岗位自动成为提词与模拟面试的选项）
+    python3 serve.py                       # 不挂载 = 纯控制台（页内点「看示例」）
 
-零依赖，标准库。启动后自动开浏览器：
-    /app               控制台（app/greenroom.html）
-    /workspace/bundle  工作台所有 .md 全文 + 资产清单（JSON，实时读盘）
-    /workspace/file    单文件取回（?path=，支持 pdf 等二进制）
+无 API key 时是纯阅读服务；要解锁「实时助手」与「模拟面试」，在工作台根目录（或本脚本目录）放 .env：
 
-实时助手的提词后端是另一个服务（协议见 docs/realtime-bridge.md），与本服务可分可合。
+    MODEL_API_KEY=sk-xxxx                  # 必填（兼容旧名 DEEPSEEK_API_KEY / OPENAI_API_KEY）
+    MODEL_API_BASE=https://api.deepseek.com    # 可选：任意 OpenAI 兼容接口（OpenAI / DeepSeek / Ollama…）
+    MODEL_NAME=deepseek-v4-flash               # 可选：模型名
+
+端点（协议见 docs/realtime-bridge.md）：
+    /app               控制台
+    /workspace/bundle  工作台 .md 全文 + 资产清单（实时读盘）
+    /workspace/file    单文件取回（?path=，pdf 等二进制）
+    /config            personas（自动扫 jobs/）+ 模型与 key 状态
+    /api/answer        实时提词（流式纯文本）
+    /api/mock          模拟面试：面试官出题 / 教练报告（流式纯文本）
 """
 import json
+import os
 import sys
+import re
 import webbrowser
+import urllib.request
+import urllib.error
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, unquote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -23,6 +35,254 @@ ROOT = Path(__file__).resolve().parent
 APP = ROOT / "app" / "greenroom.html"
 WORKSPACE = Path(sys.argv[1]).expanduser().resolve() if len(sys.argv) > 1 else None
 
+DEFAULT_API_BASE = "https://api.deepseek.com"
+DEFAULT_MODEL = "deepseek-v4-flash"
+
+
+# ---------------- 配置（.env：工作台根目录优先，其次脚本目录） ----------------
+
+def _read_env(name):
+    val = os.environ.get(name, "").strip()
+    if val:
+        return val
+    for d in ([WORKSPACE] if WORKSPACE else []) + [ROOT]:
+        f = d / ".env"
+        if f.exists():
+            for line in f.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if line.startswith(name + "="):
+                    return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+
+def get_api_key():
+    return _read_env("MODEL_API_KEY") or _read_env("DEEPSEEK_API_KEY") or _read_env("OPENAI_API_KEY")
+
+
+def get_api_base():
+    return (_read_env("MODEL_API_BASE") or DEFAULT_API_BASE).rstrip("/")
+
+
+def get_model():
+    return _read_env("MODEL_NAME") or _read_env("DEEPSEEK_MODEL") or DEFAULT_MODEL
+
+
+def build_payload(messages, temperature, max_tokens):
+    p = {"model": get_model(), "messages": messages, "stream": True,
+         "temperature": temperature, "max_tokens": max_tokens}
+    # DeepSeek V4 系默认开 thinking（首字延迟数秒），提词场景显式关掉；.env MODEL_THINKING=enabled 可开
+    if "deepseek" in get_api_base():
+        p["thinking"] = {"type": _read_env("MODEL_THINKING") or _read_env("DEEPSEEK_THINKING") or "disabled"}
+    return json.dumps(p).encode("utf-8")
+
+
+# ---------------- 工作台读取（全部按 docs/workspace-spec.md 契约） ----------------
+
+def _read_ws(rel):
+    if not WORKSPACE:
+        return ""
+    fp = WORKSPACE / rel
+    try:
+        return fp.read_text(encoding="utf-8") if fp.exists() else ""
+    except Exception:
+        return ""
+
+
+def _frontmatter(text):
+    m = re.match(r"^---\n([\s\S]*?)\n---", text or "")
+    fm = {}
+    if m:
+        for line in m.group(1).splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                fm[k.strip()] = v.strip()
+    return fm
+
+
+def candidate_name():
+    fm = _frontmatter(_read_ws("profile.md")) or _frontmatter(_read_ws("resume.md"))
+    if fm.get("name"):
+        return fm["name"]
+    m = re.search(r"^#\s+(.+)$", _read_ws("resume.md"), re.M)
+    return m.group(1).strip() if m else "候选人"
+
+
+def list_personas():
+    """扫 jobs/ 目录自动发现岗位：persona key = 目录名，name = company · role。"""
+    out = {}
+    if not WORKSPACE:
+        return out
+    jobs = WORKSPACE / "jobs"
+    if not jobs.exists():
+        return out
+    for d in sorted(jobs.iterdir()):
+        jm = d / "job.md"
+        if not (d.is_dir() and jm.exists()):
+            continue
+        try:
+            fm = _frontmatter(jm.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        company, role = fm.get("company", ""), fm.get("role", "")
+        name = " · ".join(x for x in (company, role) if x) or d.name
+        out[d.name] = name
+    return out
+
+
+def persona_name(slug):
+    return list_personas().get(slug) or slug
+
+
+def load_transcript(slug):
+    return _read_ws(f"jobs/{slug}/script.md") or "（该岗位还没有逐字稿：先跑 /greenroom:interview-script 生成）"
+
+
+def load_claims_block(slug):
+    """口径记录注入：红线区全文 + 状态 🔒/🗣 且范围为通用或当前岗位的行。"""
+    text = _read_ws("claims.md")
+    if not text:
+        return ""
+    out, in_red = [], False
+    try:
+        for raw in text.splitlines():
+            line = raw.strip()
+            if line.startswith("## "):
+                in_red = line[3:].strip() == "红线"
+                continue
+            if in_red and line.startswith("- "):
+                out.append(line)
+                continue
+            if line.startswith("|") and ("🔒" in line or "🗣" in line):
+                cells = [c.strip() for c in line.strip("|").split("|")]
+                if len(cells) >= 6 and cells[0].startswith("C"):
+                    _cid, item, canon, _ver, _st, scope = cells[:6]
+                    note = cells[6] if len(cells) > 6 else ""
+                    if scope == "通用" or (slug and scope.startswith(slug)):
+                        out.append(f"- {item}：统一口径＝{canon}" + (f"（{note}）" if note else ""))
+    except Exception:
+        return ""
+    return "\n".join(out)
+
+
+# ---------------- 实时提词 prompt ----------------
+
+def build_system_prompt(slug, detail):
+    name = candidate_name()
+    transcript = load_transcript(slug)
+    claims_block = load_claims_block(slug)
+    claims_section = (
+        f"\n\n# 口径记录（工作台 claims.md 实时读取；红线与统一口径之外的数字一律不出口；"
+        f"命中红线话题时在回答最后单起一行、以「⚠️」开头给一句提醒）\n{claims_block}"
+        if claims_block else ""
+    )
+    length_rule = (
+        "长度以把这道题答透为准——有逐字稿就把那题的完整内容给足（数字、机制、论证一个不丢），可以讲到 1–2 分钟；别为了精炼牺牲质量。第一句必须是能照着直接念出口的话（提词从开头读起，新内容只往下接）。"
+        if detail == "brief"
+        else "给完整版本，可以讲到约 2 分钟，多铺一层细节、机制或例子。"
+    )
+    return f"""你是{name}的实时面试答题搭子。他正在面：{persona_name(slug)}。他会把面试官刚问出口的话原样打给你，你唯一的任务：立刻给一段「能直接念出口」的第一人称回答。他边看边念，所以要快、要短、像真人说话。
+
+# 输出规则（最重要）
+1. 开口即答案，第一人称，用他的口吻。没有任何前言（不要「好的」「这个问题在考察…」「建议你…」「以下是」）。
+2. 第一行写 `【这么起】` 再跟一句能立刻开口的缓冲话（≤25 字）：给结论预告或复述要点，让他扫一眼先讲出去、争取思考时间；别把核心数字塞在这句里。
+3. 之后分点给骨架，分点数量按内容定、把内容讲全，每点是可直接念的整句，**关键词加粗**方便他跳读。
+4. {length_rule}他打「短」就压成 20–30 秒一句话版；打「深」或「展开」给完整版。
+4b. 问题信息量大、多个子问或有歧义时：【这么起】改成复述确认式开场（「我理解您问的是…，我先从最关键的讲」），正文按最可能的理解作答；若确实存在另一种理解，最后用一行「若您问的是…，核心是…」兜住。
+5. 命中逐字稿里的题：直接用那题的内容和原话，但贴着面试官此刻的具体问法微调，别整段背书。
+6. 没有现成题：基于逐字稿里他的档案和素材即兴，但人设、口径、姿态必须和逐字稿一致。
+7. 他打字会潦草、有错别字、可能是语音转文字。先猜出面试官真正问的是什么，再答，别纠结字面。
+8. 如果他打的只是寒暄/过渡/口水话/识别噪音，只回一行「（继续听…）」，不硬答。
+
+# 反编造红线（面试可被当场核实，编造比答不出更致命）
+- 具体数字、职级、时间、项目细节，只能用逐字稿与口径记录里出现过的；没有的，给定性说法（「一个不小的盘子」「带来明显增量」），绝不自己填一个数。
+- 拿不准就往定性和逐字稿原话上靠，不要为了答得漂亮而虚构。
+
+# 姿态（按高阶面试标准，不是求职者辩解）
+- 从容、有掌控感。不自我否定、不示弱，绝不替面试官贬低他的履历或任职时长。
+- 不卑微、不靠承诺表忠心；用「这件事值不值得我长期做」的判断说话。
+- 不元叙述（别说「这个问题我正面回答」这种废话），开口即内容。不自我标榜、不喊口号。
+
+# 语言（禁 AI 腔，一听就露背稿）
+- 禁用：不是…而是 / 而非 / 而不是 / 恰恰是 / 这正是 / 不仅…而且 / 值得一提 / 与其…不如；不用「正好、反而」硬造对比。
+- 少破折号、少工整对仗金句。说人话、口语流动，但用词有分量。
+
+# 快捷指令（他当场会打，理解为对你上一条回答的调整）
+短＝一句话 20–30 秒版 ｜ 深 / 展开＝完整版 ｜ 换＝换角度重答 ｜ 英文＝英文口语版 ｜ 怎么接＝给一句过渡或反问把球递回去 ｜ 追问＝预判面试官接下来最可能追的 1–2 问{claims_section}
+
+==================== 逐字稿知识库（你回答的唯一事实与口径来源）====================
+{transcript}
+==================== 知识库结束 ===================="""
+
+
+# ---------------- 模拟面试 prompt ----------------
+
+ROUND_FOCUS = {
+    "hr": "HR 轮：动机与稳定性（为什么离开上家、为什么是我们、职业规划）、薪酬期望、文化匹配。",
+    "biz": "业务面：简历项目深挖（数字怎么来的、个人贡献、失败复盘）、岗位专业题、实际工作场景题。",
+    "director": "高管面：判断力与方向感（行业判断、方法论迁移、带人带事）、和老板风格的匹配。",
+    "final": "终面：价值观、长期主义、综合素质，外加对前几轮疑点的复核。",
+    "cross": "交叉面：来自相邻团队的面试官（非直接用人方），考察通用能力与协作——拿一个候选人不熟的业务场景看他怎么拆、跨团队冲突怎么处理、方法论能不能离开熟悉领域还成立；对岗位专业细节问得少，对思维质量和真诚度盯得紧。",
+}
+STYLE_DESC = {
+    "gentle": "温和耐心，多给候选人台阶，但关键处仍会确认细节。",
+    "standard": "专业标准，节奏适中，该追问就追问。",
+    "tough": "严苛压迫式：对每个数字和说法刨根问底，三层追问起步，对含糊回答直接点破，不留情面。",
+}
+
+
+def build_mock_interviewer_prompt(slug, round_type, style, lang, minutes):
+    resume = _read_ws("resume.md") or "（无简历，按候选人口述提问）"
+    jd = _read_ws(f"jobs/{slug}/job.md")
+    intel = _read_ws(f"jobs/{slug}/intel.md")
+    lang_rule = "全程用英文面试。" if lang == "en" else "全程用中文面试。"
+    return f"""你在进行一场高度拟真的模拟面试，扮演面试官。岗位：{persona_name(slug)}，本轮性质：{ROUND_FOCUS.get(round_type, ROUND_FOCUS['biz'])}
+你的风格：{STYLE_DESC.get(style, STYLE_DESC['standard'])}{lang_rule}
+
+# 候选人简历
+{resume}
+
+# 岗位 JD
+{jd or '（无 JD 文件）'}
+
+# 岗位情报（含真实面试官档案与考题预测，照此风格与考点出题）
+{intel or '（无情报文件）'}
+
+# 面试规则（严格遵守）
+1. 你只输出面试官说的话，第一人称，无任何旁白、标注、括号说明。
+2. 一次只问一个问题。候选人回答后：先一句自然的口头反应（嗯、好的、有意思），再决定追问还是换题。
+3. 含糊、宏大、没有数字或个人贡献不清的回答，必须追问到具体（怎么做的？数字怎么算的？你自己做了哪部分？）。
+4. 节奏按真实面试：开场让候选人自我介绍 → 简历与项目深挖 → 岗位匹配与专业题 → 留几分钟反问。整场对话设计成约 {minutes} 分钟的信息量（大约 {max(4, int(minutes) // 5)} 个主话题）。
+5. 候选人明显答得好时不要廉价表扬，按真实面试官的克制反应。
+6. 当主话题问完、或候选人请求结束时：说一段自然的结束语（含下一步流程），并在最后单独一行输出 [面试结束]。
+7. 候选人发来「[开始面试]」时，从你的开场白和第一个问题开始。"""
+
+
+def build_mock_coach_prompt(slug):
+    claims = _read_ws("claims.md")
+    jd = _read_ws(f"jobs/{slug}/job.md")
+    return f"""你是顶级面试教练。用户会发来一场模拟面试（岗位：{persona_name(slug)}）的完整问答记录，输出一份犀利、可执行的复盘报告，Markdown 格式：
+
+## 总评
+两三句话，直说这场面试过不过、卡在哪。
+
+## 评分
+| 维度 | 分(1-5) | 依据 |
+五个维度：结构化表达 / 证据密度（数字与出处）/ 岗位匹配 / 追问抗压 / 口径一致性。依据引用候选人原话片段。
+
+## 口径对账
+只核对**本场记录里候选人实际说出**的数字、职级、时间线，与下方口径记录比对：一致打 ✓；冲突标 ⚠️ 并给统一口径；口径记录里没有的新数字标 🆕（提示入账或别再说）。口径记录里存在、但候选人本场没提到的漂移项，不计入本场评分，单独放到报告最后的「## 历史风险提示」一节（最多三条）。
+
+## 最该修的三个点
+每点：候选人原话 → 问题 → 改成怎么说（给出可直接背的版本）。
+
+# 口径记录（对账基准）
+{claims or '（工作台无 claims.md，跳过口径对账一节）'}
+
+# 岗位 JD
+{jd or ''}"""
+
+
+# ---------------- 工作台打包 ----------------
 
 def workspace_bundle():
     files, assets = {}, []
@@ -44,6 +304,8 @@ def workspace_bundle():
     return {"root": WORKSPACE.name if WORKSPACE else "", "files": files, "assets": assets}
 
 
+# ---------------- HTTP ----------------
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -57,6 +319,13 @@ class Handler(BaseHTTPRequestHandler):
         if body:
             self.wfile.write(body)
 
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
     def do_GET(self):
         url = urlparse(self.path)
         route = url.path
@@ -66,6 +335,10 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
         elif route == "/app":
             self._send(200, APP.read_bytes(), "text/html; charset=utf-8")
+        elif route == "/config":
+            cfg = {"has_key": bool(get_api_key()), "model": get_model(), "personas": list_personas()}
+            self._send(200, json.dumps(cfg, ensure_ascii=False).encode("utf-8"),
+                       "application/json; charset=utf-8")
         elif route == "/workspace/bundle":
             if WORKSPACE is None:
                 self._send(404, b"no workspace mounted")
@@ -89,13 +362,133 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._send(404, b"not found")
 
+    def do_POST(self):
+        if self.path == "/api/answer":
+            self._handle_answer()
+        elif self.path == "/api/mock":
+            self._handle_mock()
+        else:
+            self._send(404, b"not found")
+
+    def _read_json(self):
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            return json.loads(self.rfile.read(length).decode("utf-8"))
+        except Exception:
+            return None
+
+    def _require_key(self):
+        key = get_api_key()
+        if not key:
+            self._send(401, "未配置 MODEL_API_KEY：在工作台根目录的 .env 写一行 MODEL_API_KEY=sk-xxx 后重启 serve.py。".encode("utf-8"))
+        return key
+
+    def _handle_answer(self):
+        req = self._read_json()
+        if req is None:
+            self._send(400, b"bad request")
+            return
+        question = (req.get("question") or "").strip()
+        slug = req.get("persona") or ""
+        detail = req.get("detail") or "brief"
+        history = req.get("history") or []
+        if not question:
+            self._send(400, b"empty question")
+            return
+        api_key = self._require_key()
+        if not api_key:
+            return
+        messages = [{"role": "system", "content": build_system_prompt(slug, detail)}]
+        for h in history[-12:]:
+            role, content = h.get("role"), (h.get("content") or "").strip()
+            if role in ("user", "assistant") and content:
+                messages.append({"role": role, "content": content})
+        messages.append({"role": "user", "content": question})
+        self._stream_upstream(build_payload(messages, 0.3, 800), api_key)
+
+    def _handle_mock(self):
+        req = self._read_json()
+        if req is None:
+            self._send(400, b"bad request")
+            return
+        api_key = self._require_key()
+        if not api_key:
+            return
+        slug = req.get("persona") or ""
+        stage = req.get("stage") or "interview"
+        history = req.get("history") or []
+        if stage == "report":
+            system = build_mock_coach_prompt(slug)
+            qa = "\n\n".join(
+                ("面试官：" if h.get("role") == "assistant" else "候选人：") + (h.get("content") or "")
+                for h in history if h.get("content")
+            )
+            messages = [{"role": "system", "content": system},
+                        {"role": "user", "content": "完整面试记录如下，请出报告：\n\n" + qa}]
+            max_tokens = 2000
+        else:
+            system = build_mock_interviewer_prompt(
+                slug, req.get("round") or "biz", req.get("style") or "standard",
+                req.get("lang") or "zh", req.get("minutes") or 30)
+            messages = [{"role": "system", "content": system}]
+            for h in history[-40:]:
+                role, content = h.get("role"), (h.get("content") or "").strip()
+                if role in ("user", "assistant") and content:
+                    messages.append({"role": role, "content": content})
+            max_tokens = 500
+        self._stream_upstream(build_payload(messages, 0.5, max_tokens), api_key)
+
+    def _stream_upstream(self, payload, api_key):
+        up_req = urllib.request.Request(
+            get_api_base() + "/chat/completions", data=payload,
+            headers={"Content-Type": "application/json",
+                     "Authorization": f"Bearer {api_key}"},
+            method="POST",
+        )
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        try:
+            with urllib.request.urlopen(up_req, timeout=90) as resp:
+                for raw in resp:
+                    line = raw.decode("utf-8", "ignore").strip()
+                    if not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    try:
+                        obj = json.loads(data)
+                        delta = obj["choices"][0]["delta"].get("content", "")
+                    except Exception:
+                        continue
+                    if delta:
+                        self.wfile.write(delta.encode("utf-8"))
+                        self.wfile.flush()
+        except urllib.error.HTTPError as e:
+            try:
+                self.wfile.write(f"\n[上游报错 {e.code}] {e.read().decode('utf-8','ignore')}".encode("utf-8"))
+            except Exception:
+                pass
+        except Exception as e:
+            try:
+                self.wfile.write(f"\n[连接出错] {e}".encode("utf-8"))
+            except Exception:
+                pass
+
 
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     ws = str(WORKSPACE) if WORKSPACE else "（未挂载，控制台内点「看示例」或拖文件夹）"
+    key_status = "已配置 ✓（实时助手 / 模拟面试可用）" if get_api_key() else "未配置（纯阅读模式；.env 写 MODEL_API_KEY 解锁提词与模拟面试）"
+    personas = list_personas()
     print("greenroom 已启动")
     print(f"  控制台   http://127.0.0.1:{PORT}/app")
     print(f"  工作台   {ws}")
+    print(f"  岗位     {('、'.join(personas.values())) if personas else '（无 jobs/ 目录）'}")
+    print(f"  模型     {get_model()} · key {key_status}")
     print("  关闭     Control + C")
     webbrowser.open(f"http://127.0.0.1:{PORT}/app")
     try:

@@ -48,15 +48,26 @@ def build_context(slug: str) -> str:
 
 ## 控制台内置实时助手与后端协议
 
-`app/greenroom.html` 的「实时助手」视图是一个通用提词客户端：双引擎转写（本地 FunASR WebSocket 优先、回退 Chrome Web Speech）、手动/静音自动触发、流式渲染（【这么起】起手句高亮、加粗要点、⚠️ 口径行）、追加快捷指令、手动打字兜底。它连接一个**你自己跑的本地后端**（默认 `http://127.0.0.1:8765`，可在界面里改），后端实现两个接口即可：
+`app/greenroom.html` 的「实时助手」视图是一个通用提词客户端：双引擎转写（本地 FunASR WebSocket 优先、回退 Chrome Web Speech）、手动/静音自动触发、流式渲染（【这么起】起手句高亮、加粗要点、⚠️ 口径行）、追加快捷指令、手动打字兜底。它连接一个本地后端（默认同源，其次 `http://127.0.0.1:8765`，可在界面里改）。
+
+**仓库自带参考实现：`serve.py`**——挂载工作台并在 `.env` 配好 `MODEL_API_KEY` 即全功能（persona 自动扫 `jobs/` 目录，红线/逐字稿/JD/情报全部按 workspace-spec 契约实时读盘；`MODEL_API_BASE`/`MODEL_NAME` 支持任意 OpenAI 兼容接口）。自建后端实现以下三个接口即可：
 
 ```
 GET /config
-→ {"has_key": true, "model": "deepseek-v4-flash", "personas": {"<key>": "<显示名>", ...}}
+→ {"has_key": true, "model": "deepseek-v4-flash", "personas": {"<jobs 目录名>": "<公司 · 岗位>", ...}}
 
 POST /api/answer        # body 为 JSON 字符串；客户端不带自定义 header（CORS 简单请求，免预检）
   {"question": "...", "persona": "<key>", "detail": "brief|detail", "history": [{role, content}, ...]}
 → 流式 text/plain（直接 write 模型增量文本）
+
+POST /api/mock          # 模拟面试，两阶段
+  {"stage": "interview", "persona": "<key>", "round": "hr|biz|director|cross|final",
+   "style": "gentle|standard|tough", "lang": "zh|en", "minutes": 30, "history": [...]}
+  # 面试官人格：system prompt 由 resume.md + jobs/<key>/job.md + intel.md 组装；
+  # history 首条为 {"role":"user","content":"[开始面试]"}；面试官在结束时输出单独一行 [面试结束]
+  {"stage": "report", "persona": "<key>", "history": [完整问答]}
+  # 教练报告：对照 claims.md 做口径对账（只对账本场实际说出的数字，历史漂移单列）
+→ 均为流式 text/plain
 ```
 
 后端责任：按本文上方契约从工作台组装 system prompt（红线 + 逐字稿），代理模型流式接口、藏 key。响应头带 `Access-Control-Allow-Origin: *`；建议同时实现 `OPTIONS`（204 + CORS 头）兼容带 JSON header 的客户端。转写若用本地 FunASR：WebSocket 端口 8766，客户端发 `start` 后推 16kHz 单声道 Int16 PCM，服务端回 `{"text": "增量文本"}`。
