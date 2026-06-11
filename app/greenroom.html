@@ -251,7 +251,7 @@ body.quickref .qcard{padding:15px 20px}
 .method-note b{color:var(--ink)}
 
 /* ---------- live（实时助手）---------- */
-#v-live{padding-bottom:88px}
+#v-live{padding-bottom:0}
 .lv-warnbar{display:none;align-items:center;gap:9px;background:#fbf2ef;border:1px solid var(--live);color:var(--live);border-radius:12px;padding:10px 15px;margin-bottom:16px;font-size:13.5px}
 .lv-warnbar.show{display:flex}
 .lv-prompter{background:var(--card);border:1px solid var(--line-soft);border-radius:20px;padding:20px 24px 22px;box-shadow:0 10px 34px rgba(20,19,16,.05);position:sticky;top:72px;z-index:10}
@@ -524,19 +524,28 @@ body.mock-mode #v-mock.on{display:flex;flex-direction:column;flex:1;min-height:0
 /* 实时助手：视口内 flex 布局（提词卡内部滚动，下方面板不被顶走）
    设置面板展开等导致总高超出视口时：提词卡守住最小高度、视图自身滚动、操作条 sticky 钉底 */
 body.live-mode .foot{display:none}
-body.live-mode main.wrap{padding:14px 24px 14px;height:calc(100dvh - 58px);flex:none;overflow:hidden;display:flex;flex-direction:column}
-#v-live.on{display:flex;flex-direction:column;gap:11px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}
-.lv-prompter{position:static;top:auto;display:flex;flex-direction:column;flex:1;min-height:300px;padding:15px 22px 14px}
-.lv-main{flex:1;min-height:0;overflow-y:auto;padding-right:6px;overscroll-behavior:contain}
+body.live-mode main.wrap{padding:14px 24px 0;display:block}
+/* 提词卡自适应内容高度（完整包住稿子）；转写+控制条成 sticky 底坞，页面延展时钉在视口底 */
+.lv-dock{position:sticky;bottom:0;z-index:30;background:var(--paper);padding:9px 0 10px;box-shadow:0 -16px 18px -16px rgba(20,19,16,.22)}
+.lv-audio-pop{position:fixed;right:24px;bottom:84px;width:min(600px,calc(100vw - 48px));max-height:62vh;overflow-y:auto;background:var(--card);border:1px solid var(--line-soft);border-radius:16px;box-shadow:0 26px 70px rgba(20,19,16,.2);padding:15px 20px 17px;z-index:80;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.lv-audio-pop .lvap-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 12.5px var(--sans);color:var(--ink);margin-bottom:8px}
+.lv-audio-pop .body ol{margin:6px 0 0 18px}
+.lv-audio-pop .body li{margin-bottom:6px}
+.lv-audio-pop .body code{font-family:var(--mono);font-size:12px;background:rgba(20,19,16,.05);padding:1px 6px;border-radius:5px}
+.lv-audio-pop .body .danger{color:var(--live);font-weight:600}
+.lv-help{width:30px;height:30px;border-radius:50%;border:1px solid var(--line-soft);background:var(--card);font:600 13.5px var(--mono);color:var(--ink-2);cursor:pointer;flex:none}
+.lv-help:hover{border-color:var(--ink-3);color:var(--ink)}
+#v-live.on{display:block}
+.lv-prompter{position:static;top:auto;display:block;padding:15px 22px 14px;margin-bottom:12px}
+.lv-main{overflow:visible}
 .lv-meta{padding-bottom:10px;margin-bottom:11px}
 .lv-quick{margin-top:11px;padding-top:10px}
-.lv-scribe{flex:none;margin-top:0}
+.lv-scribe{flex:none;margin:0 0 9px}
 .lv-scribe-body{max-height:88px;padding:10px 16px}
-.lv-audio{flex:none;margin-top:0}
 .lv-offline{flex:none;margin-top:0}
 .lv-bar{position:static;background:none;border:0;backdrop-filter:none;flex:none}
 .lv-bar-in{max-width:none;padding:2px 0 0}
-@media(max-height:760px){.lv-scribe-body{max-height:60px}.lv-prompter{min-height:240px}}
+@media(max-height:760px){.lv-scribe-body{max-height:60px}}
 @media(max-width:760px){.lv-bar-in{gap:7px}.lv-hint{display:none}}
 /* 误触发合并条 + 垫场句 + 生成时转写区压缩 */
 /* 合并重答：贴在顶部状态行行尾，不占提词区一行 */
@@ -672,6 +681,15 @@ npx skills add YunyueLi/greenroom</div>
       </div>
     </section>
 
+    <div class="lv-offline" id="lv-offline" style="display:none">
+      <span data-i18n-html="lv_offline"><b>提词后端未连接。</b>实时助手需要一个本地后端（组装红线+逐字稿、代理模型流式接口，协议见仓库 <span class="k" style="font-family:var(--mono)">docs/realtime-bridge.md</span>）。</span>
+      <div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="lv-backend-input" placeholder="http://127.0.0.1:8765">
+        <button class="lv-btn" onclick="lvSetBackend()" data-i18n="lv_connect">连接</button>
+      </div>
+    </div>
+
+    <div class="lv-dock">
     <section class="lv-scribe">
       <div class="lv-scribe-h">
         <span class="t" data-i18n="lv_scribe">实时转写</span>
@@ -683,37 +701,6 @@ npx skills add YunyueLi/greenroom</div>
         <input id="lv-ask" data-i18n-ph="lv_ask_ph" placeholder="或在这里手动打字问题/指令，按回车生成（转写认错时的兜底）" autocomplete="off">
       </div>
     </section>
-
-    <details class="lv-audio" id="lv-audio" ontoggle="if(this.open)this.scrollIntoView({block:'start'})">
-      <summary><span data-i18n="lv_audio_t">让它只听面试官（输入设备 + 系统音频设置）</span><span style="margin-left:auto;color:var(--ink-3)">›</span></summary>
-      <div class="body">
-        <div class="lv-engine-row" style="margin-bottom:10px">
-          <span style="font:600 11px var(--mono);color:var(--ink-3)" data-i18n="lv_dev">输入设备</span>
-          <select id="lv-device"><button><selectedcontent></selectedcontent></button><option value="" data-i18n="lv_dev_default">系统默认麦克风</option></select>
-          <button class="lv-btn" style="padding:5px 12px;font-size:12px" id="lv-devtest" data-i18n="lv_dev_test">测试音量</button>
-          <span class="lv-vu2" id="lv-vu2"><i></i></span>
-          <span id="lv-devhint" style="font-size:11.5px;color:var(--ink-3)" data-i18n="lv_dev_hint">点「测试音量」后播放一段视频——电平亮起＝路由正确</span>
-        </div>
-        <span data-i18n-html="lv_audio_body">默认转写走麦克风，会混入你自己和环境音。想让它只听面试官、放心开自动模式，macOS 配一次 BlackHole 虚拟声卡（开源免费），配好后上面输入设备选「BlackHole 2ch」：</span>
-        <ol>
-          <li data-i18n-html="lv_audio_1">终端装：<code>brew install blackhole-2ch</code></li>
-          <li data-i18n-html="lv_audio_2">打开「音频 MIDI 设置」→ 左下 <code>+</code> → 创建<b>多输出设备</b> → 勾选扬声器/耳机 ＋ BlackHole 2ch</li>
-          <li data-i18n-html="lv_audio_3">系统设置 → 声音 → <b>输出</b>选「多输出设备」（你照常能听见；只勾 BlackHole 会听不到声）</li>
-          <li data-i18n-html="lv_audio_4">上面「输入设备」选 <b>BlackHole 2ch</b>（转写到的就是系统声音＝面试官）；Web Speech 引擎只认系统默认输入，要在系统设置里把输入切成 BlackHole</li>
-          <li class="danger" data-i18n-html="lv_audio_5">会议软件里把麦克风手动选回你的真麦克风，否则对方听不到你</li>
-          <li data-i18n-html="lv_audio_6">把下方「触发」切成<b>自动·静音1.5秒</b>——面试官一停就出词，全程不用按键</li>
-        </ol>
-        <div class="lv-sharewarn" data-i18n-html="lv_share_safe">⚠️ <b>投屏安全</b>：本页面和「悬浮窗」都是普通浏览器窗口，<b>共享整个屏幕/整个桌面时对方看得见</b>。被要求共享时只选「窗口」或「Chrome 标签页」（共享你要演示的那一个），提词就不会被拍进去；先关掉悬浮窗再共享更稳。对整屏共享也隐身的 Electron 版在路线图里。</div>
-      </div>
-    </details>
-
-    <div class="lv-offline" id="lv-offline" style="display:none">
-      <span data-i18n-html="lv_offline"><b>提词后端未连接。</b>实时助手需要一个本地后端（组装红线+逐字稿、代理模型流式接口，协议见仓库 <span class="k" style="font-family:var(--mono)">docs/realtime-bridge.md</span>）。</span>
-      <div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <input id="lv-backend-input" placeholder="http://127.0.0.1:8765">
-        <button class="lv-btn" onclick="lvSetBackend()" data-i18n="lv_connect">连接</button>
-      </div>
-    </div>
 
     <footer class="lv-bar">
       <div class="lv-bar-in">
@@ -733,9 +720,34 @@ npx skills add YunyueLi/greenroom</div>
         <button class="lv-btn ghost" id="lv-pip" title="悬浮提词小窗（置顶，可拖到摄像头下方）" data-i18n="lv_pip">悬浮窗</button>
         <button class="lv-btn ghost" id="lv-copy" data-i18n="lv_copy">复制</button>
         <button class="lv-btn ghost" id="lv-clear" data-i18n="lv_clear">清空</button>
+        <button class="lv-help" id="lv-helpbtn" onclick="lvToggleAudio()" title="让它只听面试官（输入设备 + 系统音频设置）">?</button>
         <span class="lv-key" id="lv-key" title="点击修改后端地址"><i class="d"></i><span data-i18n="lv_checking">检查后端…</span></span>
       </div>
     </footer>
+    </div>
+
+    <div class="lv-audio-pop" id="lv-audio" hidden>
+      <div class="lvap-h"><span data-i18n="lv_audio_t">让它只听面试官（输入设备 + 系统音频设置）</span><button class="lv-qk ghostk" onclick="$('#lv-audio').hidden=true" data-i18n="lv_close">收起</button></div>
+      <div class="body">
+        <div class="lv-engine-row" style="margin-bottom:10px">
+          <span style="font:600 11px var(--mono);color:var(--ink-3)" data-i18n="lv_dev">输入设备</span>
+          <select id="lv-device"><button><selectedcontent></selectedcontent></button><option value="" data-i18n="lv_dev_default">系统默认麦克风</option></select>
+          <button class="lv-btn" style="padding:5px 12px;font-size:12px" id="lv-devtest" data-i18n="lv_dev_test">测试音量</button>
+          <span class="lv-vu2" id="lv-vu2"><i></i></span>
+          <span id="lv-devhint" style="font-size:11.5px;color:var(--ink-3)" data-i18n="lv_dev_hint">点「测试音量」后播放一段视频——电平亮起＝路由正确</span>
+        </div>
+        <span data-i18n-html="lv_audio_body">默认转写走麦克风，会混入你自己和环境音。想让它只听面试官、放心开自动模式，macOS 配一次 BlackHole 虚拟声卡（开源免费），配好后上面输入设备选「BlackHole 2ch」：</span>
+        <ol>
+          <li data-i18n-html="lv_audio_1">终端装：<code>brew install blackhole-2ch</code></li>
+          <li data-i18n-html="lv_audio_2">打开「音频 MIDI 设置」→ 左下 <code>+</code> → 创建<b>多输出设备</b> → 勾选扬声器/耳机 ＋ BlackHole 2ch</li>
+          <li data-i18n-html="lv_audio_3">系统设置 → 声音 → <b>输出</b>选「多输出设备」（你照常能听见；只勾 BlackHole 会听不到声）</li>
+          <li data-i18n-html="lv_audio_4">上面「输入设备」选 <b>BlackHole 2ch</b>（转写到的就是系统声音＝面试官）；Web Speech 引擎只认系统默认输入，要在系统设置里把输入切成 BlackHole</li>
+          <li class="danger" data-i18n-html="lv_audio_5">会议软件里把麦克风手动选回你的真麦克风，否则对方听不到你</li>
+          <li data-i18n-html="lv_audio_6">把下方「触发」切成<b>自动·静音1.5秒</b>——面试官一停就出词，全程不用按键</li>
+        </ol>
+        <div class="lv-sharewarn" data-i18n-html="lv_share_safe">⚠️ <b>投屏安全</b>：本页面和「悬浮窗」都是普通浏览器窗口，<b>共享整个屏幕/整个桌面时对方看得见</b>。被要求共享时只选「窗口」或「Chrome 标签页」（共享你要演示的那一个），提词就不会被拍进去；先关掉悬浮窗再共享更稳。对整屏共享也隐身的 Electron 版在路线图里。</div>
+      </div>
+    </div>
   </section>
 
   <!-- ============ MOCK（模拟面试） ============ -->
@@ -850,7 +862,7 @@ lv_audio_4:['上面「输入设备」选 <b>BlackHole 2ch</b>（转写到的就�
 lv_audio_5:['会议软件里把麦克风手动选回你的真麦克风，否则对方听不到你','In the meeting app, set the mic back to your real microphone, or they can\'t hear you'],
 lv_audio_6:['把下方「触发」切成<b>自动·静音1.5秒</b>——面试官一停就出词，全程不用按键','Switch Trigger to <b>Auto · 1.5s silence</b> — prompts fire the moment the interviewer pauses'],
 lv_share_safe:['⚠️ <b>投屏安全</b>：本页面和「悬浮窗」都是普通浏览器窗口，<b>共享整个屏幕/整个桌面时对方看得见</b>。被要求共享时只选「窗口」或「Chrome 标签页」（共享你要演示的那一个），提词就不会被拍进去；先关掉悬浮窗再共享更稳。对整屏共享也隐身的 Electron 版在路线图里。','⚠️ <b>Screen-share safety</b>: this page and the floating window are normal browser windows — <b>they ARE visible if you share your entire screen</b>. When asked to share, pick a single window or Chrome tab instead; close the floating window first to be safe. A true stealth Electron build (invisible even to full-screen capture) is on the roadmap.'],
-tt_pip_warn:['悬浮窗已开 ⚠️ 共享整屏时对方看得见——共享时只选窗口/标签页','Floating window on ⚠️ visible to full-screen sharing — share a single window/tab instead'],
+lv_close:['收起','Close'],tt_pip_warn:['悬浮窗已开 ⚠️ 共享整屏时对方看得见——共享时只选窗口/标签页','Floating window on ⚠️ visible to full-screen sharing — share a single window/tab instead'],
 lv_offline:['<b>提词后端未连接。</b>实时助手需要一个本地后端（组装红线+逐字稿、代理模型流式接口，协议见仓库 <span class="k" style="font-family:var(--mono)">docs/realtime-bridge.md</span>）。','<b>Prompt backend not connected.</b> The live copilot needs a local backend (assembles claims + scripts, proxies a streaming model API — see <span class="k" style="font-family:var(--mono)">docs/realtime-bridge.md</span>).'],
 lv_connect:['连接','Connect'],lv_listen:['开始聆听','Start listening'],lv_listen_stop:['停止聆听','Stop listening'],lv_gen:['出提词','Prompt'],lv_space:['空格','Space'],
 lv_persona:['岗位','Role'],lv_trigger:['触发','Trigger'],lv_mode_manual:['手动·按空格','Manual · Space'],lv_mode_auto:['自动·静音1.5秒','Auto · 1.5s silence'],
@@ -1981,7 +1993,12 @@ function lvMerge(){
 }
 function lvMergeDismiss(){$('#lv-merge').style.display='none';LV.lastGenAt=0}
 /* ---- 阅读锚定：生成从头读起，开头钉在提词区第一行，新内容只在下方延展，绝不自动滚动打扰阅读 ---- */
-function lvAnchorTop(){const m=$('#lv-main');m.scrollTop=0}
+function lvAnchorTop(){scrollTo({top:0})}
+function lvToggleAudio(){const p=$('#lv-audio');p.hidden=!p.hidden}
+document.addEventListener('click',e=>{
+  const p=document.getElementById('lv-audio');
+  if(p&&!p.hidden&&!e.target.closest('#lv-audio')&&!e.target.closest('#lv-helpbtn'))p.hidden=true;
+});
 /* ---- 垫场句：首 token 到达前先给一句能直接开口的缓冲话 ---- */
 const STALLS=['这个问题我这么看——','嗯，这块我有比较直接的体感——','好，我直接讲结论——','这个事我们正好碰到过——'];
 function lvStall(q){
