@@ -1,6 +1,7 @@
 ---
 industry: 设计
 order: 5
+kind: function
 updated: 2026-06
 ---
 

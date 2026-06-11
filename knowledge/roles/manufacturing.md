@@ -1,6 +1,7 @@
 ---
 industry: 制造与地产
 order: 14
+kind: industry
 updated: 2026-06
 ---
 

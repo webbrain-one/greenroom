@@ -1,6 +1,7 @@
 ---
 industry: 技术
 order: 3
+kind: function
 updated: 2026-06
 ---
 

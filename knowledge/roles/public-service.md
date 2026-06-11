@@ -1,6 +1,7 @@
 ---
 industry: 公共与综合
 order: 15
+kind: industry
 updated: 2026-06
 ---
 

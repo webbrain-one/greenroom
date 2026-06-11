@@ -1,6 +1,7 @@
 ---
 industry: 游戏
 order: 10
+kind: industry
 updated: 2026-06
 ---
 

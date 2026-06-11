@@ -1,6 +1,7 @@
 ---
 industry: 医疗健康
 order: 11
+kind: industry
 updated: 2026-06
 ---
 

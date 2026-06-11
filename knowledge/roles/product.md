@@ -1,6 +1,7 @@
 ---
 industry: 产品
 order: 1
+kind: function
 updated: 2026-06
 ---
 

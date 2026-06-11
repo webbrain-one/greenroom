@@ -1,6 +1,7 @@
 ---
 industry: AI 与数据
 order: 4
+kind: function
 updated: 2026-06
 ---
 

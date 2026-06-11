@@ -1,6 +1,7 @@
 ---
 industry: 传媒内容
 order: 13
+kind: industry
 updated: 2026-06
 ---
 

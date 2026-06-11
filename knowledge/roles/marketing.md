@@ -1,6 +1,7 @@
 ---
 industry: 市场营销
 order: 6
+kind: function
 updated: 2026-06
 ---
 

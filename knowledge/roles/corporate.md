@@ -1,6 +1,7 @@
 ---
 industry: 咨询与职能
 order: 9
+kind: function
 updated: 2026-06
 ---
 

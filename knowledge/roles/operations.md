@@ -1,6 +1,7 @@
 ---
 industry: 运营
 order: 2
+kind: function
 updated: 2026-06
 ---
 

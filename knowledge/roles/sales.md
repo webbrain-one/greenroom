@@ -1,6 +1,7 @@
 ---
 industry: 销售与商务
 order: 7
+kind: function
 updated: 2026-06
 ---
 

@@ -1,6 +1,7 @@
 ---
 industry: 教育培训
 order: 12
+kind: industry
 updated: 2026-06
 ---
 

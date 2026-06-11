@@ -1,6 +1,7 @@
 ---
 industry: 金融与投资
 order: 8
+kind: function
 updated: 2026-06
 ---
 

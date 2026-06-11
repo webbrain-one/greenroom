@@ -56,7 +56,7 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 
 市面产品输出要点大纲，或一眼 AI 腔的完整句。Greenroom 的逐字稿按口语标准写：写出来就是说出来的样子，朗读不顺嘴就重写；用户给风格样本就按样本调。配一整套写作标准（`skills/interview-script/references/style-zh.md`）：姿态（不示弱、不元叙述、不表忠心）、AI 腔句式零容忍、分点加粗序号的临场可读格式。英文面试有对应的 `style-en.md`。
 
-### 资料与公共知识库
+### 资料与岗位百科
 
 - 工作台 `library/` 目录放参考阅读（行业通识、范本拆解、长文摘记），控制台「资料」页直接阅读；`industry-brief` 的产出落在这里。
 - 仓库 `knowledge/` 维护按**行业 × 岗位 × 方向**组织的公共面试知识（高频题、通识、追问模式），`industry-brief` 优先引用它做底。这部分与个人数据无关，欢迎贡献——条目越全，新用户的冷启动越快。
@@ -70,9 +70,9 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 - **逐字稿**：题卡视图（题号 / 谁高频问 / 要点提纲 / 折叠口径），左侧题目录随滚动高亮，速查模式一键只看提纲
 - **经历库**：左侧卡片索引随滚动高亮，告别从头翻到尾
 - **资料**：左侧分组目录树 + 右侧阅读窗，文内目录、上一篇/下一篇
-- **知识库**：随产品内置的行业 × 岗位公共条目，每岗一张像素头像工卡（岗位名作种子确定性生成，行业决定服装色与眼镜/帽子概率），点开即读
+- **岗位百科**：随产品内置的行业 × 岗位公共条目，每岗一张像素头像工卡（岗位名作种子确定性生成，行业决定服装色与眼镜/帽子概率），点开即读
 - **实时助手**：内置提词客户端——视口内布局（提词卡内部滚动，长答案不再把转写和操作条顶走）、双引擎转写（本地 FunASR 优先 / Chrome Web Speech 回退）、输入设备可选 + 电平实测（BlackHole 系统音频排障）、静音自动触发、流式提词、悬浮提词小窗（置顶，可拖到摄像头下方）、追加指令、打字兜底；连接你自己跑的本地后端
-- **搜索**：⌘F / Ctrl+F 全局跳转（岗位、题目、资料、知识库、口径）
+- **搜索**：⌘F / Ctrl+F 全局跳转（岗位、题目、资料、岗位百科、口径）
 - 口径记录与方法论在页脚入口，需要时再看
 - 数据载入：本地服务直连（`serve.py` 或自建后端，免选文件夹）→ 记住的目录句柄 → 拖文件夹 / 选目录 / 内置示例。全部解析在本机完成，无任何上传。
 
@@ -91,7 +91,7 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 
 - [工作台数据契约](docs/workspace-spec.md) — 目录结构、各文件格式、解析规则
 - [实时提词对接](docs/realtime-bridge.md) — 上下文组装与后端协议
-- [公共知识库](knowledge/README.md) — 行业 × 岗位条目与贡献规则
+- [岗位百科（公共知识库）](knowledge/README.md) — 行业 × 岗位条目与贡献规则
 - 示例工作台：[examples/demo-workspace/](examples/demo-workspace/)
 
 ### Roadmap
@@ -114,4 +114,4 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 
 MIT © 2026 [Yunyue Li](https://github.com/YunyueLi)
 
-知识库岗位头像使用 [DiceBear](https://www.dicebear.com/) 的 [Pixel Art 风格](https://www.dicebear.com/styles/pixel-art/)（画师 [Plastic Jam](https://www.figma.com/community/file/1198754108850888330)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)），由 `tools/embed-avatars.py` 构建期预生成嵌入，运行时零网络请求。
+岗位百科头像使用 [DiceBear](https://www.dicebear.com/) 的 [Pixel Art 风格](https://www.dicebear.com/styles/pixel-art/)（画师 [Plastic Jam](https://www.figma.com/community/file/1198754108850888330)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)），由 `tools/embed-avatars.py` 构建期预生成嵌入，运行时零网络请求。
