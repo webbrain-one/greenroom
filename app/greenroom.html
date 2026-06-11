@@ -358,6 +358,8 @@ select>button selectedcontent{flex:1;min-width:0;white-space:nowrap;overflow:hid
 .segc:hover{border-color:var(--ink-3);color:var(--ink)}
 .segc.on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
 .mk-go{margin-top:16px}
+.mk-hist{margin-top:34px}
+.mkh-t{font:600 10.5px var(--mono);letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;margin-bottom:11px}
 .mk-typing i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ink-3);margin-right:3px;animation:mkty 1.2s infinite}
 .mk-typing i:nth-child(2){animation-delay:.15s}.mk-typing i:nth-child(3){animation-delay:.3s}
 @keyframes mkty{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
@@ -510,7 +512,7 @@ body.mock-live .foot{display:none}
    设置面板展开等导致总高超出视口时：提词卡守住最小高度、视图自身滚动、操作条 sticky 钉底 */
 body.live-mode .foot{display:none}
 body.live-mode main.wrap{padding:14px 24px 14px;height:calc(100dvh - 58px);flex:none;overflow:hidden;display:flex;flex-direction:column}
-#v-live.on{display:flex;flex-direction:column;gap:11px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#v-live.on{display:flex;flex-direction:column;gap:11px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}
 .lv-prompter{position:static;top:auto;display:flex;flex-direction:column;flex:1;min-height:300px;padding:15px 22px 14px}
 .lv-main{flex:1;min-height:0;overflow-y:auto;padding-right:6px;overscroll-behavior:contain}
 .lv-meta{padding-bottom:10px;margin-bottom:11px}
@@ -524,7 +526,10 @@ body.live-mode main.wrap{padding:14px 24px 14px;height:calc(100dvh - 58px);flex:
 @media(max-height:760px){.lv-scribe-body{max-height:60px}.lv-prompter{min-height:240px}}
 @media(max-width:760px){.lv-bar-in{gap:7px}.lv-hint{display:none}}
 /* 误触发合并条 + 垫场句 + 生成时转写区压缩 */
-.lv-merge{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#fdf6ec;border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:11px;padding:8px 13px;margin-bottom:11px;font-size:12.5px;color:var(--ink-2)}
+/* 合并重答：贴在顶部状态行行尾，不占提词区一行 */
+.lv-merge{align-items:center;gap:7px;background:#fdf6ec;border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:99px;padding:3px 6px 3px 12px;margin-left:auto;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.lv-merge #lv-merge-text{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.lv-meta:has(.lv-merge[style*="flex"]) .lv-hint{display:none}
 .lv-merge .lv-qk{padding:3px 11px;font-size:12px}
 .lv-merge .ghostk{border-color:transparent;color:var(--ink-3)}
 .lv-stall{color:var(--ink-2)}
@@ -636,11 +641,11 @@ npx skills add YunyueLi/greenroom</div>
         <span class="lv-tag" id="lv-personaTag">岗位</span>
         <span class="lv-tag" id="lv-modeTag">手动触发</span>
         <span class="lv-tag" id="lv-engineTag">转写引擎</span>
+        <span class="lv-merge" id="lv-merge" style="display:none"><span id="lv-merge-text"></span><button class="lv-qk" onclick="lvMerge()" data-i18n="lv_merge_btn">合并重答</button><button class="lv-qk ghostk" onclick="lvMergeDismiss()" data-i18n="lv_merge_no">忽略</button></span>
         <span class="lv-hint" data-i18n-html="lv_hint">听完面试官的问题，按 <kbd>空格</kbd> 出提词</span>
       </div>
       <div class="lv-main" id="lv-main">
         <div class="lv-question" id="lv-question"><span class="lv-qlabel" data-i18n="lv_waiting">待答</span><span data-i18n="lv_q_ph">准备好后点下方「开始聆听」。</span></div>
-        <div class="lv-merge" id="lv-merge" style="display:none"><span id="lv-merge-text"></span><button class="lv-qk" onclick="lvMerge()" data-i18n="lv_merge_btn">合并重答</button><button class="lv-qk ghostk" onclick="lvMergeDismiss()" data-i18n="lv_merge_no">忽略</button></div>
         <div class="lv-answer" id="lv-answer"><span class="lv-ph" data-i18n="lv_a_ph">提词会逐字流式显示在这里——第一行是能直接念的开场白，下面是加粗要点，口径提醒行会标红。</span></div>
       </div>
       <div class="lv-quick">
@@ -815,7 +820,7 @@ mk_style:['面试官风格','Interviewer style'],mk_s_gentle:['温和','Gentle']
 mk_dur:['时长','Length'],mk_lang:['语言','Language'],mk_start:['开始面试','Start interview'],mk_end:['结束并出报告','End & get report'],
 mk_iv:['面试官','INTERVIEWER'],mk_me:['我','ME'],mk_ans_ph:['输入你的回答…（建议照真实面试的口语说，教练报告会按你的原话评分）','Type your answer — answer as you would speak in a real interview.'],
 mk_send:['作答','Answer'],mk_send_hint:['⌘/Ctrl + Enter 发送','⌘/Ctrl + Enter to send'],
-mk_mic:['语音作答','Speak'],mk_pick:['先选一个岗位','Pick a role first'],mk_loading:['正在读取岗位…','Loading roles…'],mk_entering:['面试官正在进入…','Interviewer joining…'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
+mk_mic:['语音作答','Speak'],mk_pick:['先选一个岗位','Pick a role first'],mk_loading:['正在读取岗位…','Loading roles…'],mk_entering:['面试官正在进入…','Interviewer joining…'],mk_hist:['历史模拟','Past mocks'],mk_back:['← 模拟面试','← Mock'],mk_del:['删除这份','Delete'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
 mk_grading:['教练正在复盘整场对话、对账口径……','Coach is reviewing the session and reconciling claims…'],
 mk_save:['复制复盘 Markdown（存入 rounds/mock-N.md）','Copy debrief Markdown (save as rounds/mock-N.md)'],
 mk_again:['再来一场','New session'],mk_saved:['已复制，粘贴存为工作台 jobs/<岗位>/rounds/mock-N.md','Copied — save under jobs/<slug>/rounds/mock-N.md'],
@@ -1886,7 +1891,15 @@ function selOpts(sel,html){
   const b=document.createElement('button');
   b.appendChild(document.createElement('selectedcontent'));
   sel.prepend(b);
+  selSync(sel);
 }
+/* selectedcontent 镜像兜底：个别时序下浏览器不回填选中文本，手动补一次 */
+function selSync(sel){
+  const sc=sel.querySelector('selectedcontent');
+  if(sc&&!sc.textContent.trim()&&sel.selectedIndex>=0&&sel.options[sel.selectedIndex])
+    sc.textContent=sel.options[sel.selectedIndex].text;
+}
+addEventListener('change',e=>{if(e.target&&e.target.tagName==='SELECT')setTimeout(()=>selSync(e.target),50)},true);
 function lvFetchConfig(){
   fetch(LV.backend+'/config').then(r=>r.json()).then(cfg=>{
     const sel=$('#lv-persona');selOpts(sel,'');
@@ -2102,6 +2115,12 @@ function renderMock(){
       <div class="mk-orow"><span class="mk-olabel">${t('mk_lang')}</span><div class="seg">${seg('lang',[['zh','中文'],['en','English']])}</div></div>
       <div style="display:flex;align-items:center;gap:12px"><button class="btn mk-go" onclick="mkStart()">${t('mk_start')}</button>
       <span id="mk-setup-hint" style="font-size:12.5px;color:var(--ink-3)"></span></div>
+      ${(()=>{const hist=mkHist();if(!hist.length)return'';
+        const rl={hr:'mk_r_hr',biz:'mk_r_biz',director:'mk_r_dir',final:'mk_r_final'};
+        return `<div class="mk-hist"><div class="mkh-t">${t('mk_hist')}</div><div class="bk-grid">`+hist.map((x,i)=>{
+          const d=new Date(x.ts);const ds=`${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+          return `<div class="bk-card" onclick="mkView(${i})"><span class="bk-tag">${ds}</span><h4 style="margin:7px 0 4px;font-size:14px">${esc(x.name)}</h4><div class="bk-one">${t(rl[x.round]||'mk_r_biz')} · ${x.minutes} min · ${(x.report||'').length} ${t('lib_chars')}</div></div>`;
+        }).join('')+`</div></div>`})()}
     </div>`;
     mkPersonas().then(ps=>{
       const box=$('#mk-jobs');if(!box)return;
@@ -2113,6 +2132,15 @@ function renderMock(){
         return `<div class="mk-job ${MK.persona===k?'on':''}" onclick="mkSet('persona','${esc(k)}')">${logo}<span class="mkj-name">${esc(n)}</span></div>`;
       }).join('');
     });
+    return;
+  }
+  /* 历史报告翻看 */
+  if(MK.stage==='view'){
+    const x=mkHist()[MK.viewIdx];
+    if(!x){MK.stage='setup';renderMock();return}
+    el.innerHTML=`<span class="crumb" onclick="MK.stage='setup';renderMock()">${t('mk_back')}</span>
+      <div class="mk-report"><div class="prose">${mdToHtml(x.report)}</div>
+      <div style="display:flex;gap:10px;margin-top:16px"><button class="btn small ghost" onclick="mkDelHist(${MK.viewIdx})">${t('mk_del')}</button></div></div>`;
     return;
   }
   /* live / report 共用骨架 */
@@ -2282,8 +2310,20 @@ async function mkFinish(){
       full+=dec.decode(value,{stream:true});
       rp.innerHTML=`<div class="prose">${mdToHtml(full)}</div>`;}
   }catch(e){rp.innerHTML=`<div class="prose"><p>[ERR] ${esc(String(e))}</p></div>`}
-  MK.report=full;renderMock();
+  MK.report=full;
+  /* 报告入历史：本地留底，随时翻看 */
+  if(full&&!full.startsWith('[ERR]')){
+    try{
+      const hist=JSON.parse(localStorage.getItem('gr_mock_hist')||'[]');
+      hist.unshift({ts:Date.now(),persona:MK.persona,name:(MK.personas||{})[MK.persona]||MK.persona,round:MK.round,style:MK.style,minutes:MK.minutes,report:full});
+      localStorage.setItem('gr_mock_hist',JSON.stringify(hist.slice(0,20)));
+    }catch(e){}
+  }
+  renderMock();
 }
+function mkHist(){try{return JSON.parse(localStorage.getItem('gr_mock_hist')||'[]')}catch(e){return[]}}
+function mkView(i){MK.viewIdx=i;MK.stage='view';renderMock();scrollTo({top:0})}
+function mkDelHist(i){const h=mkHist();h.splice(i,1);localStorage.setItem('gr_mock_hist',JSON.stringify(h));MK.stage='setup';renderMock()}
 function mkSave(){
   const date=new Date().toISOString().slice(0,10);
   const qa=MK.history.filter(m=>m.content!=='[开始面试]').map(m=>(m.role==='assistant'?'**面试官**：':'**我**：')+m.content).join('\n\n');
