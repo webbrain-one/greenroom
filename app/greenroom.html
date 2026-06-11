@@ -46,9 +46,10 @@ a{color:inherit}
 .kbtn:hover{color:var(--ink);border-color:var(--hatch)}
 
 /* ---------- layout ---------- */
-.wrap{max-width:var(--w-page);width:100%;margin:0 auto;padding:34px 24px 110px;flex:1}
+.wrap{max-width:var(--w-page);width:100%;margin:0 auto;padding:14px 24px 110px;flex:1}
 .topbar{flex:none}
 .view{display:none}
+.view>:first-child{margin-top:0}/* 各视图上沿间距统一交给 .wrap 的 padding-top，首元素自带的 margin 一律清零 */
 .view.on{display:block;animation:fadein .28s var(--ease)}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 h1.pg{font-family:var(--serif);font-weight:600;font-size:30px;letter-spacing:-.015em;line-height:1.25}
@@ -118,7 +119,7 @@ body.dragging::after{content:"松手载入工作台文件夹";position:fixed;ins
 .jobcard .next code{font-family:var(--mono);font-size:11.5px;background:#EBE8E1;padding:2px 7px;border-radius:6px}
 
 /* ---------- job detail ---------- */
-.crumb{font-size:12.5px;color:var(--ink-3);margin-bottom:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.crumb{font-size:12.5px;color:var(--ink-3);margin-bottom:14px;cursor:pointer;display:flex;width:fit-content;align-items:center;gap:6px}
 .crumb:hover{color:var(--ink)}
 .jobhead{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
 .jobhead .grow{flex:1;min-width:240px}
@@ -1600,7 +1601,7 @@ function renderBank(){
       </div>`;
     scrollTo({top:0});return;
   }
-  let h=`<div class="sect" style="margin-top:0">`;
+  let h=`<div class="sect">`;
   if(ws.profile){
     h+=`<details class="roundcard" style="margin-bottom:18px"><summary><span class="rk">${t('bk_profile')}</span><span class="rt2">profile.md</span><span class="rd">${esc(ws.profile.fm.updated||'')}</span></summary><div class="rbody"><div class="prose">${ws.profile.html}</div></div></details>`;
   }
@@ -2007,7 +2008,7 @@ async function mkPersonas(){
 function renderMock(){
   const el=$('#v-mock');
   if(MK.stage==='setup'){
-    el.innerHTML=`<div class="sect" style="margin-top:0"><div class="mk-setup">
+    el.innerHTML=`<div class="sect"><div class="mk-setup">
       <div class="mk-grid">
         <div class="mk-field"><label>${t('lv_persona')}</label><select id="mk-persona"><option>…</option></select></div>
         <div class="mk-field"><label>${t('mk_round')}</label><select id="mk-round">
