@@ -104,7 +104,8 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 - [x] 岗位像素头像：DiceBear pixel-art（CC0），构建期预生成嵌入、每岗唯一、行业气质参数（v0.6.1）
 - [x] 提词阅读锚定（开头钉第一行、内容只向下延展、字号不缩）、模拟面试语音作答（FunASR/Web Speech 双引擎）、全局宽度体系（--w-page/--w-read 两档）、footer 置底、投屏安全警示（v0.6.2）
 - [ ] 转写说话人分离（diarization，FunASR cam++ 路线）——当前靠 BlackHole 物理通道分离（系统音频=只有面试官）
-- [ ] **悬浮提词 v2（优先）：Electron 常驻小窗**——浏览器窗口对「共享整个屏幕」必然可见（Web 没有内容保护 API，控制台里已加投屏安全警示与共享单窗口/标签页的引导），真隐身只有 `setContentProtection` 一条路；外加贴摄像头位置吸附、毛玻璃质感（对标 macOS 新 Siri 浮层）、系统音频直采（免 BlackHole）
+- [ ] **桌面 app（优先，Tauri，macOS 先行）**——价值在三件事：系统音频直采（ScreenCaptureKit 原生捕获，免 BlackHole 虚拟声卡配置）、常驻悬浮小窗（置顶、贴摄像头位置吸附、毛玻璃质感）、双击即用（直读工作台文件夹，免 Python）。投屏隐身不作卖点：macOS 15.4+ 起 `setContentProtected` / `NSWindow.sharingType` 对 ScreenCaptureKit 失效（苹果有意为之，无公开 API 可绕过，[tauri#14200](https://github.com/tauri-apps/tauri/issues/14200)），任何产品的「隐身窗口」在 Mac 共享整屏时都会被看见——控制台已内置诚实警示；100% 安全的提词方式是第二设备（手机/平板物理隔离）。Windows 的 `WDA_EXCLUDEFROMCAPTURE` 仍有效，作 best-effort 隐私保护
+- [ ] **控制台 PWA 化 + 第二设备模式**——manifest + service worker 可安装；serve.py 加 `--lan` 监听参数，手机/平板在同一局域网直连当提词器（物理隔离，投屏绝对安全）
 - [ ] knowledge/ 条目扩充：互联网增长、后端工程、咨询、金融等方向
 - [x] 工作台生成的非 skills 实现：控制台「添加岗位」页 + serve.py /api/setup（拖简历+公司+岗位+JD → 直接生成 resume/profile/job/intel/骨架，不依赖 Claude，v0.9.0）
 - [ ] 控制台：逐字稿朗读计时器；稿内数字与口径记录的前端对账
