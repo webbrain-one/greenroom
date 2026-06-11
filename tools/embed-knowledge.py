@@ -23,6 +23,8 @@ def main():
         if p.name.lower() == "readme.md":
             continue
         files[p.stem] = p.read_text(encoding="utf-8")
+    for p in sorted((KNOW / "roles").glob("*.md")):
+        files["roles/" + p.stem] = p.read_text(encoding="utf-8")
     if not files:
         raise SystemExit(f"知识库为空：{KNOW}")
 

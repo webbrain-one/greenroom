@@ -52,7 +52,7 @@ def build_context(slug: str) -> str:
 
 ```
 GET /config
-→ {"has_key": true, "model": "deepseek-chat", "personas": {"<key>": "<显示名>", ...}}
+→ {"has_key": true, "model": "deepseek-v4-flash", "personas": {"<key>": "<显示名>", ...}}
 
 POST /api/answer        # body 为 JSON 字符串；客户端不带自定义 header（CORS 简单请求，免预检）
   {"question": "...", "persona": "<key>", "detail": "brief|detail", "history": [{role, content}, ...]}

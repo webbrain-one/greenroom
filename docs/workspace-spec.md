@@ -131,11 +131,13 @@ company: 星澜科技
 role: AI 产品经理（Agent 方向）
 status: interviewing      # tracking | applied | interviewing | offer | closed
 source: 猎头张三 / 官网
+domain: example.com       # 可选：公司官网域名，控制台用它取公司 logo（Google favicon 服务，零配置）
+logo: https://…/logo.png  # 可选：自定义 logo 图片 URL，优先于 domain；想要高清可填 logo.dev / Brandfetch 链接
 updated: 2026-06-10
 ---
 ```
 
-正文：JD 原文（保留原话，拆解放 intel.md）。
+正文：JD 原文（保留原话，拆解放 intel.md）。两个 logo 字段都不填则显示公司名首字母章；注意 `domain:` 模式会向 Google 的 favicon 服务发起该域名的图片请求（不含任何个人数据，介意则留空或自备 `logo:` URL）。
 
 ### jobs/<slug>/intel.md（情报）
 
