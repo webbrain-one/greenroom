@@ -19,13 +19,15 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{overscroll-behavior:none}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
+/* 宽度体系：页面容器与正文阅读两档，所有视图共用，保证不同视口下占比一致 */
+:root{--w-page:1200px;--w-read:880px}
 a{color:inherit}
 ::selection{background:#141310;color:#F0EEE9}
 
 /* ---------- topbar ---------- */
 .topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
-.topbar-in{max-width:1080px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:18px}
+.topbar-in{max-width:var(--w-page);margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:18px}
 .brand{display:flex;align-items:baseline;gap:8px;cursor:pointer;user-select:none}
 .brand .gw{font-family:var(--serif);font-style:italic;font-weight:600;font-size:21px;letter-spacing:-.02em}
 .brand .cn{font-size:12px;color:var(--ink-3);letter-spacing:.35em;margin-left:-2px}
@@ -44,7 +46,8 @@ a{color:inherit}
 .kbtn:hover{color:var(--ink);border-color:var(--hatch)}
 
 /* ---------- layout ---------- */
-.wrap{max-width:1080px;margin:0 auto;padding:34px 24px 110px}
+.wrap{max-width:var(--w-page);width:100%;margin:0 auto;padding:34px 24px 110px;flex:1}
+.topbar{flex:none}
 .view{display:none}
 .view.on{display:block;animation:fadein .28s var(--ease)}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
@@ -163,7 +166,7 @@ body.quickref .qcard{padding:15px 20px}
 .qnote-body p{margin:0 0 6px}
 
 /* ---------- prose (md render) ---------- */
-.prose{background:var(--card);border:1px solid var(--line-soft);border-radius:16px;padding:26px 30px;max-width:820px}
+.prose{background:var(--card);border:1px solid var(--line-soft);border-radius:16px;padding:26px 30px;max-width:var(--w-read);margin-left:auto;margin-right:auto}
 .prose h1{font-family:var(--serif);font-size:23px;font-weight:600;margin:0 0 14px;line-height:1.35}
 .prose h2{font-family:var(--serif);font-size:18.5px;font-weight:600;margin:24px 0 10px;padding-top:14px;border-top:1px solid var(--line-soft)}
 .prose h2:first-child{margin-top:0;border-top:0;padding-top:0}
@@ -203,12 +206,12 @@ body.quickref .qcard{padding:15px 20px}
 .cstat.draft{color:var(--ink-3);border-color:var(--line-soft)}
 
 /* ---------- bank ---------- */
-.bankgrid{display:grid;grid-template-columns:1fr;gap:16px;max-width:860px}
+.bankgrid{display:grid;grid-template-columns:1fr;gap:16px;max-width:var(--w-read);margin:0 auto}
 .bankcard{background:var(--card);border:1px solid var(--line-soft);border-radius:16px;padding:22px 26px}
 .bankcard>h3{font-family:var(--serif);font-size:18px;font-weight:600;margin-bottom:10px}
 
 /* ---------- rounds ---------- */
-.roundlist{display:flex;flex-direction:column;gap:14px;max-width:860px}
+.roundlist{display:flex;flex-direction:column;gap:14px;max-width:var(--w-read);margin:0 auto}
 .roundcard{background:var(--card);border:1px solid var(--line-soft);border-radius:16px}
 .roundcard summary{cursor:pointer;list-style:none;padding:15px 22px;display:flex;align-items:center;gap:11px;user-select:none}
 .roundcard summary::-webkit-details-marker{display:none}
@@ -220,7 +223,7 @@ body.quickref .qcard{padding:15px 20px}
 .roundcard .rbody .prose{border:0;padding:14px 0 0;background:none}
 
 /* ---------- empty ---------- */
-.empty{border:1.5px dashed var(--hatch);border-radius:16px;padding:34px 24px;text-align:center;max-width:660px}
+.empty{border:1.5px dashed var(--hatch);border-radius:16px;padding:34px 24px;text-align:center;max-width:660px;margin-left:auto;margin-right:auto}
 .empty h3{font-family:var(--serif);font-size:17.5px;font-weight:600;margin:0 0 6px}
 .empty p{font-size:13.5px;color:var(--ink-2);max-width:420px;margin:0 auto 14px}
 .cmdchip{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12.5px;background:#1d1c19;color:#e8e5dd;padding:8px 14px;border-radius:10px;cursor:pointer}
@@ -236,7 +239,7 @@ body.quickref .qcard{padding:15px 20px}
 .loopcard p{font-size:13px;color:var(--ink-2);line-height:1.8;margin-bottom:10px}
 .loopcard code{font-family:var(--mono);font-size:11.5px;background:#EBE8E1;padding:2px 8px;border-radius:6px;cursor:pointer}
 .loopcard code:hover{background:var(--hatch)}
-.method-note{max-width:760px;margin-top:26px;background:var(--card);border:1px solid var(--line-soft);border-radius:16px;padding:22px 26px;font-size:14px;color:var(--ink-2);line-height:2}
+.method-note{max-width:var(--w-read);margin:26px auto 0;background:var(--card);border:1px solid var(--line-soft);border-radius:16px;padding:22px 26px;font-size:14px;color:var(--ink-2);line-height:2}
 .method-note b{color:var(--ink)}
 
 /* ---------- live（实时助手）---------- */
@@ -266,6 +269,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
 .lv-qklabel{font:600 9.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-right:2px}
 .lv-qk{border:1px solid var(--line-soft);background:var(--card);border-radius:999px;padding:5px 13px;font:500 12.5px var(--sans);color:var(--ink-2);cursor:pointer;transition:.12s var(--ease)}
 .lv-qk:hover{border-color:var(--ink);color:var(--ink)}
+.lv-sharewarn{margin-top:14px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--live) 35%,transparent);background:color-mix(in srgb,var(--live) 6%,transparent);border-radius:11px;font-size:12.5px;line-height:1.9;color:var(--ink-2)}
 .lv-scribe{margin-top:18px;background:var(--card);border:1px solid var(--line-soft);border-radius:16px;overflow:hidden}
 .lv-scribe-h{display:flex;align-items:center;gap:9px;padding:11px 16px;border-bottom:1px solid var(--line-soft);background:rgba(20,19,16,.015)}
 .lv-scribe-h .t{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
@@ -291,7 +295,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
 .lv-offline b{color:var(--ink)}
 .lv-offline input{font:inherit;font-size:12.5px;font-family:var(--mono);border:1px solid var(--line-soft);border-radius:8px;padding:5px 9px;background:var(--card);color:var(--ink);width:230px}
 .lv-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line-soft)}
-.lv-bar-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:11px 24px;flex-wrap:wrap}
+.lv-bar-in{max-width:var(--w-page);margin:0 auto;display:flex;align-items:center;gap:10px;padding:11px 24px;flex-wrap:wrap}
 .lv-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-soft);background:var(--card);border-radius:999px;padding:8px 16px;font:600 13px var(--sans);color:var(--ink-2);cursor:pointer;transition:.13s var(--ease)}
 .lv-btn:hover{border-color:var(--ink);color:var(--ink)}
 .lv-btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
@@ -321,26 +325,27 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
 .bk-ft{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:9px;border-top:1px dashed var(--line-soft);font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-3)}
 
 /* ---------- mock（模拟面试） ---------- */
-.mk-setup{background:var(--card);border:1px solid var(--line-soft);border-radius:18px;padding:24px 26px;max-width:720px;box-shadow:0 10px 34px rgba(20,19,16,.05)}
+.mk-setup{background:var(--card);border:1px solid var(--line-soft);border-radius:18px;padding:24px 26px;max-width:var(--w-read);margin:0 auto;box-shadow:0 10px 34px rgba(20,19,16,.05)}
 .mk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0 20px}
 .mk-field label{display:block;font:600 11px var(--mono);letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin-bottom:6px}
 .mk-field select{width:100%;font:inherit;font-size:13.5px;color:var(--ink);border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;background:var(--card)}
 .mk-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .mk-timer{font-family:var(--mono);font-size:13px;color:var(--ink-2);border:1px solid var(--line-soft);border-radius:99px;padding:4px 13px}
 .mk-timer.over{color:var(--live);border-color:color-mix(in srgb,var(--live) 45%,transparent)}
-.mk-chat{max-width:840px;display:flex;flex-direction:column;gap:13px;margin-bottom:18px}
+.mk-chat{max-width:var(--w-read);margin:0 auto 18px;display:flex;flex-direction:column;gap:13px}
 .mk-msg{display:flex;gap:10px;align-items:flex-start}
 .mk-msg .who{flex:none;font:600 10px var(--mono);letter-spacing:.08em;border-radius:99px;padding:3px 10px;margin-top:6px;border:1px solid var(--line-soft);color:var(--ink-3)}
 .mk-msg.iv .who{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .mk-msg .bub{background:var(--card);border:1px solid var(--line-soft);border-radius:5px 15px 15px 15px;padding:11px 16px;font-size:14.5px;line-height:1.9;white-space:pre-wrap;word-break:break-word;min-width:0}
 .mk-msg.me .bub{background:#F6F4EF;border-radius:15px 5px 15px 15px}
 .mk-msg .bub.streaming::after{content:'▍';color:var(--live);animation:lvblink 1s steps(2) infinite}
-.mk-input{max-width:840px;background:var(--card);border:1px solid var(--line-soft);border-radius:15px;padding:11px 14px}
+.mk-input{max-width:var(--w-read);margin:0 auto;background:var(--card);border:1px solid var(--line-soft);border-radius:15px;padding:11px 14px}
 .mk-input textarea{width:100%;border:0;background:none;font:inherit;font-size:14px;line-height:1.7;resize:vertical;min-height:56px;color:var(--ink)}
 .mk-input textarea:focus{outline:none}
 .mk-input .row{display:flex;gap:9px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .mk-input .hint{font-size:11.5px;color:var(--ink-3);margin-left:auto}
-.mk-report{max-width:840px}
+#mk-mic.rec{color:var(--live);border-color:color-mix(in srgb,var(--live) 55%,transparent);font-family:var(--mono)}
+.mk-report{max-width:var(--w-read);margin:0 auto}
 .mk-report .prose{max-width:none}
 
 /* ---------- palette ---------- */
@@ -358,7 +363,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
 /* ---------- toast / footer ---------- */
 #toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);font-size:13px;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:all .25s var(--ease);z-index:150}
 #toast.on{opacity:1;transform:translateX(-50%)}
-.foot{max-width:1080px;margin:0 auto;padding:0 24px 40px;color:var(--ink-3);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+.foot{max-width:var(--w-page);width:100%;margin:0 auto;padding:0 24px 40px;color:var(--ink-3);font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
 .foot a{color:var(--ink-2)}
 
 /* ========== v0.4.0 ========== */
@@ -387,7 +392,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
 .doc-toc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
 .doc-toc a{font-size:12px;color:var(--ink-2);border:1px solid var(--line-soft);border-radius:99px;padding:3px 11px;text-decoration:none;cursor:pointer}
 .doc-toc a:hover{border-color:var(--ink);color:var(--ink)}
-.doc-nav{display:flex;gap:10px;margin-top:16px;max-width:820px}
+.doc-nav{display:flex;gap:10px;margin:16px auto 0;max-width:var(--w-read)}
 .doc-nav button{flex:1;text-align:left;appearance:none;border:1px solid var(--line-soft);background:var(--card);border-radius:12px;padding:10px 14px;font:inherit;font-size:12.5px;color:var(--ink-2);cursor:pointer}
 .doc-nav button:hover{border-color:var(--ink);color:var(--ink)}
 .doc-nav .dn-k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--ink-3);display:block}
@@ -397,7 +402,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
 
 /* 简历 */
 .resume-tools{display:flex;gap:9px;margin:0 0 16px;flex-wrap:wrap}
-.resume-sheet{background:var(--card);border:1px solid var(--line-soft);border-radius:18px;padding:46px 54px;max-width:860px;box-shadow:0 10px 34px rgba(20,19,16,.05)}
+.resume-sheet{background:var(--card);border:1px solid var(--line-soft);border-radius:18px;padding:46px 54px;max-width:var(--w-read);margin:0 auto;box-shadow:0 10px 34px rgba(20,19,16,.05)}
 .resume-sheet h1{font-family:var(--serif);font-size:31px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
 .resume-sheet h1+p{color:var(--ink-3);font-family:var(--mono);font-size:12px;margin-bottom:8px}
 .resume-sheet h2{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin:26px 0 12px;padding-top:16px;border-top:1.5px solid var(--ink)}
@@ -434,8 +439,8 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
 .bcard .bft .pts{background:var(--ink);color:var(--paper);border-radius:6px;padding:2px 8px;letter-spacing:.05em}
 /* 详情：挂绳工卡 */
 .role-wrap{display:grid;grid-template-columns:296px minmax(0,1fr);gap:36px;align-items:start;margin-top:6px}
-@media(max-width:880px){.role-wrap{grid-template-columns:1fr}.lanyard{margin:0 auto}}
 .lanyard{width:272px;position:sticky;top:84px}
+@media(max-width:880px){.role-wrap{grid-template-columns:1fr}.lanyard{margin:0 auto;position:static}}
 .lan-strap{width:36px;height:58px;background:var(--ink);margin:0 auto;position:relative}
 .lan-strap::before,.lan-strap::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:2px dashed rgba(240,238,233,.55)}
 .lan-strap::before{left:6px}.lan-strap::after{right:6px}
@@ -461,7 +466,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
 /* 实时助手：视口内 flex 布局（提词卡内部滚动，下方面板不被顶走）
    设置面板展开等导致总高超出视口时：提词卡守住最小高度、视图自身滚动、操作条 sticky 钉底 */
 body.live-mode .foot{display:none}
-body.live-mode main.wrap{padding:14px 24px 14px;height:calc(100dvh - 58px);overflow:hidden;display:flex;flex-direction:column}
+body.live-mode main.wrap{padding:14px 24px 14px;height:calc(100dvh - 58px);flex:none;overflow:hidden;display:flex;flex-direction:column}
 #v-live.on{display:flex;flex-direction:column;gap:11px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .lv-prompter{position:static;top:auto;display:flex;flex-direction:column;flex:1;min-height:300px;padding:15px 22px 14px}
 .lv-main{flex:1;min-height:0;overflow-y:auto;padding-right:6px;overscroll-behavior:contain}
@@ -473,7 +478,7 @@ body.live-mode main.wrap{padding:14px 24px 14px;height:calc(100dvh - 58px);overf
 .lv-offline{flex:none;margin-top:0}
 .lv-bar{position:static;background:none;border:0;backdrop-filter:none;flex:none}
 .lv-bar-in{max-width:none;padding:2px 0 0}
-@media(max-height:760px){.lv-scribe-body{max-height:60px}.lv-answer{--answer-size:18px}.lv-prompter{min-height:240px}}
+@media(max-height:760px){.lv-scribe-body{max-height:60px}.lv-prompter{min-height:240px}}
 @media(max-width:760px){.lv-bar-in{gap:7px}.lv-hint{display:none}}
 /* 误触发合并条 + 垫场句 + 生成时转写区压缩 */
 .lv-merge{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:#fdf6ec;border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:11px;padding:8px 13px;margin-bottom:11px;font-size:12.5px;color:var(--ink-2)}
@@ -636,6 +641,7 @@ npx skills add YunyueLi/greenroom</div>
           <li class="danger" data-i18n-html="lv_audio_5">会议软件里把麦克风手动选回你的真麦克风，否则对方听不到你</li>
           <li data-i18n-html="lv_audio_6">把下方「触发」切成<b>自动·静音1.5秒</b>——面试官一停就出词，全程不用按键</li>
         </ol>
+        <div class="lv-sharewarn" data-i18n-html="lv_share_safe">⚠️ <b>投屏安全</b>：本页面和「悬浮窗」都是普通浏览器窗口，<b>共享整个屏幕/整个桌面时对方看得见</b>。被要求共享时只选「窗口」或「Chrome 标签页」（共享你要演示的那一个），提词就不会被拍进去；先关掉悬浮窗再共享更稳。对整屏共享也隐身的 Electron 版在路线图里。</div>
       </div>
     </details>
 
@@ -766,6 +772,7 @@ mk_style:['面试官风格','Interviewer style'],mk_s_gentle:['温和','Gentle']
 mk_dur:['时长','Length'],mk_lang:['语言','Language'],mk_start:['开始面试','Start interview'],mk_end:['结束并出报告','End & get report'],
 mk_iv:['面试官','INTERVIEWER'],mk_me:['我','ME'],mk_ans_ph:['输入你的回答…（建议照真实面试的口语说，教练报告会按你的原话评分）','Type your answer — answer as you would speak in a real interview.'],
 mk_send:['作答','Answer'],mk_send_hint:['⌘/Ctrl + Enter 发送','⌘/Ctrl + Enter to send'],
+mk_mic:['🎤 语音作答','🎤 Speak'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
 mk_grading:['教练正在复盘整场对话、对账口径……','Coach is reviewing the session and reconciling claims…'],
 mk_save:['复制复盘 Markdown（存入 rounds/mock-N.md）','Copy debrief Markdown (save as rounds/mock-N.md)'],
 mk_again:['再来一场','New session'],mk_saved:['已复制，粘贴存为工作台 jobs/<岗位>/rounds/mock-N.md','Copied — save under jobs/<slug>/rounds/mock-N.md'],
@@ -781,6 +788,8 @@ lv_audio_3:['系统设置 → 声音 → <b>输出</b>选「多输出设备」�
 lv_audio_4:['上面「输入设备」选 <b>BlackHole 2ch</b>（转写到的就是系统声音＝面试官）；Web Speech 引擎只认系统默认输入，要在系统设置里把输入切成 BlackHole','Pick <b>BlackHole 2ch</b> as input above (it then transcribes system audio = the interviewer). The Web Speech engine only uses the system default input — switch it in System Settings for that engine'],
 lv_audio_5:['会议软件里把麦克风手动选回你的真麦克风，否则对方听不到你','In the meeting app, set the mic back to your real microphone, or they can\'t hear you'],
 lv_audio_6:['把下方「触发」切成<b>自动·静音1.5秒</b>——面试官一停就出词，全程不用按键','Switch Trigger to <b>Auto · 1.5s silence</b> — prompts fire the moment the interviewer pauses'],
+lv_share_safe:['⚠️ <b>投屏安全</b>：本页面和「悬浮窗」都是普通浏览器窗口，<b>共享整个屏幕/整个桌面时对方看得见</b>。被要求共享时只选「窗口」或「Chrome 标签页」（共享你要演示的那一个），提词就不会被拍进去；先关掉悬浮窗再共享更稳。对整屏共享也隐身的 Electron 版在路线图里。','⚠️ <b>Screen-share safety</b>: this page and the floating window are normal browser windows — <b>they ARE visible if you share your entire screen</b>. When asked to share, pick a single window or Chrome tab instead; close the floating window first to be safe. A true stealth Electron build (invisible even to full-screen capture) is on the roadmap.'],
+tt_pip_warn:['悬浮窗已开 ⚠️ 共享整屏时对方看得见——共享时只选窗口/标签页','Floating window on ⚠️ visible to full-screen sharing — share a single window/tab instead'],
 lv_offline:['<b>提词后端未连接。</b>实时助手需要一个本地后端（组装红线+逐字稿、代理模型流式接口，协议见仓库 <span class="k" style="font-family:var(--mono)">docs/realtime-bridge.md</span>）。','<b>Prompt backend not connected.</b> The live copilot needs a local backend (assembles claims + scripts, proxies a streaming model API — see <span class="k" style="font-family:var(--mono)">docs/realtime-bridge.md</span>).'],
 lv_connect:['连接','Connect'],lv_listen:['开始聆听','Start listening'],lv_listen_stop:['停止聆听','Stop listening'],lv_gen:['出提词','Prompt'],lv_space:['空格','Space'],
 lv_persona:['岗位','Role'],lv_trigger:['触发','Trigger'],lv_mode_manual:['手动·按空格','Manual · Space'],lv_mode_auto:['自动·静音1.5秒','Auto · 1.5s silence'],
@@ -1176,6 +1185,7 @@ function render(){
   else if(r==='#/mock'){$('#mainnav').style.display='';renderMock();$('#v-mock').classList.add('on')}
   else if(r==='#/method'){$('#v-method').classList.add('on')}
   else{$('#v-start').classList.add('on')}
+  if(r!=='#/mock'&&typeof MKA!=='undefined'&&MKA.on)mkMicStop();
   scrollTo({top:0});
 }
 $$('#mainnav button').forEach(b=>b.onclick=()=>go(b.dataset.r));
@@ -1643,7 +1653,7 @@ const LV={inited:false,backend:localStorage.getItem('gr_live_backend')||'http://
   asrWs:null,audioCtx:null,micStream:null,procNode:null,font:+(localStorage.getItem('gr_live_font')||20),
   deviceId:localStorage.getItem('gr_lv_device')||'',testCtx:null,testStream:null,testRaf:0,
   pipWin:null,pipQ:null,pipA:null,follow:true,
-  lastQ:'',lastGenAt:0,fitSize:0};
+  lastQ:'',lastGenAt:0};
 const lvStore={get:(k,d)=>{const v=localStorage.getItem('gr_lv_'+k);return v===null?d:v},set:(k,v)=>localStorage.setItem('gr_lv_'+k,v)};
 
 function lvInit(){
@@ -1696,10 +1706,6 @@ function lvInit(){
   $('#lv-devtest').onclick=lvTestInput;
   lvLoadDevices();
   navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',lvLoadDevices);
-  /* 提词区滚动跟随：用户上翻则暂停自动滚动 */
-  $('#lv-main').addEventListener('scroll',()=>{
-    const m=$('#lv-main');LV.follow=m.scrollTop+m.clientHeight>=m.scrollHeight-40;
-  });
   /* 转写区头部点击 = 展开/压缩（生成时自动压缩腾位给提词） */
   $('.lv-scribe-h').style.cursor='pointer';
   $('.lv-scribe-h').onclick=()=>$('.lv-scribe').classList.toggle('mini');
@@ -1787,13 +1793,14 @@ async function lvTogglePip(){
     lvPipSync();
     win.addEventListener('pagehide',()=>{LV.pipWin=LV.pipQ=LV.pipA=null;$('#lv-pip').classList.remove('on')});
     $('#lv-pip').classList.add('on');
+    toast(t('tt_pip_warn'));
   }catch(e){toast(t('tt_pip'))}
 }
 function lvPipSync(){
   if(!LV.pipWin)return;
   LV.pipQ.textContent=$('#lv-question').textContent;
   LV.pipA.innerHTML=$('#lv-answer').innerHTML;
-  LV.pipA.scrollTop=LV.pipA.scrollHeight;
+  /* 与主提词一致：开头锚定，不自动滚底 */
 }
 function lvFetchConfig(){
   fetch(LV.backend+'/config').then(r=>r.json()).then(cfg=>{
@@ -1829,7 +1836,7 @@ function lvCopyAnswer(){
   if(!txt||$('#lv-answer').querySelector('.lv-ph')){toast(t('tt_nocopy'));return}
   copyText(txt);
 }
-function lvApplyFont(){LV.fitSize=LV.font;document.documentElement.style.setProperty('--answer-size',LV.font+'px');localStorage.setItem('gr_live_font',LV.font)}
+function lvApplyFont(){document.documentElement.style.setProperty('--answer-size',LV.font+'px');localStorage.setItem('gr_live_font',LV.font)}
 function lvNoise(t){return t.length<=1||['嗯','啊','哦','呃','嗯嗯','谢谢','你好','喂'].includes(t)}
 function lvScribe(){
   const el=$('#lv-scribebody');
@@ -1862,15 +1869,8 @@ function lvMerge(){
   LV.lastQ=q2;LV.lastGenAt=Date.now();
 }
 function lvMergeDismiss(){$('#lv-merge').style.display='none';LV.lastGenAt=0}
-/* ---- 提词不滚屏：内容超出提词区时自动缩字号（最小 12px），新一题恢复用户字号 ---- */
-function lvFitReset(){LV.fitSize=LV.font;document.documentElement.style.setProperty('--answer-size',LV.fitSize+'px')}
-function lvFitStep(){
-  const m=$('#lv-main');
-  let guard=0;
-  while(LV.fitSize>11&&m.scrollHeight>m.clientHeight+2&&guard++<24){
-    LV.fitSize--;document.documentElement.style.setProperty('--answer-size',LV.fitSize+'px');
-  }
-}
+/* ---- 阅读锚定：生成从头读起，开头钉在提词区第一行，新内容只在下方延展，绝不自动滚动打扰阅读 ---- */
+function lvAnchorTop(){const m=$('#lv-main');m.scrollTop=0}
 /* ---- 垫场句：首 token 到达前先给一句能直接开口的缓冲话 ---- */
 const STALLS=['这个问题我这么看——','嗯，这块我有比较直接的体感——','好，我直接讲结论——','这个事我们正好碰到过——'];
 function lvStall(q){
@@ -1940,16 +1940,15 @@ async function lvGenerate(forceText){
   if(LV.generating)return;
   if(forceText===undefined){LV.committed+=(LV.committed?' ':'')+LV.pending;LV.pending='';lvScribe()}
   clearTimeout(LV.autoTimer);
-  LV.generating=true;const my=++LV.lastReq;LV.follow=true;
+  LV.generating=true;const my=++LV.lastReq;
   if(forceText===undefined){LV.lastQ=q;LV.lastGenAt=Date.now()}
   $('#lv-merge').style.display='none';
   $('.lv-scribe').classList.add('mini');
-  lvFitReset();
+  lvAnchorTop();
   $('#lv-dot').className='lv-dot busy';$('#lv-stat').textContent=t('lv_stat_gen');
   $('#lv-question').innerHTML='<span class="lv-qlabel">'+t('lv_q_label')+'</span>'+esc(q);
   const ans=$('#lv-answer');ans.classList.add('streaming');
   ans.innerHTML='<span class="lv-stall">'+esc(lvStall(q))+'</span>';
-  const follow=()=>{lvFitStep();if(LV.follow){const m=$('#lv-main');m.scrollTop=m.scrollHeight}};
   let full='';
   try{
     // 不带自定义 header：保持 CORS 简单请求、免预检（极简本地后端通常没实现 OPTIONS）
@@ -1961,10 +1960,10 @@ async function lvGenerate(forceText){
       const{done,value}=await reader.read();if(done)break;
       if(my!==LV.lastReq)return;
       full+=dec.decode(value,{stream:true});
-      ans.textContent=full;follow();lvPipSync();
+      ans.textContent=full;lvPipSync();
     }
     ans.classList.remove('streaming');
-    lvRenderAnswer(full);follow();
+    lvRenderAnswer(full);
     LV.history.push({role:'user',content:q},{role:'assistant',content:full});
     if(LV.history.length>24)LV.history=LV.history.slice(-24);
   }catch(err){ans.classList.remove('streaming');ans.innerHTML='<span class="warn">'+t('lv_conn_err')+'</span> '+esc(String(err))}
@@ -1988,7 +1987,7 @@ function lvClear(){
   lvScribe();
   $('#lv-merge').style.display='none';
   $('.lv-scribe').classList.remove('mini');
-  lvFitReset();
+  lvAnchorTop();
   $('#lv-question').innerHTML='<span class="lv-qlabel">'+t('lv_waiting')+'</span>'+t('lv_cleared');
   $('#lv-answer').innerHTML='<span class="lv-ph">'+t('lv_a_ph2')+'</span>';
   $('#lv-answer').classList.remove('streaming');
@@ -2046,7 +2045,8 @@ function renderMock(){
   if(MK.stage==='live'){
     h+=`<div class="mk-input"><textarea id="mk-ans" placeholder="${t('mk_ans_ph')}"></textarea>
       <div class="row"><button class="btn small" onclick="mkSend()">${t('mk_send')}</button>
-      <span class="hint">${t('mk_send_hint')}</span></div></div>`;
+      <button class="btn small ghost" id="mk-mic" onclick="mkMic()">${t('mk_mic')}</button>
+      <span class="hint" id="mk-michint">${t('mk_send_hint')}</span></div></div>`;
   }else{
     h+=`<div class="mk-report" id="mk-report">${MK.report?`<div class="prose">${mdToHtml(MK.report)}</div>`:''}</div>
     <div style="display:flex;gap:10px;margin-top:16px">
@@ -2103,6 +2103,7 @@ async function mkAsk(){
   if(full.includes('[面试结束]'))mkFinish();
 }
 function mkSend(){
+  if(MKA.on)mkMicStop();
   const ta=$('#mk-ans');const v=(ta.value||'').trim();
   if(!v||MK.asking)return;
   ta.value='';
@@ -2110,7 +2111,77 @@ function mkSend(){
   scrollTo({top:document.documentElement.scrollHeight});
   mkAsk();
 }
+/* ---- 模拟面试语音作答：全真=开口说。FunASR 优先、Web Speech 回退；
+   用系统默认麦克风+正常回声消除（与实时助手的 BlackHole 环回通道无关，那是听面试官的） ---- */
+const MKA={on:false,ws:null,ctx:null,stream:null,node:null,recog:null,t0:0,timer:null};
+async function mkMic(){
+  if(MKA.on){mkMicStop();return}
+  const btn=$('#mk-mic');if(!btn)return;
+  try{await mkMicFunasr()}
+  catch(e){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){toast(t('mk_mic_unsup'));return}
+    MKA.recog=new SR();MKA.recog.lang=MK.lang==='en'?'en-US':'zh-CN';
+    MKA.recog.continuous=true;MKA.recog.interimResults=true;
+    MKA.recog.onresult=ev=>{
+      let fin='',inter='';
+      for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)fin+=r[0].transcript;else inter+=r[0].transcript}
+      if(fin)mkMicText(fin);
+      const h=$('#mk-michint');if(h)h.textContent=inter?'… '+inter:t('mk_mic_listening');
+    };
+    MKA.recog.onend=()=>{if(MKA.on){try{MKA.recog.start()}catch(e){}}};
+    try{MKA.recog.start()}catch(err){toast(t('tt_micfail')+(err&&err.message||err));return}
+  }
+  MKA.on=true;MKA.t0=Date.now();
+  btn.classList.add('rec');btn.textContent='■ 00:00';
+  MKA.timer=setInterval(()=>{
+    const s=Math.floor((Date.now()-MKA.t0)/1000);
+    btn.textContent='■ '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  },500);
+  const h=$('#mk-michint');if(h)h.textContent=t('mk_mic_listening');
+}
+async function mkMicFunasr(){
+  const ws=new WebSocket(LV.asrUrl);ws.binaryType='arraybuffer';
+  await new Promise((res,rej)=>{ws.onopen=res;ws.onerror=()=>rej(new Error('asr down'));setTimeout(()=>rej(new Error('asr timeout')),1500)});
+  ws.send('start');
+  ws.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.text)mkMicText(d.text)}catch(e){}};
+  MKA.ws=ws;
+  MKA.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1}});
+  MKA.ctx=new AudioContext({sampleRate:16000});
+  if(MKA.ctx.state==='suspended'){try{await MKA.ctx.resume()}catch(e){}}
+  const inRate=MKA.ctx.sampleRate;
+  const src=MKA.ctx.createMediaStreamSource(MKA.stream);
+  MKA.node=MKA.ctx.createScriptProcessor(4096,1,1);
+  const mute=MKA.ctx.createGain();mute.gain.value=0;
+  src.connect(MKA.node);MKA.node.connect(mute);mute.connect(MKA.ctx.destination);
+  MKA.node.onaudioprocess=e=>{
+    if(!MKA.ws||MKA.ws.readyState!==1)return;
+    let f=e.inputBuffer.getChannelData(0);
+    if(inRate!==16000)f=lvDown(f,inRate,16000);
+    const i16=new Int16Array(f.length);
+    for(let i=0;i<f.length;i++){const s=Math.max(-1,Math.min(1,f[i]));i16[i]=s<0?s*0x8000:s*0x7fff}
+    MKA.ws.send(i16.buffer);
+  };
+}
+function mkMicText(txt){
+  const ta=$('#mk-ans');if(!ta)return;
+  ta.value+=txt;ta.scrollTop=ta.scrollHeight;
+}
+function mkMicStop(){
+  MKA.on=false;clearInterval(MKA.timer);
+  if(MKA.recog){try{MKA.recog.stop()}catch(e){}MKA.recog=null}
+  try{if(MKA.ws&&MKA.ws.readyState===1)MKA.ws.send('stop')}catch(e){}
+  if(MKA.node){MKA.node.onaudioprocess=null;try{MKA.node.disconnect()}catch(e){}}
+  if(MKA.stream)MKA.stream.getTracks().forEach(t=>t.stop());
+  if(MKA.ctx){try{MKA.ctx.close()}catch(e){}}
+  setTimeout(()=>{try{if(MKA.ws)MKA.ws.close()}catch(e){}},400);
+  MKA.ws=MKA.ctx=MKA.stream=MKA.node=null;
+  const btn=$('#mk-mic');if(btn){btn.classList.remove('rec');btn.textContent=t('mk_mic')}
+  const h=$('#mk-michint');if(h)h.textContent=t('mk_send_hint');
+  const ta=$('#mk-ans');if(ta)ta.focus();
+}
 async function mkFinish(){
+  if(MKA.on)mkMicStop();
   clearInterval(MK.timer);
   MK.stage='report';renderMock();
   const rp=$('#mk-report');rp.innerHTML=`<div class="prose"><p>${t('mk_grading')}</p></div>`;
@@ -2132,7 +2203,7 @@ function mkSave(){
   copyText(md);
   toast(t('mk_saved'));
 }
-function mkReset(){clearInterval(MK.timer);MK.stage='setup';MK.history=[];MK.report='';renderMock()}
+function mkReset(){if(MKA.on)mkMicStop();clearInterval(MK.timer);MK.stage='setup';MK.history=[];MK.report='';renderMock()}
 
 /* ================= palette ================= */
 let palIndex=[],palSel=0;
