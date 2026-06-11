@@ -370,7 +370,9 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
 
 /* ========== v0.4.0 ========== */
 /* topbar：来源徽标 + 窄屏适配 */
-.chip-src{font-family:var(--mono);font-size:11px;color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent);padding:3px 9px;border-radius:99px;white-space:nowrap;cursor:pointer}
+/* 数据源状态：正常时只是一个绿点（hover 看详情/点击重连），异常态才用文字说话（demo chip / 打开工作台按钮） */
+.chip-src{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);cursor:pointer;flex:none;transition:transform .15s var(--ease)}
+.chip-src:hover{transform:scale(1.45)}
 .nav{min-width:0;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
 .nav button{white-space:nowrap;flex:none}
@@ -829,7 +831,7 @@ kn_title:['知识库','Knowledge'],
 kn_entries:['个主题','topics'],kn_upd:['更新','updated'],kn_back:['← 知识库','← Knowledge'],
 kn_all:['全部','All'],kn_pts:['考点','points'],kn_deep:['深度通识','Deep brief'],kn_role_must:['必考','Must-knows'],kn_role_qs:['高频题','Common questions'],kn_know:['内行视角','Insider view'],kn_chain:['追问链','Follow-up chain'],
 kn_note:['这套库随仓库一起维护（knowledge/ 目录），目标是把「通过某类面试需要的公共知识」攒成一份大家共用的底子——欢迎在 GitHub 提交你所在行业的条目。','This library lives in the repo (knowledge/). The goal: a shared base of public knowledge for each kind of interview — contributions for your industry are welcome on GitHub.'],
-src_server:['工作台已直连','Workspace connected'],src_folder:['本地文件夹','Local folder'],src_demo:['示例','Demo'],
+src_server:['工作台已直连','Workspace connected'],src_folder:['本地文件夹','Local folder'],src_demo:['示例','Demo'],src_re:['点击重连','click to reconnect'],src_repick:['点击重选文件夹','click to repick folder'],
 pal_ph:['搜索岗位、题目、资料…','Search roles, questions, reading…'],pal_empty:['没有匹配结果','No matches'],
 g_view:['视图','View'],g_job:['岗位','Role'],g_script:['逐字稿','Script'],g_lib:['资料','Reading'],g_claim:['口径','Claim'],g_know:['知识库','Knowledge'],
 tt_copied:['已复制','Copied'],tt_copyfail:['复制失败','Copy failed'],tt_loaded:['已载入','Loaded'],tt_files:['个文件','files'],
@@ -1046,8 +1048,8 @@ function updateSrcChip(){
   if(!state.ws){c.style.display='none';o.style.display='';return}
   if(state.demo){c.style.display='none';o.style.display='';return}
   c.style.display='';o.style.display='none';
-  c.textContent=(state.src==='server'?t('src_server'):t('src_folder'))+' · '+state.ws.fileCount;
-  c.title=state.src==='server'?(state.serverBase+'/workspace/bundle'):'';
+  c.textContent='';
+  c.title=(state.src==='server'?t('src_server'):t('src_folder'))+' · '+state.ws.fileCount+' '+t('tt_files')+'\n'+(state.src==='server'?state.serverBase+' · '+t('src_re'):t('src_repick'));
   c.onclick=()=>{if(state.src==='server')tryServer(true);else pickFolder()};
 }
 /* 服务直连：免选文件夹（serve.py / 本地提词后端的 /workspace/bundle） */
