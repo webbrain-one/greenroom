@@ -400,7 +400,7 @@ body.mock-live .foot{display:none}
 .mk-go-big{width:100%;margin-top:14px;padding:12px 0;font-size:14.5px}
 .mk-past{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:640px}
 /* setup（新岗位）：拖简历 + 三字段 + 流式进度 */
-.su-card{width:min(620px,100%)}
+.su-card{width:min(620px,100%);padding:20px 24px 18px}
 /* 岗位时间线（job.md「## 时间线」）：详情页横向事件流 + 总览卡最新事件 */
 .jtl{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:13px 0 4px}
 .jtl-e{display:inline-flex;align-items:center;gap:6px;font:500 11.5px var(--mono);color:var(--ink-2);background:var(--card);border:1px solid var(--line-soft);border-radius:99px;padding:4px 12px;white-space:nowrap}
@@ -409,9 +409,6 @@ body.mock-live .foot{display:none}
 .jtl-e:last-child{border-color:var(--ink)}
 .jtl-ln{width:14px;height:1px;background:var(--hatch);flex:none}
 .jtl-last{margin-left:auto;font:500 10.5px var(--mono);color:var(--ink-3);white-space:nowrap}
-.su-fetch{display:flex;gap:8px;margin-bottom:13px}
-.su-fetch input{flex:1;border:1px solid var(--line-soft);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;background:var(--card)}
-.su-fetch input:focus{outline:none;border-color:var(--ink-3)}
 .su-attrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
 .su-attchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line-soft);border-radius:99px;padding:3px 10px;background:var(--card)}
 .su-attchip i{cursor:pointer;color:var(--ink-3);font-style:normal;padding:0 2px}
@@ -420,16 +417,16 @@ body.mock-live .foot{display:none}
 .su-addcard:hover{border-color:var(--ink-3);color:var(--ink)}
 .su-plus{font-size:21px;font-weight:500;line-height:1}
 .su-have{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ok);margin-bottom:14px}
-.su-drop{border:1.5px dashed var(--hatch);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;transition:border-color .15s var(--ease),background .15s var(--ease);margin-bottom:10px}
+.su-drop{border:1.5px dashed var(--hatch);border-radius:13px;padding:13px 16px;text-align:center;cursor:pointer;transition:border-color .15s var(--ease),background .15s var(--ease);margin-bottom:8px}
 .su-drop:hover,.su-drop.over{border-color:var(--ink-3);background:#F6F4EF}
 .su-drop .su-d1{font-weight:600;font-size:14px}
 .su-drop .su-d2{font-size:12px;color:var(--ink-3);margin-top:4px}
-.su-rtext{width:100%;min-height:88px;border:1px solid var(--line-soft);border-radius:11px;padding:10px 13px;font:inherit;font-size:13px;line-height:1.7;resize:vertical;background:var(--card);margin-bottom:14px}
+.su-rtext{width:100%;min-height:54px;border:1px solid var(--line-soft);border-radius:11px;padding:9px 13px;font:inherit;font-size:13px;line-height:1.7;resize:vertical;background:var(--card);margin-bottom:10px}
 .su-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.su-field{display:block;margin-bottom:11px}
+.su-field{display:block;margin-bottom:9px}
 .su-field span{display:block;font:600 10.5px var(--mono);letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin-bottom:5px}
 .su-field input{width:100%;border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;background:var(--card)}
-.su-jd{width:100%;min-height:130px;border:1px solid var(--line-soft);border-radius:11px;padding:10px 13px;font:inherit;font-size:13px;line-height:1.7;resize:vertical;background:var(--card)}
+.su-jd{width:100%;min-height:86px;border:1px solid var(--line-soft);border-radius:11px;padding:10px 13px;font:inherit;font-size:13px;line-height:1.7;resize:vertical;background:var(--card)}
 .su-field input:focus,.su-jd:focus,.su-rtext:focus,.su-extra textarea:focus{outline:none;border-color:var(--ink-3)}
 .su-extra{margin:3px 0 6px}
 .su-extra summary{font-size:12.5px;color:var(--ink-3);cursor:pointer;padding:5px 0}
@@ -444,7 +441,7 @@ body.mock-live .foot{display:none}
 .mk-sep{width:1px;height:16px;background:var(--line-soft);margin:0 7px;flex:none}
 body.mock-mode .foot{display:none}
 body.mock-mode main.wrap{padding:14px 24px 14px;height:calc(100dvh - 58px);flex:none;overflow:hidden;display:flex;flex-direction:column}
-body.mock-mode #v-mock.on{display:flex;flex-direction:column;flex:1;min-height:0}
+body.mock-mode #v-mock.on,body.mock-mode #v-setup.on{display:flex;flex-direction:column;flex:1;min-height:0}
 .mk-msg{display:flex;gap:10px;align-items:flex-start}
 .mk-msg .who{flex:none;font:600 10px var(--mono);letter-spacing:.08em;border-radius:99px;padding:3px 10px;margin-top:6px;border:1px solid var(--line-soft);color:var(--ink-3)}
 .mk-msg.iv .who{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -945,9 +942,7 @@ su_go:['生成准备材料','Generate prep materials'],su_running:['生成中…
 su_need:['公司、岗位、JD 都要填','Company, role and JD are required'],su_done:['完成','Done'],
 su_pdf_hint:['PDF 已收好将存入工作台；文本提取请把简历内容粘贴到下框','PDF stored as asset — paste the text content below'],
 su_loaded:['已读取，可在下框检查编辑','Loaded — review/edit below'],
-ov_add:['添加岗位','Add role'],
-su_url_ph:['粘贴职位链接，自动填充公司 / 岗位 / JD（需要登录的站点请手动粘贴）','Paste a job posting URL to auto-fill (login-walled sites: paste manually)'],
-su_fetch:['抓取','Fetch'],su_fetching:['抓取中…','Fetching…'],su_fetched:['已填充，请核对','Filled — please review'],su_url_need:['先粘贴链接','Paste a URL first'],
+ov_add:['添加岗位','Add role'],su_first:['添加第一个岗位，开始准备','Add your first role to start'],
 su_att_add:['添加附件（猎头记录 / 岗位文档…）','Add files (recruiter notes / docs…)'],su_att_max:['最多 8 个附件','Up to 8 files'],mk_green:['候场中','Green room'],mk_green_sub:['选好岗位和轮次，点下方开始——面试官的提问会出现在这里','Pick a role and round, hit start — interviewer questions appear here'],mk_back:['← 模拟面试','← Mock'],mk_del:['删除这份','Delete'],mk_dialog:['完整对话记录','Full transcript'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
 mk_grading:['教练正在复盘整场对话、对账口径……','Coach is reviewing the session and reconciling claims…'],
 mk_save:['复制复盘 Markdown（存入 rounds/mock-N.md）','Copy debrief Markdown (save as rounds/mock-N.md)'],
@@ -1239,7 +1234,7 @@ async function tryServer(manual){
       if(!r.ok)continue;
       const b=await r.json();
       const files=new Map(Object.entries(b.files||{}));
-      if(!files.size)continue;
+      /* 空工作台也算连接成功：全新用户从「添加岗位」开始建第一份材料 */
       loadFromFiles(files,false,'server',base,b.assets||[]);
       if(manual)toast(t('tt_loaded')+' '+files.size+' '+t('tt_files'));
       return true;
@@ -1360,11 +1355,12 @@ function render(){
   else if(r==='#/knowledge'){renderKnowledge();$('#v-knowledge').classList.add('on')}
   else if(r==='#/live'){$('#mainnav').style.display='';$('#v-live').classList.add('on');lvInit()}
   else if(r==='#/mock'){$('#mainnav').style.display='';renderMock();$('#v-mock').classList.add('on')}
-  else if(r==='#/setup'){$('#mainnav').style.display='';renderSetup();$('#v-setup').classList.add('on')}
+  else if(r==='#/setup'){$('#mainnav').style.display='';document.body.classList.add('mock-mode');renderSetup();$('#v-setup').classList.add('on')}
   else if(r==='#/method'){$('#v-method').classList.add('on')}
   else{$('#v-start').classList.add('on')}
   if(r!=='#/mock'&&typeof MKA!=='undefined'&&MKA.on)mkMicStop();
-  if(r!=='#/mock')document.body.classList.remove('mock-live','mock-mode');
+  if(r!=='#/mock'&&r!=='#/setup')document.body.classList.remove('mock-live','mock-mode');
+  if(r==='#/setup')document.body.classList.remove('mock-live');
   scrollTo({top:0});
 }
 $$('#mainnav button').forEach(b=>b.onclick=()=>go(b.dataset.r));
@@ -1405,7 +1401,9 @@ function renderOverview(){
   }
   h+=`<div class="sect"><div class="sect-t">${t('sect_jobs')}</div>`;
   if(!ws.jobs.length){
-    h+=emptyBlock('',t('no_jobs_t'),t('no_jobs_p'),'/greenroom:job-intel');
+    h+=state.src==='server'
+      ?`<div class="jobgrid"><div class="jobcard su-addcard" onclick="go('#/setup')" style="min-height:150px"><span class="su-plus">+</span><span>${t('su_first')}</span></div></div>`
+      :emptyBlock('',t('no_jobs_t'),t('no_jobs_p'),'/greenroom:job-intel');
   }else{
     h+=`<div class="jobgrid">`+ws.jobs.map(j=>{
       const st=(j.fm.status||'').trim();
@@ -2321,7 +2319,6 @@ function renderSetup(){
       </div>
       <textarea class="su-rtext" id="su-rtext" placeholder="${t('su_rtext_ph')}"></textarea>
     </div>
-    <div class="su-fetch"><input id="su-url" placeholder="${t('su_url_ph')}"><button class="lv-qk" id="su-fetchbtn" onclick="suFetchJD()">${t('su_fetch')}</button></div>
     <div class="su-row2">
       <label class="su-field"><span>${t('su_company')}</span><input id="su-company" placeholder="${t('su_company_ph')}"></label>
       <label class="su-field"><span>${t('su_role')}</span><input id="su-role" placeholder="${t('su_role_ph')}"></label>
@@ -2357,23 +2354,6 @@ function suAtt(f){
 function suAttPaint(){
   const el=$('#su-attlist');if(!el)return;
   el.innerHTML=SU.atts.map((a,i)=>`<span class="su-attchip">${esc(a.name)}<i onclick="SU.atts.splice(${i},1);suAttPaint()">×</i></span>`).join('');
-}
-async function suFetchJD(){
-  const url=$('#su-url').value.trim();
-  if(!url){toast(t('su_url_need'));return}
-  const btn=$('#su-fetchbtn');btn.disabled=true;btn.textContent=t('su_fetching');
-  try{
-    const base=(state.src==='server'&&state.serverBase)?state.serverBase:(LV.backend||location.origin);
-    const resp=await fetch(base+'/api/fetch-jd',{method:'POST',body:JSON.stringify({url})});
-    if(!resp.ok){toast(await resp.text());return}
-    const o=await resp.json();
-    if(o.company)$('#su-company').value=o.company;
-    if(o.role)$('#su-role').value=o.role;
-    if(o.jd)$('#su-jd').value=o.jd;
-    SU.domain=o.domain||'';
-    toast(t('su_fetched'));
-  }catch(e){toast('[ERR] '+e)}
-  finally{btn.disabled=false;btn.textContent=t('su_fetch')}
 }
 function suFile(f){
   const drop=$('#su-drop');
