@@ -69,6 +69,7 @@ POST /api/answer        # body 为 JSON 字符串；客户端不带自定义 hea
 - **多轮历史**只保留最近 ~12 轮，system prompt 里的红线和逐字稿不变、靠 KV cache 摊薄成本。
 - 逐字稿全文塞 system prompt 在 60 题量级是可行的；更大的库再考虑按题切块检索。
 - 模型选低延迟档（首 token 时间优先于推理深度），提词场景要的是 2 秒内出起手句。
+- **思考模式必须显式关掉**：新一代模型（如 deepseek-v4-flash）普遍默认开 thinking，首字前静默推理 4-6 秒——提词等于废了。OpenAI 兼容接口加 `"thinking": {"type": "disabled"}`（实测 TTFT 从 ~5s 回到 <1s）。
 
 ## 立场
 
