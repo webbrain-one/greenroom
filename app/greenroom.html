@@ -379,6 +379,22 @@ body.mock-live .foot{display:none}
 .mkh-card{font:inherit;font-size:12px;border:1px solid var(--line-soft);background:var(--card);border-radius:99px;padding:5px 13px;cursor:pointer;color:var(--ink-2)}
 .mkh-card:hover{border-color:var(--ink-3);color:var(--ink)}
 .mk-foot{flex:none;max-width:var(--w-read);width:100%;margin:0 auto;padding-top:11px}
+/* 候场舞台卡（pre-join）：单视觉重心，岗位/配置/开始垂直流 */
+.mk-lobby{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;padding:10px 0 16px}
+.mk-card{width:min(560px,100%);background:var(--card);border:1px solid var(--line-soft);border-radius:20px;padding:24px 26px 22px;box-shadow:0 14px 44px rgba(20,19,16,.07)}
+.mkc-cap{font:600 11px var(--mono);letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;text-align:center;margin-bottom:16px}
+.mk-roles{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.mk-role{display:flex;align-items:center;gap:11px;border:1.5px solid var(--line-soft);border-radius:12px;padding:10px 14px;cursor:pointer;transition:border-color .15s var(--ease)}
+.mk-role:hover{border-color:var(--ink-3)}
+.mk-role.on{border-color:var(--ink)}
+.mk-role .mkj-name{font-weight:600;font-size:13.5px;line-height:1.45;min-width:0;flex:1}
+.mkr-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line-soft);flex:none}
+.mk-role.on .mkr-dot{background:var(--ink);border-color:var(--ink)}
+.mk-card .mk-orow{margin-bottom:10px}
+.mk-card .mk-olabel{width:46px}
+.mk-card .segc{padding:4px 13px;font-size:12.5px}
+.mk-go-big{width:100%;margin-top:14px;padding:12px 0;font-size:14.5px}
+.mk-past{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:640px}
 .mk-cfg{flex:none;padding-bottom:13px;border-bottom:1px solid var(--line-soft)}
 .mk-cline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mk-sep{width:1px;height:16px;background:var(--line-soft);margin:0 7px;flex:none}
@@ -526,7 +542,7 @@ body.mock-mode #v-mock.on{display:flex;flex-direction:column;flex:1;min-height:0
 body.live-mode .foot{display:none}
 body.live-mode main.wrap{padding:14px 24px 0;display:block}
 /* 提词卡自适应内容高度（完整包住稿子）；转写+控制条成 sticky 底坞，页面延展时钉在视口底 */
-.lv-dock{position:sticky;bottom:0;z-index:30;background:var(--paper);padding:9px 0 10px;box-shadow:0 -16px 18px -16px rgba(20,19,16,.22)}
+.lv-dock{position:sticky;bottom:0;z-index:30;background:var(--paper);padding:9px 0 10px}
 .lv-audio-pop{position:fixed;right:24px;bottom:84px;width:min(600px,calc(100vw - 48px));max-height:62vh;overflow-y:auto;background:var(--card);border:1px solid var(--line-soft);border-radius:16px;box-shadow:0 26px 70px rgba(20,19,16,.2);padding:15px 20px 17px;z-index:80;font-size:13px;line-height:1.7;color:var(--ink-2)}
 .lv-audio-pop .lvap-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 12.5px var(--sans);color:var(--ink);margin-bottom:8px}
 .lv-audio-pop .body ol{margin:6px 0 0 18px}
@@ -554,7 +570,6 @@ body.live-mode main.wrap{padding:14px 24px 0;display:block}
 .lv-meta:has(.lv-merge[style*="flex"]) .lv-hint{display:none}
 .lv-merge .lv-qk{padding:3px 11px;font-size:12px}
 .lv-merge .ghostk{border-color:transparent;color:var(--ink-3)}
-.lv-stall{color:var(--ink-2)}
 .lv-stall::before{content:"▸ ";color:var(--warn)}
 .lv-scribe.mini .lv-scribe-body{max-height:30px;padding:6px 16px;font-size:12px}
 .lv-scribe.mini .lv-askline{display:none}
@@ -841,7 +856,7 @@ lv_qklabel:['追加','More'],qk_short:['压成一句','One-liner'],qk_expand:['�
 lv_merge_btn:['合并重答','Merge & redo'],lv_merge_no:['忽略','Dismiss'],lv_merge_pre:['问题似乎还没问完：','The question seems to continue: '],
 nav_mock:['模拟面试','Mock'],mk_title:['模拟面试','Mock interview'],
 mk_round:['轮次','Round'],mk_r_hr:['HR 轮','HR screen'],mk_r_biz:['业务面','Hiring manager'],mk_r_dir:['高管面','Executive'],mk_r_final:['终面','Final'],
-mk_style:['面试官风格','Interviewer style'],mk_s_gentle:['温和','Gentle'],mk_s_std:['标准','Standard'],mk_s_tough:['严苛追问','Tough'],
+mk_style:['风格','Style'],mk_s_gentle:['温和','Gentle'],mk_s_std:['标准','Standard'],mk_s_tough:['严苛追问','Tough'],
 mk_dur:['时长','Length'],mk_lang:['语言','Language'],mk_start:['开始面试','Start interview'],mk_end:['结束并出报告','End & get report'],
 mk_iv:['面试官','INTERVIEWER'],mk_me:['我','ME'],mk_ans_ph:['输入你的回答…（建议照真实面试的口语说，教练报告会按你的原话评分）','Type your answer — answer as you would speak in a real interview.'],
 mk_send:['作答','Answer'],mk_send_hint:['⌘/Ctrl + Enter 发送','⌘/Ctrl + Enter to send'],
@@ -1349,7 +1364,6 @@ function printResume(){
 }
 
 /* ---- knowledge（行业×岗位百科，随产品内置）：像素头像工卡 ---- */
-function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 /* 像素头像：DiceBear pixel-art（CC0 1.0，画师 Plastic Jam）。
    构建期由 tools/embed-avatars.py 按岗位英文名作 seed 预生成嵌入（行业决定服装色/眼镜帽子概率），运行时零网络。 */
 let AVATARS=null;
@@ -1999,14 +2013,6 @@ document.addEventListener('click',e=>{
   const p=document.getElementById('lv-audio');
   if(p&&!p.hidden&&!e.target.closest('#lv-audio')&&!e.target.closest('#lv-helpbtn'))p.hidden=true;
 });
-/* ---- 垫场句：首 token 到达前先给一句能直接开口的缓冲话 ---- */
-const STALLS=['这个问题我这么看——','嗯，这块我有比较直接的体感——','好，我直接讲结论——','这个事我们正好碰到过——'];
-function lvStall(q){
-  if(q.length>26||/[？?].*[？?]|以及|还有|另外/.test(q)){
-    return '我理解您问的是「'+q.replace(/[？?。\s]+$/,'').slice(0,16)+'…」，我先从最关键的说——';
-  }
-  return STALLS[hashStr(q)%STALLS.length];
-}
 async function lvStart(){
   if(LV.testCtx)lvTestStop();
   try{
@@ -2076,7 +2082,7 @@ async function lvGenerate(forceText){
   $('#lv-dot').className='lv-dot busy';$('#lv-stat').textContent=t('lv_stat_gen');
   $('#lv-question').innerHTML='<span class="lv-qlabel">'+t('lv_q_label')+'</span>'+esc(q);
   const ans=$('#lv-answer');ans.classList.add('streaming');
-  ans.innerHTML='<span class="lv-stall">'+esc(lvStall(q))+'</span>';
+  ans.innerHTML='';
   let full='';
   try{
     // 不带自定义 header：保持 CORS 简单请求、免预检（极简本地后端通常没实现 OPTIONS）
@@ -2151,15 +2157,7 @@ function renderMock(){
   const inSession=MK.stage==='live'||MK.stage==='report';
   let head;
   if(!inSession){
-    const seg=(key,items)=>items.map(([v,label])=>`<button class="segc ${String(MK[key])===String(v)?'on':''}" onclick="mkSet('${key}','${v}')">${label}</button>`).join('');
-    head=`<div class="mk-cfg">
-      <div class="mk-jobs" id="mk-jobs"><div class="mk-jobs-ph">${t('mk_loading')}</div></div>
-      <div class="mk-cline">
-        ${seg('round',[['hr',t('mk_r_hr')],['biz',t('mk_r_biz')],['director',t('mk_r_dir')],['final',t('mk_r_final')]])}<i class="mk-sep"></i>
-        ${seg('style',[['gentle',t('mk_s_gentle')],['standard',t('mk_s_std')],['tough',t('mk_s_tough')]])}<i class="mk-sep"></i>
-        ${seg('minutes',[['15','15 min'],['30','30 min'],['45','45 min']])}<i class="mk-sep"></i>
-        ${seg('lang',[['zh','中文'],['en','EN']])}
-      </div></div>`;
+    head='';
   }else{
     head=`<div class="mk-bar">
       <span class="mk-timer" id="mk-timer">00:00 / ${MK.minutes}:00</span>
@@ -2171,14 +2169,22 @@ function renderMock(){
   let mid;
   if(MK.stage==='setup'){
     const hist=mkHist();
-    mid=`<div class="mk-chat"><div class="mk-empty">
-      <div class="me-big">${t('mk_green')}</div>
-      <p class="me-sub">${t('mk_green_sub')}</p>
-      ${hist.length?`<div class="mkh-t" style="margin-top:30px">${t('mk_hist')}</div><div class="mkh-row">`+hist.map((x,i)=>{
-        const d=new Date(x.ts);const ds=`${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-        return `<button class="mkh-card" onclick="mkView(${i})">${ds} · ${esc(x.name.split('·')[0].trim())} · ${t(rl[x.round]||'mk_r_biz')}</button>`;
-      }).join('')+`</div>`:''}
-    </div></div>`;
+    const seg=(key,items)=>items.map(([v,label])=>`<button class="segc ${String(MK[key])===String(v)?'on':''}" onclick="mkSet('${key}','${v}')">${label}</button>`).join('');
+    mid=`<div class="mk-lobby"><div class="mk-card">
+      <div class="mkc-cap">${t('mk_green')}</div>
+      <div class="mk-roles" id="mk-jobs"><div class="mk-jobs-ph">${t('mk_loading')}</div></div>
+      <div class="mk-orow"><span class="mk-olabel">${t('mk_round')}</span><div class="seg">${seg('round',[['hr',t('mk_r_hr')],['biz',t('mk_r_biz')],['director',t('mk_r_dir')],['final',t('mk_r_final')]])}</div></div>
+      <div class="mk-orow"><span class="mk-olabel">${t('mk_style')}</span><div class="seg">${seg('style',[['gentle',t('mk_s_gentle')],['standard',t('mk_s_std')],['tough',t('mk_s_tough')]])}</div></div>
+      <div class="mk-orow"><span class="mk-olabel">${t('mk_dur')}</span><div class="seg">${seg('minutes',[['15','15 min'],['30','30 min'],['45','45 min']])}</div></div>
+      <div class="mk-orow"><span class="mk-olabel">${t('mk_lang')}</span><div class="seg">${seg('lang',[['zh','中文'],['en','EN']])}</div></div>
+      <button class="btn mk-go-big" onclick="mkStart()">${t('mk_start')}</button>
+      <div id="mk-setup-hint" style="font-size:12px;color:var(--ink-3);text-align:center;margin-top:8px"></div>
+    </div>
+    ${hist.length?`<div class="mk-past"><span class="mkh-t" style="margin:0">${t('mk_hist')}</span>`+hist.map((x,i)=>{
+      const d=new Date(x.ts);const ds=`${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      return `<button class="mkh-card" onclick="mkView(${i})">${ds} · ${esc(x.name.split('·')[0].trim())} · ${t(rl[x.round]||'mk_r_biz')}</button>`;
+    }).join('')+`</div>`:''}
+    </div>`;
   }else if(MK.stage==='live'){
     mid=`<div class="mk-chat" id="mk-chat"></div>`;
   }else{
@@ -2186,7 +2192,7 @@ function renderMock(){
   }
   let foot;
   if(MK.stage==='setup'){
-    foot=`<div class="mk-foot"><div style="display:flex;align-items:center;gap:12px"><button class="btn mk-go" onclick="mkStart()">${t('mk_start')}</button><span id="mk-setup-hint" style="font-size:12.5px;color:var(--ink-3)"></span></div></div>`;
+    foot='';
   }else if(MK.stage==='live'){
     foot=`<div class="mk-foot"><div class="mk-input"><textarea id="mk-ans" placeholder="${t('mk_ans_ph')}"></textarea>
       <div class="row"><button class="btn small" onclick="mkSend()">${t('mk_send')}</button>
@@ -2206,7 +2212,7 @@ function renderMock(){
       box.innerHTML=Object.entries(ps).map(([k,n])=>{
         const j=(state.ws&&state.ws.jobs||[]).find(x=>x.slug===k);
         const logo=j?jobLogo(j):`<span class="jlogo"><i>${esc(n.trim().charAt(0).toUpperCase())}</i></span>`;
-        return `<div class="mk-job ${MK.persona===k?'on':''}" onclick="mkSet('persona','${esc(k)}')">${logo}<span class="mkj-name">${esc(n)}</span></div>`;
+        return `<div class="mk-role ${MK.persona===k?'on':''}" onclick="mkSet('persona','${esc(k)}')">${logo}<span class="mkj-name">${esc(n)}</span><i class="mkr-dot"></i></div>`;
       }).join('');
     });
     return;
