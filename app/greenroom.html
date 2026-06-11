@@ -52,9 +52,7 @@ a{color:inherit}
 .view.on{display:block;animation:fadein .28s var(--ease)}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 h1.pg{font-family:var(--serif);font-weight:600;font-size:30px;letter-spacing:-.015em;line-height:1.25}
-/* 一行式页头：标题 + 右侧 mono 小字 meta（计数/来源），解释句不常驻——教育性文案只进空状态 */
-.pghead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.pghead .pg-note{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--ink-3);white-space:nowrap}
+/* nav 内的视图不放页内标题（导航高亮即语境）；h1.pg 仅用于 nav 之外的页（口径记录/方法论） */
 .pg-sub{color:var(--ink-2);font-size:14px;margin-top:6px;max-width:640px}
 .sect{margin-top:30px}
 .sect-t{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;color:var(--ink-3);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:10px}
@@ -420,7 +418,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
   body.print-resume main.wrap{display:block!important;padding:0;max-width:none}
   body.print-resume .view{display:none!important}
   body.print-resume #v-resume{display:block!important}
-  body.print-resume #v-resume .resume-tools,body.print-resume #v-resume h1.pg,body.print-resume #v-resume .pg-sub{display:none}
+  body.print-resume #v-resume .resume-tools{display:none}
   .resume-sheet{border:0;box-shadow:none;border-radius:0;max-width:none;padding:0}
 }
 
@@ -774,7 +772,7 @@ mk_style:['面试官风格','Interviewer style'],mk_s_gentle:['温和','Gentle']
 mk_dur:['时长','Length'],mk_lang:['语言','Language'],mk_start:['开始面试','Start interview'],mk_end:['结束并出报告','End & get report'],
 mk_iv:['面试官','INTERVIEWER'],mk_me:['我','ME'],mk_ans_ph:['输入你的回答…（建议照真实面试的口语说，教练报告会按你的原话评分）','Type your answer — answer as you would speak in a real interview.'],
 mk_send:['作答','Answer'],mk_send_hint:['⌘/Ctrl + Enter 发送','⌘/Ctrl + Enter to send'],
-mk_mic:['🎤 语音作答','🎤 Speak'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
+mk_mic:['语音作答','Speak'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
 mk_grading:['教练正在复盘整场对话、对账口径……','Coach is reviewing the session and reconciling claims…'],
 mk_save:['复制复盘 Markdown（存入 rounds/mock-N.md）','Copy debrief Markdown (save as rounds/mock-N.md)'],
 mk_again:['再来一场','New session'],mk_saved:['已复制，粘贴存为工作台 jobs/<岗位>/rounds/mock-N.md','Copied — save under jobs/<slug>/rounds/mock-N.md'],
@@ -799,7 +797,7 @@ lv_detail:['详略','Length'],lv_brief:['要点','Brief'],lv_detail_full:['详�
 lv_ready:['已就绪','ready'],lv_nokey:['后端没配 API key','Backend has no API key'],lv_nobackend:['后端未连接','Backend offline'],
 lv_tag_manual:['手动触发','Manual'],lv_tag_auto:['自动触发','Auto'],lv_engine_fun:['FunASR·高精度','FunASR · HQ'],lv_engine_web:['浏览器转写','Browser ASR'],lv_engine_none:['无转写','No ASR'],
 lv_q_label:['问题','Q'],lv_cleared:['已清空，等待下一个问题。','Cleared. Waiting for the next question.'],lv_a_ph2:['提词会显示在这里。','Prompts appear here.'],lv_err:['出错','Error'],lv_conn_err:['连接出错','Connection error'],
-ov_title:['总览','Overview'],ov_demo_note:['示例 · 林一帆','Demo · Lin Yifan'],
+ov_title:['总览','Overview'],
 k_jobs:['在投岗位','Active roles'],k_questions:['逐字稿题目','Script questions'],k_cards:['经历卡','Story cards'],k_rounds:['轮次记录','Rounds'],
 drift_a:['口径记录里有','Claims log has'],drift_b:['项说法待统一 ·','claims to reconcile ·'],drift_view:['查看','view'],
 sect_jobs:['岗位','Roles'],no_jobs_t:['还没有岗位','No roles yet'],no_jobs_p:['在 Claude 里把 JD 丢给 job-intel，工作台会出现第一个岗位目录。','Drop a JD into job-intel in Claude and the first role folder appears here.'],
@@ -1216,7 +1214,7 @@ function renderOverview(){
   const qTotal=ws.jobs.reduce((a,j)=>a+(j.script?j.script.count:0),0);
   const rTotal=ws.jobs.reduce((a,j)=>a+j.rounds.length,0);
   const drift=ws.claims.rows.filter(r=>r.cls==='drift');
-  let h=`<div class="pghead"><h1 class="pg">${t('ov_title')}</h1>${state.demo?`<span class="pg-note">${t('ov_demo_note')}</span>`:''}</div>`;
+  let h=``;
   h+=`<div class="stats">
     <div class="stat"><div class="v">${ws.jobs.length}</div><div class="k">${t('k_jobs')}</div></div>
     <div class="stat"><div class="v">${qTotal}</div><div class="k">${t('k_questions')}</div></div>
@@ -1250,7 +1248,7 @@ function renderOverview(){
 /* ---- resume（简历） ---- */
 function renderResume(){
   const el=$('#v-resume'),r=state.ws&&state.ws.resume;
-  let h=`<h1 class="pg">${t('rs_title')}</h1><div class="sect">`;
+  let h=`<div class="sect" style="margin-top:0">`;
   if(!r){
     h+=emptyBlock('',t('no_resume_t'),t('no_resume_p'),'/greenroom:greenroom');
     el.innerHTML=h+'</div>';return;
@@ -1371,7 +1369,7 @@ function renderKnowledge(){
   /* 行业 × 岗位工卡墙 */
   const cur=state.knowInd&&K.inds.some(g=>g.slug===state.knowInd)?state.knowInd:'all';
   const roles=cur==='all'?K.inds.flatMap(g=>g.roles):K.inds.find(g=>g.slug===cur).roles;
-  let h=`<h1 class="pg">${t('kn_title')}</h1>`;
+  let h=``;
   h+=`<div class="kchips"><button class="kchip ${cur==='all'?'on':''}" onclick="state.knowInd='all';renderKnowledge()">${t('kn_all')}<span class="n">${K.inds.reduce((a,g)=>a+g.roles.length,0)}</span></button>`;
   h+=K.inds.map(g=>`<button class="kchip ${cur===g.slug?'on':''}" onclick="state.knowInd='${esc(g.slug)}';renderKnowledge()">${esc(g.name)}<span class="n">${g.roles.length}</span></button>`).join('')+`</div>`;
   h+=`<div class="bgrid">`+roles.map(r=>`
@@ -1541,7 +1539,7 @@ function renderLibrary(){
   const gnames=Object.keys(groups);
   const cur=state.libInd&&gnames.includes(state.libInd)?state.libInd:'all';
   const list=cur==='all'?flat:groups[cur];
-  let h=`<h1 class="pg">${t('lib_title')}</h1>`;
+  let h=``;
   h+=`<div class="kchips"><button class="kchip ${cur==='all'?'on':''}" onclick="state.libInd='all';renderLibrary()">${t('kn_all')}<span class="n">${flat.length}</span></button>`;
   h+=gnames.map(g=>`<button class="kchip ${cur===g?'on':''}" onclick="state.libInd='${esc(g)}';renderLibrary()">${esc(g)}<span class="n">${groups[g].length}</span></button>`).join('')+`</div>`;
   h+=`<div class="bk-grid">`+list.map(d=>{
@@ -1602,7 +1600,7 @@ function renderBank(){
       </div>`;
     scrollTo({top:0});return;
   }
-  let h=`<h1 class="pg">${t('bk_title')}</h1><div class="sect">`;
+  let h=`<div class="sect" style="margin-top:0">`;
   if(ws.profile){
     h+=`<details class="roundcard" style="margin-bottom:18px"><summary><span class="rk">${t('bk_profile')}</span><span class="rt2">profile.md</span><span class="rd">${esc(ws.profile.fm.updated||'')}</span></summary><div class="rbody"><div class="prose">${ws.profile.html}</div></div></details>`;
   }
@@ -2009,8 +2007,7 @@ async function mkPersonas(){
 function renderMock(){
   const el=$('#v-mock');
   if(MK.stage==='setup'){
-    el.innerHTML=`<h1 class="pg">${t('mk_title')}</h1>
-    <div class="sect"><div class="mk-setup">
+    el.innerHTML=`<div class="sect" style="margin-top:0"><div class="mk-setup">
       <div class="mk-grid">
         <div class="mk-field"><label>${t('lv_persona')}</label><select id="mk-persona"><option>…</option></select></div>
         <div class="mk-field"><label>${t('mk_round')}</label><select id="mk-round">
@@ -2036,8 +2033,7 @@ function renderMock(){
     return;
   }
   /* live / report 共用骨架 */
-  let h=`<h1 class="pg">${t('mk_title')}</h1>
-  <div class="mk-bar" style="margin-top:14px">
+  let h=`<div class="mk-bar">
     <span class="mk-timer" id="mk-timer">00:00 / ${MK.minutes}:00</span>
     <span class="lv-tag">${esc((MK.personas||{})[MK.persona]||MK.persona)}</span>
     <span class="lv-tag">${t('mk_r_'+(MK.round==='biz'?'biz':MK.round==='hr'?'hr':MK.round==='director'?'dir':'final'))}</span>
