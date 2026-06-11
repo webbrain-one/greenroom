@@ -52,6 +52,9 @@ a{color:inherit}
 .view.on{display:block;animation:fadein .28s var(--ease)}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 h1.pg{font-family:var(--serif);font-weight:600;font-size:30px;letter-spacing:-.015em;line-height:1.25}
+/* 一行式页头：标题 + 右侧 mono 小字 meta（计数/来源），解释句不常驻——教育性文案只进空状态 */
+.pghead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.pghead .pg-note{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--ink-3);white-space:nowrap}
 .pg-sub{color:var(--ink-2);font-size:14px;margin-top:6px;max-width:640px}
 .sect{margin-top:30px}
 .sect-t{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;color:var(--ink-3);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:10px}
@@ -766,7 +769,7 @@ lv_a_ph:['提词会逐字流式显示在这里——第一行是能直接念的�
 lv_qklabel:['追加','More'],qk_short:['压成一句','One-liner'],qk_expand:['展开细讲','Expand'],qk_alt:['换个角度','Reframe'],qk_en:['英文重说','In English'],qk_bridge:['怎么收尾','Hand back'],qk_follow:['预判追问','Anticipate'],
 lv_merge_btn:['合并重答','Merge & redo'],lv_merge_no:['忽略','Dismiss'],lv_merge_pre:['问题似乎还没问完：','The question seems to continue: '],
 nav_mock:['模拟面试','Mock'],mk_title:['模拟面试','Mock interview'],
-mk_sub:['按真实岗位情报出题的全真模拟：面试官人格来自你调研到的真实面试官档案，打完出教练报告，口径逐条对账。','A full mock driven by your real job intel: the interviewer persona comes from your researched interviewer profile; finish to get a coach report with claim-by-claim reconciliation.'],
+mk_meta:['面试官人格来自你的岗位情报','interviewer persona from your job intel'],
 mk_round:['轮次','Round'],mk_r_hr:['HR 轮','HR screen'],mk_r_biz:['业务面','Hiring manager'],mk_r_dir:['高管面','Executive'],mk_r_final:['终面','Final'],
 mk_style:['面试官风格','Interviewer style'],mk_s_gentle:['温和','Gentle'],mk_s_std:['标准','Standard'],mk_s_tough:['严苛追问','Tough'],
 mk_dur:['时长','Length'],mk_lang:['语言','Language'],mk_start:['开始面试','Start interview'],mk_end:['结束并出报告','End & get report'],
@@ -797,7 +800,7 @@ lv_detail:['详略','Length'],lv_brief:['要点','Brief'],lv_detail_full:['详�
 lv_ready:['已就绪','ready'],lv_nokey:['后端没配 API key','Backend has no API key'],lv_nobackend:['后端未连接','Backend offline'],
 lv_tag_manual:['手动触发','Manual'],lv_tag_auto:['自动触发','Auto'],lv_engine_fun:['FunASR·高精度','FunASR · HQ'],lv_engine_web:['浏览器转写','Browser ASR'],lv_engine_none:['无转写','No ASR'],
 lv_q_label:['问题','Q'],lv_cleared:['已清空，等待下一个问题。','Cleared. Waiting for the next question.'],lv_a_ph2:['提词会显示在这里。','Prompts appear here.'],lv_err:['出错','Error'],lv_conn_err:['连接出错','Connection error'],
-ov_title:['总览','Overview'],ov_sub:['准备进度一览。','Prep progress at a glance.'],ov_sub_demo:['示例工作台：虚构候选人「林一帆」的一次求职周期。','Demo workspace: one job-search cycle of fictional candidate Lin Yifan.'],
+ov_title:['总览','Overview'],ov_demo_note:['示例 · 林一帆','Demo · Lin Yifan'],
 k_jobs:['在投岗位','Active roles'],k_questions:['逐字稿题目','Script questions'],k_cards:['经历卡','Story cards'],k_rounds:['轮次记录','Rounds'],
 drift_a:['口径记录里有','Claims log has'],drift_b:['项说法待统一 ·','claims to reconcile ·'],drift_view:['查看','view'],
 sect_jobs:['岗位','Roles'],no_jobs_t:['还没有岗位','No roles yet'],no_jobs_p:['在 Claude 里把 JD 丢给 job-intel，工作台会出现第一个岗位目录。','Drop a JD into job-intel in Claude and the first role folder appears here.'],
@@ -809,22 +812,22 @@ no_intel_t:['还没有调研文件','No intel yet'],no_intel_p:['公司与岗位
 no_script_t:['还没有逐字稿','No script yet'],no_script_p:['经历库和调研就绪后，interview-script 会生成可直接朗读、口径受控的答题稿。','Once stories and intel are ready, interview-script generates speakable, claim-controlled answers.'],
 no_rounds_t:['还没有轮次记录','No rounds yet'],no_rounds_p:['面试前用 mock-interview 练，面完 24 小时内用 debrief 复盘——已出口的口径会回写台账。','Mock before, debrief within 24h after — spoken claims write back to the log.'],
 qr_toggle:['速查模式（只看每题要点）','Quick view (key points only)'],u_q:['题','questions'],u_mod:['模块','modules'],jd_raw:['查看 JD 原文','View raw JD'],rk_debrief:['真实复盘','Debrief'],rk_mock:['模拟面试','Mock'],
-cl_title:['口径记录','Claims log'],cl_sub:['对外说法的统一记录：数字、职级、时间线、项目说法。每轮面试后回写，保证前后一致；实时助手的约束也从这里取。','One canonical record of what you say externally: numbers, levels, timelines, framings. Written back after every round; the live copilot reads its constraints from here.'],
+cl_title:['口径记录','Claims log'],cl_meta:['条 · 每轮面试后回写','entries · written back after each round'],
 cl_copy:['复制约束（给提词后端）','Copy constraints (for backend)'],cl_chip:['核对 / 更新','check / update'],
 th_item:['口径项','Claim'],th_canon:['统一口径','Canonical'],th_vers:['出现过的版本','Versions seen'],th_stat:['状态','Status'],th_scope:['范围','Scope'],th_note:['备注/出处','Notes / source'],
 cs_drift:['漂移','Drift'],cs_locked:['锁定','Locked'],cs_spoken:['已出口','Spoken'],cs_draft:['草拟','Draft'],
 cl_flow:['状态流转：草拟 → 锁定 → 已出口；漂移＝同一事实出现过多个版本，待统一。','Lifecycle: draft → locked → spoken; drift = one fact with multiple versions, pending reconciliation.'],
 no_claims_t:['还没有口径记录','No claims log yet'],no_claims_p:['claim-ledger 会扫描简历、经历库、逐字稿和复盘，记录每个对外说法的统一版本。','claim-ledger scans resume, stories, scripts and debriefs to record one canonical version of every claim.'],
-bk_title:['经历库','Story bank'],bk_sub:['同一段经历，按岗位选不同讲法。每个数字标注出处，逐字稿只从这里取材。','Same experience, different angle per role. Every number has a source; scripts only draw from here.'],
+bk_title:['经历库','Story bank'],bk_meta:['张经历卡 · 逐字稿只从这里取材','cards · scripts only draw from here'],bk_sub:['同一段经历，按岗位选不同讲法。每个数字标注出处，逐字稿只从这里取材。','Same experience, different angle per role. Every number has a source; scripts only draw from here.'],
 bk_profile:['候选人档案','Profile'],bk_rail:['卡片索引','Cards'],no_bank_t:['经历库还是空的','Story bank is empty'],no_bank_p:['story-bank 会引导你整理真实经历，生成带出处的经历卡。','story-bank walks you through turning real experience into sourced cards.'],
 bk_back:['← 经历库','← Stories'],bk_open:['读全卡','Open card'],lib_back:['← 资料','← Reading'],lib_chars:['字','chars'],
-lib_title:['资料','Reading'],lib_sub:['岗位之外的参考阅读：行业与岗位通识、范本拆解、长文摘记。放进工作台 library/ 目录即可被收录。','Reference reading beyond any single role. Anything in library/ shows up here, grouped by subfolder.'],
+lib_title:['资料','Reading'],lib_meta:['份','docs'],lib_sub:['岗位之外的参考阅读：行业与岗位通识、范本拆解、长文摘记。放进工作台 library/ 目录即可被收录。','Reference reading beyond any single role. Anything in library/ shows up here, grouped by subfolder.'],
 no_lib_t:['还没有资料','No reading yet'],no_lib_p:['industry-brief 会按目标岗位生成行业与岗位通识；也可以把任何 Markdown 文件放进 library/。','industry-brief generates briefs per target role; or drop any Markdown into library/.'],
 toc:['本篇目录','Contents'],prev_doc:['上一篇','Previous'],next_doc:['下一篇','Next'],
-rs_title:['简历','Resume'],rs_sub:['工作台 resume.md 的排版视图——所有材料的事实起点。','Typeset view of resume.md — the factual starting point of everything else.'],
+rs_title:['简历','Resume'],
 rs_print:['打印 / 存 PDF','Print / Save PDF'],rs_pdf:['查看 PDF 原件','Open source PDF'],
 no_resume_t:['还没有简历文件','No resume yet'],no_resume_p:['把简历存成工作台根目录的 resume.md（greenroom 入口 skill 初始化时会自动转写）。','Save your resume as resume.md at the workspace root (the greenroom entry skill transcribes it during init).'],
-kn_title:['知识库','Knowledge'],kn_sub:['随产品内置的公共面试知识：按行业筛选岗位，每张工卡＝岗位画像、必考点、高频题。你的私人资料在「资料」页，这里全部可公开分享。','Public interview knowledge shipped with the product: filter roles by industry — each badge card holds the role profile, must-knows and common questions. Your private notes live under Reading.'],
+kn_title:['知识库','Knowledge'],kn_meta_ind:['行业','industries'],kn_meta_role:['岗','roles'],kn_meta_pub:['全部可公开','all public'],
 kn_entries:['个主题','topics'],kn_upd:['更新','updated'],kn_back:['← 知识库','← Knowledge'],
 kn_all:['全部','All'],kn_pts:['考点','points'],kn_deep:['深度通识','Deep brief'],kn_role_must:['必考','Must-knows'],kn_role_qs:['高频题','Common questions'],kn_know:['内行视角','Insider view'],kn_chain:['追问链','Follow-up chain'],
 kn_note:['这套库随仓库一起维护（knowledge/ 目录），目标是把「通过某类面试需要的公共知识」攒成一份大家共用的底子——欢迎在 GitHub 提交你所在行业的条目。','This library lives in the repo (knowledge/). The goal: a shared base of public knowledge for each kind of interview — contributions for your industry are welcome on GitHub.'],
@@ -1214,7 +1217,7 @@ function renderOverview(){
   const qTotal=ws.jobs.reduce((a,j)=>a+(j.script?j.script.count:0),0);
   const rTotal=ws.jobs.reduce((a,j)=>a+j.rounds.length,0);
   const drift=ws.claims.rows.filter(r=>r.cls==='drift');
-  let h=`<h1 class="pg">${t('ov_title')}</h1><p class="pg-sub">${state.demo?t('ov_sub_demo'):t('ov_sub')}</p>`;
+  let h=`<div class="pghead"><h1 class="pg">${t('ov_title')}</h1>${state.demo?`<span class="pg-note">${t('ov_demo_note')}</span>`:''}</div>`;
   h+=`<div class="stats">
     <div class="stat"><div class="v">${ws.jobs.length}</div><div class="k">${t('k_jobs')}</div></div>
     <div class="stat"><div class="v">${qTotal}</div><div class="k">${t('k_questions')}</div></div>
@@ -1248,7 +1251,7 @@ function renderOverview(){
 /* ---- resume（简历） ---- */
 function renderResume(){
   const el=$('#v-resume'),r=state.ws&&state.ws.resume;
-  let h=`<h1 class="pg">${t('rs_title')}</h1><p class="pg-sub">${t('rs_sub')}</p><div class="sect">`;
+  let h=`<div class="pghead"><h1 class="pg">${t('rs_title')}</h1><span class="pg-note">resume.md</span></div><div class="sect">`;
   if(!r){
     h+=emptyBlock('',t('no_resume_t'),t('no_resume_p'),'/greenroom:greenroom');
     el.innerHTML=h+'</div>';return;
@@ -1369,7 +1372,7 @@ function renderKnowledge(){
   /* 行业 × 岗位工卡墙 */
   const cur=state.knowInd&&K.inds.some(g=>g.slug===state.knowInd)?state.knowInd:'all';
   const roles=cur==='all'?K.inds.flatMap(g=>g.roles):K.inds.find(g=>g.slug===cur).roles;
-  let h=`<h1 class="pg">${t('kn_title')}</h1><p class="pg-sub">${t('kn_sub')}</p>`;
+  let h=`<div class="pghead"><h1 class="pg">${t('kn_title')}</h1><span class="pg-note">${K.inds.length} ${t('kn_meta_ind')} · ${K.inds.reduce((a,g)=>a+g.roles.length,0)} ${t('kn_meta_role')} · ${t('kn_meta_pub')}</span></div>`;
   h+=`<div class="kchips"><button class="kchip ${cur==='all'?'on':''}" onclick="state.knowInd='all';renderKnowledge()">${t('kn_all')}<span class="n">${K.inds.reduce((a,g)=>a+g.roles.length,0)}</span></button>`;
   h+=K.inds.map(g=>`<button class="kchip ${cur===g.slug?'on':''}" onclick="state.knowInd='${esc(g.slug)}';renderKnowledge()">${esc(g.name)}<span class="n">${g.roles.length}</span></button>`).join('')+`</div>`;
   h+=`<div class="bgrid">`+roles.map(r=>`
@@ -1491,7 +1494,7 @@ function renderClaimsTable(rows){
 function renderClaims(){
   const ws=state.ws;
   let h=`<span class="crumb" onclick="go('#/overview')">${t('back_ov')}</span>
-  <h1 class="pg">${t('cl_title')}</h1><p class="pg-sub">${t('cl_sub')}</p>`;
+  <div class="pghead"><h1 class="pg">${t('cl_title')}</h1><span class="pg-note">${(ws.claims.redlines.length+ws.claims.rows.length)||''} ${t('cl_meta')}</span></div>`;
   h+=`<div class="claims-tools" style="margin-top:20px">
     <button class="btn small ghost" onclick="copyRedlines()">${t('cl_copy')}</button>
     <span class="cmdchip" onclick="copyText('/greenroom:claim-ledger')">/greenroom:claim-ledger<span class="cc">${t('cl_chip')}</span></span></div>`;
@@ -1539,7 +1542,7 @@ function renderLibrary(){
   const gnames=Object.keys(groups);
   const cur=state.libInd&&gnames.includes(state.libInd)?state.libInd:'all';
   const list=cur==='all'?flat:groups[cur];
-  let h=`<h1 class="pg">${t('lib_title')}</h1><p class="pg-sub">${t('lib_sub')}</p>`;
+  let h=`<div class="pghead"><h1 class="pg">${t('lib_title')}</h1><span class="pg-note">${flat.length} ${t('lib_meta')} · library/</span></div>`;
   h+=`<div class="kchips"><button class="kchip ${cur==='all'?'on':''}" onclick="state.libInd='all';renderLibrary()">${t('kn_all')}<span class="n">${flat.length}</span></button>`;
   h+=gnames.map(g=>`<button class="kchip ${cur===g?'on':''}" onclick="state.libInd='${esc(g)}';renderLibrary()">${esc(g)}<span class="n">${groups[g].length}</span></button>`).join('')+`</div>`;
   h+=`<div class="bk-grid">`+list.map(d=>{
@@ -1600,7 +1603,7 @@ function renderBank(){
       </div>`;
     scrollTo({top:0});return;
   }
-  let h=`<h1 class="pg">${t('bk_title')}</h1><p class="pg-sub">${t('bk_sub')}</p><div class="sect">`;
+  let h=`<div class="pghead"><h1 class="pg">${t('bk_title')}</h1><span class="pg-note">${ws.bank.cards.length} ${t('bk_meta')}</span></div><div class="sect">`;
   if(ws.profile){
     h+=`<details class="roundcard" style="margin-bottom:18px"><summary><span class="rk">${t('bk_profile')}</span><span class="rt2">profile.md</span><span class="rd">${esc(ws.profile.fm.updated||'')}</span></summary><div class="rbody"><div class="prose">${ws.profile.html}</div></div></details>`;
   }
@@ -2007,7 +2010,7 @@ async function mkPersonas(){
 function renderMock(){
   const el=$('#v-mock');
   if(MK.stage==='setup'){
-    el.innerHTML=`<h1 class="pg">${t('mk_title')}</h1><p class="pg-sub">${t('mk_sub')}</p>
+    el.innerHTML=`<div class="pghead"><h1 class="pg">${t('mk_title')}</h1><span class="pg-note">${t('mk_meta')}</span></div>
     <div class="sect"><div class="mk-setup">
       <div class="mk-grid">
         <div class="mk-field"><label>${t('lv_persona')}</label><select id="mk-persona"><option>…</option></select></div>
