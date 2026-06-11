@@ -312,7 +312,9 @@ select option{padding:7px 11px;border-radius:8px;font-size:13.5px;cursor:pointer
 select option:hover,select option:focus-visible{background:#EBE8E1;outline:none}
 select option:checked{font-weight:600}
 select option::checkmark{color:var(--ok)}
-select{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 闭合按钮用显式 button>selectedcontent（标准结构）：长岗位名单行省略，不撑框不顶掉箭头 */
+select>button{all:unset;display:flex;align-items:center;gap:7px;width:100%;min-width:0;box-sizing:border-box}
+select>button selectedcontent{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lv-sel select{font-family:var(--sans);font-size:13px;text-transform:none;color:var(--ink);border:1px solid var(--line-soft);border-radius:8px;padding:5px 8px;background:var(--card);cursor:pointer;max-width:280px}
 .lv-font{display:flex;align-items:center;gap:5px;font:600 11px var(--mono);color:var(--ink-3)}
 .lv-font button{width:28px;height:28px;border:1px solid var(--line-soft);background:var(--card);border-radius:8px;cursor:pointer;font:600 13px var(--sans);color:var(--ink-2)}
@@ -639,7 +641,7 @@ npx skills add YunyueLi/greenroom</div>
       <div class="body">
         <div class="lv-engine-row" style="margin-bottom:10px">
           <span style="font:600 11px var(--mono);color:var(--ink-3)" data-i18n="lv_dev">输入设备</span>
-          <select id="lv-device"><option value="" data-i18n="lv_dev_default">系统默认麦克风</option></select>
+          <select id="lv-device"><button><selectedcontent></selectedcontent></button><option value="" data-i18n="lv_dev_default">系统默认麦克风</option></select>
           <button class="lv-btn" style="padding:5px 12px;font-size:12px" id="lv-devtest" data-i18n="lv_dev_test">测试音量</button>
           <span class="lv-vu2" id="lv-vu2"><i></i></span>
           <span id="lv-devhint" style="font-size:11.5px;color:var(--ink-3)" data-i18n="lv_dev_hint">点「测试音量」后播放一段视频——电平亮起＝路由正确</span>
@@ -670,12 +672,12 @@ npx skills add YunyueLi/greenroom</div>
         <button class="lv-btn primary" id="lv-listen" data-i18n="lv_listen">开始聆听</button>
         <button class="lv-btn" id="lv-gen"><span data-i18n="lv_gen">出提词</span>&nbsp;<kbd data-i18n="lv_space">空格</kbd></button>
         <span class="lv-sep"></span>
-        <label class="lv-sel"><span data-i18n="lv_persona">岗位</span>&nbsp;<select id="lv-persona"></select></label>
-        <label class="lv-sel"><span data-i18n="lv_trigger">触发</span>&nbsp;<select id="lv-mode">
+        <label class="lv-sel"><span data-i18n="lv_persona">岗位</span>&nbsp;<select id="lv-persona"><button><selectedcontent></selectedcontent></button></select></label>
+        <label class="lv-sel"><span data-i18n="lv_trigger">触发</span>&nbsp;<select id="lv-mode"><button><selectedcontent></selectedcontent></button>
           <option value="manual" data-i18n="lv_mode_manual">手动·按空格</option>
           <option value="auto" data-i18n="lv_mode_auto">自动·静音1.5秒</option>
         </select></label>
-        <label class="lv-sel"><span data-i18n="lv_detail">详略</span>&nbsp;<select id="lv-detail">
+        <label class="lv-sel"><span data-i18n="lv_detail">详略</span>&nbsp;<select id="lv-detail"><button><selectedcontent></selectedcontent></button>
           <option value="brief" data-i18n="lv_brief">要点</option>
           <option value="detail" data-i18n="lv_detail_full">详答</option>
         </select></label>
@@ -1741,8 +1743,8 @@ async function lvLoadDevices(){
         devs=await navigator.mediaDevices.enumerateDevices();ins=devs.filter(d=>d.kind==='audioinput');}catch(e){}
     }
     const sel=$('#lv-device');const cur=LV.deviceId;
-    sel.innerHTML=`<option value="">${t('lv_dev_default')}</option>`+ins.filter(d=>d.deviceId&&d.deviceId!=='default')
-      .map(d=>`<option value="${esc(d.deviceId)}">${esc(d.label||d.deviceId.slice(0,8))}</option>`).join('');
+    selOpts(sel,`<option value="">${t('lv_dev_default')}</option>`+ins.filter(d=>d.deviceId&&d.deviceId!=='default')
+      .map(d=>`<option value="${esc(d.deviceId)}">${esc(d.label||d.deviceId.slice(0,8))}</option>`).join(''));
     if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;else LV.deviceId=sel.value;
   }catch(e){}
 }
@@ -1813,9 +1815,17 @@ function lvPipSync(){
   LV.pipA.innerHTML=$('#lv-answer').innerHTML;
   /* 与主提词一致：开头锚定，不自动滚底 */
 }
+/* customizable select 的闭合按钮：动态重填 option 后用 DOM 方式重建 button>selectedcontent
+   （innerHTML 一次性写入时 selectedcontent 的镜像绑定不激活，先 options 后 prepend 才可靠） */
+function selOpts(sel,html){
+  sel.innerHTML=html;
+  const b=document.createElement('button');
+  b.appendChild(document.createElement('selectedcontent'));
+  sel.prepend(b);
+}
 function lvFetchConfig(){
   fetch(LV.backend+'/config').then(r=>r.json()).then(cfg=>{
-    const sel=$('#lv-persona');sel.innerHTML='';
+    const sel=$('#lv-persona');selOpts(sel,'');
     Object.entries(cfg.personas||{}).forEach(([k,name])=>{const o=document.createElement('option');o.value=k;o.textContent=name;sel.appendChild(o)});
     const saved=lvStore.get('persona','');if(saved&&cfg.personas[saved])sel.value=saved;
     lvSyncTags();$('#lv-offline').style.display='none';
@@ -2020,16 +2030,16 @@ function renderMock(){
   if(MK.stage==='setup'){
     el.innerHTML=`<div class="sect"><div class="mk-setup">
       <div class="mk-grid">
-        <div class="mk-field"><label>${t('lv_persona')}</label><select id="mk-persona"><option>…</option></select></div>
-        <div class="mk-field"><label>${t('mk_round')}</label><select id="mk-round">
+        <div class="mk-field"><label>${t('lv_persona')}</label><select id="mk-persona"><button><selectedcontent></selectedcontent></button><option>…</option></select></div>
+        <div class="mk-field"><label>${t('mk_round')}</label><select id="mk-round"><button><selectedcontent></selectedcontent></button>
           <option value="hr">${t('mk_r_hr')}</option><option value="biz" selected>${t('mk_r_biz')}</option>
           <option value="director">${t('mk_r_dir')}</option><option value="final">${t('mk_r_final')}</option></select></div>
-        <div class="mk-field"><label>${t('mk_style')}</label><select id="mk-style">
+        <div class="mk-field"><label>${t('mk_style')}</label><select id="mk-style"><button><selectedcontent></selectedcontent></button>
           <option value="gentle">${t('mk_s_gentle')}</option><option value="standard" selected>${t('mk_s_std')}</option>
           <option value="tough">${t('mk_s_tough')}</option></select></div>
-        <div class="mk-field"><label>${t('mk_dur')}</label><select id="mk-min">
+        <div class="mk-field"><label>${t('mk_dur')}</label><select id="mk-min"><button><selectedcontent></selectedcontent></button>
           <option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option></select></div>
-        <div class="mk-field"><label>${t('mk_lang')}</label><select id="mk-lang">
+        <div class="mk-field"><label>${t('mk_lang')}</label><select id="mk-lang"><button><selectedcontent></selectedcontent></button>
           <option value="zh">中文</option><option value="en">English</option></select></div>
       </div>
       <button class="btn" onclick="mkStart()">${t('mk_start')}</button>
@@ -2037,8 +2047,8 @@ function renderMock(){
     </div></div>`;
     mkPersonas().then(ps=>{
       const sel=$('#mk-persona');if(!sel)return;
-      if(!ps){$('#mk-setup-hint').textContent=t('lv_nobackend');sel.innerHTML='';return}
-      sel.innerHTML=Object.entries(ps).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
+      if(!ps){$('#mk-setup-hint').textContent=t('lv_nobackend');selOpts(sel,'');return}
+      selOpts(sel,Object.entries(ps).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join(''));
       if(MK.persona&&ps[MK.persona])sel.value=MK.persona;
     });
     return;
