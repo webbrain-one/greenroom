@@ -401,6 +401,21 @@ body.mock-live .foot{display:none}
 .mk-past{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:640px}
 /* setup（新岗位）：拖简历 + 三字段 + 流式进度 */
 .su-card{width:min(620px,100%)}
+/* 岗位时间线（job.md「## 时间线」）：详情页横向事件流 + 总览卡最新事件 */
+.jtl{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:13px 0 4px}
+.jtl-e{display:inline-flex;align-items:center;gap:6px;font:500 11.5px var(--mono);color:var(--ink-2);background:var(--card);border:1px solid var(--line-soft);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.jtl-e i{width:6px;height:6px;border-radius:50%;background:var(--ink);flex:none}
+.jtl-e b{color:var(--ink-3);font-weight:600;margin-right:2px}
+.jtl-e:last-child{border-color:var(--ink)}
+.jtl-ln{width:14px;height:1px;background:var(--hatch);flex:none}
+.jtl-last{margin-left:auto;font:500 10.5px var(--mono);color:var(--ink-3);white-space:nowrap}
+.su-fetch{display:flex;gap:8px;margin-bottom:13px}
+.su-fetch input{flex:1;border:1px solid var(--line-soft);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;background:var(--card)}
+.su-fetch input:focus{outline:none;border-color:var(--ink-3)}
+.su-attrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:9px}
+.su-attchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line-soft);border-radius:99px;padding:3px 10px;background:var(--card)}
+.su-attchip i{cursor:pointer;color:var(--ink-3);font-style:normal;padding:0 2px}
+.su-attchip i:hover{color:var(--live)}
 .su-addcard{display:flex;align-items:center;justify-content:center;gap:9px;border:1.5px dashed var(--hatch);background:transparent;box-shadow:none;color:var(--ink-3);font-weight:600;font-size:14px;cursor:pointer;min-height:96px;border-radius:16px;transition:border-color .15s var(--ease),color .15s var(--ease)}
 .su-addcard:hover{border-color:var(--ink-3);color:var(--ink)}
 .su-plus{font-size:21px;font-weight:500;line-height:1}
@@ -930,7 +945,10 @@ su_go:['生成准备材料','Generate prep materials'],su_running:['生成中…
 su_need:['公司、岗位、JD 都要填','Company, role and JD are required'],su_done:['完成','Done'],
 su_pdf_hint:['PDF 已收好将存入工作台；文本提取请把简历内容粘贴到下框','PDF stored as asset — paste the text content below'],
 su_loaded:['已读取，可在下框检查编辑','Loaded — review/edit below'],
-ov_add:['添加岗位','Add role'],mk_green:['候场中','Green room'],mk_green_sub:['选好岗位和轮次，点下方开始——面试官的提问会出现在这里','Pick a role and round, hit start — interviewer questions appear here'],mk_back:['← 模拟面试','← Mock'],mk_del:['删除这份','Delete'],mk_dialog:['完整对话记录','Full transcript'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
+ov_add:['添加岗位','Add role'],
+su_url_ph:['粘贴职位链接，自动填充公司 / 岗位 / JD（需要登录的站点请手动粘贴）','Paste a job posting URL to auto-fill (login-walled sites: paste manually)'],
+su_fetch:['抓取','Fetch'],su_fetching:['抓取中…','Fetching…'],su_fetched:['已填充，请核对','Filled — please review'],su_url_need:['先粘贴链接','Paste a URL first'],
+su_att_add:['添加附件（猎头记录 / 岗位文档…）','Add files (recruiter notes / docs…)'],su_att_max:['最多 8 个附件','Up to 8 files'],mk_green:['候场中','Green room'],mk_green_sub:['选好岗位和轮次，点下方开始——面试官的提问会出现在这里','Pick a role and round, hit start — interviewer questions appear here'],mk_back:['← 模拟面试','← Mock'],mk_del:['删除这份','Delete'],mk_dialog:['完整对话记录','Full transcript'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
 mk_grading:['教练正在复盘整场对话、对账口径……','Coach is reviewing the session and reconciling claims…'],
 mk_save:['复制复盘 Markdown（存入 rounds/mock-N.md）','Copy debrief Markdown (save as rounds/mock-N.md)'],
 mk_again:['再来一场','New session'],mk_saved:['已复制，粘贴存为工作台 jobs/<岗位>/rounds/mock-N.md','Copied — save under jobs/<slug>/rounds/mock-N.md'],
@@ -1153,7 +1171,7 @@ function buildWorkspace(filesIn){
       const slug=jm[1],rest=jm[2];
       const job=jobsMap[slug]||(jobsMap[slug]={slug,fm:{},jdHtml:null,intelHtml:null,script:null,scriptRaw:null,rounds:[]});
       const type=fm.type||(rest==='job.md'?'job':rest==='intel.md'?'intel':rest==='script.md'?'script':/debrief/.test(rest)?'debrief':/mock/.test(rest)?'mock':'md');
-      if(type==='job'){job.fm=fm;job.jdHtml=mdToHtml(body)}
+      if(type==='job'){job.fm=fm;job.jdHtml=mdToHtml(body);job.jdRaw=body}
       else if(type==='intel'){job.intelHtml=mdToHtml(body);job.intelRaw=raw}
       else if(type==='script'){job.script=parseScript(body);job.scriptRaw=raw}
       else if(type==='debrief'||type==='mock'){
@@ -1398,7 +1416,7 @@ function renderOverview(){
           <h3 style="margin:1px 0 0">${esc(j.fm.role||j.slug)}${st?`<span class="badge ${esc(st)}">${esc(statusLabel(st))}</span>`:''}</h3>
         </div></div>
         <div class="pipeline">${j.steps.map(s=>`<div class="pstep ${s.done?'done':''}"><div class="dot"></div><div class="pl">${t(s.key)}</div></div>`).join('')}</div>
-        <div class="next">${next?`${t('next_lbl')} <code>${next.cmd}</code>`:t('done_lbl')}</div>
+        <div class="next">${next?`${t('next_lbl')} <code>${next.cmd}</code>`:t('done_lbl')}${(()=>{const tl=jobTimeline(j);return tl.length?`<span class="jtl-last">${esc(tl[tl.length-1].d)} ${esc(tl[tl.length-1].label)}</span>`:''})()}</div>
       </div>`;
     }).join('')+(state.src==='server'?`<div class="jobcard su-addcard" onclick="go('#/setup')"><span class="su-plus">+</span><span>${t('ov_add')}</span></div>`:'')+`</div>`;
   }
@@ -1653,6 +1671,8 @@ function renderJob(slug){
     <h1 class="pg" style="font-size:26px">${esc(j.fm.role||slug)}</h1>
   </div></div></div>
   <button class="btn small ghost" onclick="exportRealtime('${esc(slug)}')">${t('export_ctx')}</button></div>`;
+  const tl=jobTimeline(j);
+  if(tl.length)h+=`<div class="jtl">${tl.map((e,i)=>`<span class="jtl-e"><i></i><b>${esc(e.d)}</b>${esc(e.label)}</span>`).join('<span class="jtl-ln"></span>')}</div>`;
   h+=`<div class="tabs">`+[['intel',t('tab_intel')],['script',t('tab_script')],['rounds',t('tab_rounds')]].map(([k,lb])=>
     `<button class="${tab===k?'on':''}" onclick="state.jobTab['${esc(slug)}']='${k}';renderJob('${esc(slug)}')">${lb}</button>`).join('')+`</div>`;
 
@@ -2273,7 +2293,19 @@ async function mkPersonas(){
 }
 /* ================= setup（新岗位 / 首次准备）=================
    不依赖 Claude 的入口：拖简历 + 公司/岗位/JD → serve.py /api/setup 生成工作台文件 */
-const SU={running:false,pdfB64:''};
+/* 岗位时间线：job.md「## 时间线」区块（- YYYY.MM.DD 事件），建档由 /api/setup 写入，轮次手动或 debrief 回写 */
+function jobTimeline(j){
+  const raw=j.jdRaw||'';
+  const m=raw.split(/^##\s+时间线\s*$/m)[1];
+  if(!m)return[];
+  const out=[];
+  for(const ln of m.split(/^##\s+/m)[0].split('\n')){
+    const mm=ln.match(/^-\s+(\d{4}[.\d]*)\s+(.+)$/);
+    if(mm)out.push({d:mm[1],label:mm[2].trim()});
+  }
+  return out;
+}
+const SU={running:false,pdfB64:'',atts:[]};
 function renderSetup(){
   const el=$('#v-setup');
   const hasResume=!!(state.ws&&state.ws.resume);
@@ -2289,13 +2321,17 @@ function renderSetup(){
       </div>
       <textarea class="su-rtext" id="su-rtext" placeholder="${t('su_rtext_ph')}"></textarea>
     </div>
+    <div class="su-fetch"><input id="su-url" placeholder="${t('su_url_ph')}"><button class="lv-qk" id="su-fetchbtn" onclick="suFetchJD()">${t('su_fetch')}</button></div>
     <div class="su-row2">
       <label class="su-field"><span>${t('su_company')}</span><input id="su-company" placeholder="${t('su_company_ph')}"></label>
       <label class="su-field"><span>${t('su_role')}</span><input id="su-role" placeholder="${t('su_role_ph')}"></label>
     </div>
     <label class="su-field"><span>JD</span><textarea id="su-jd" class="su-jd" placeholder="${t('su_jd_ph')}"></textarea></label>
     <details class="su-extra"><summary>${t('su_extra')}</summary>
-      <textarea id="su-notes" placeholder="${t('su_notes_ph')}"></textarea></details>
+      <textarea id="su-notes" placeholder="${t('su_notes_ph')}"></textarea>
+      <div class="su-attrow"><button class="lv-qk" onclick="$('#su-attfile').click()">${t('su_att_add')}</button>
+        <input type="file" id="su-attfile" accept=".md,.txt,.pdf" multiple hidden>
+        <span class="su-attlist" id="su-attlist"></span></div></details>
     <button class="btn mk-go-big" id="su-go" onclick="setupRun()">${t('su_go')}</button>
     <div class="su-log" id="su-log" hidden></div>
   </div></div>`;
@@ -2304,6 +2340,40 @@ function renderSetup(){
   ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
   drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)suFile(f)});
   $('#su-file').addEventListener('change',e=>{const f=e.target.files[0];if(f)suFile(f)});
+  $('#su-attfile').addEventListener('change',e=>{[...e.target.files].forEach(suAtt);e.target.value=''});
+}
+function suAtt(f){
+  if(SU.atts.length>=8){toast(t('su_att_max'));return}
+  if(/\.pdf$/i.test(f.name)){
+    const r=new FileReader();
+    r.onload=()=>{SU.atts.push({name:f.name,b64:btoa(String.fromCharCode(...new Uint8Array(r.result)))});suAttPaint()};
+    r.readAsArrayBuffer(f);
+  }else{
+    const r=new FileReader();
+    r.onload=()=>{SU.atts.push({name:f.name,text:r.result});suAttPaint()};
+    r.readAsText(f);
+  }
+}
+function suAttPaint(){
+  const el=$('#su-attlist');if(!el)return;
+  el.innerHTML=SU.atts.map((a,i)=>`<span class="su-attchip">${esc(a.name)}<i onclick="SU.atts.splice(${i},1);suAttPaint()">×</i></span>`).join('');
+}
+async function suFetchJD(){
+  const url=$('#su-url').value.trim();
+  if(!url){toast(t('su_url_need'));return}
+  const btn=$('#su-fetchbtn');btn.disabled=true;btn.textContent=t('su_fetching');
+  try{
+    const base=(state.src==='server'&&state.serverBase)?state.serverBase:(LV.backend||location.origin);
+    const resp=await fetch(base+'/api/fetch-jd',{method:'POST',body:JSON.stringify({url})});
+    if(!resp.ok){toast(await resp.text());return}
+    const o=await resp.json();
+    if(o.company)$('#su-company').value=o.company;
+    if(o.role)$('#su-role').value=o.role;
+    if(o.jd)$('#su-jd').value=o.jd;
+    SU.domain=o.domain||'';
+    toast(t('su_fetched'));
+  }catch(e){toast('[ERR] '+e)}
+  finally{btn.disabled=false;btn.textContent=t('su_fetch')}
 }
 function suFile(f){
   const drop=$('#su-drop');
@@ -2328,7 +2398,8 @@ async function setupRun(){
   if(!company||!role||!jd){toast(t('su_need'));return}
   const body={company,role,jd,notes:$('#su-notes').value.trim(),
     resume_text:($('#su-rtext')?$('#su-rtext').value.trim():''),
-    resume_pdf_b64:SU.pdfB64,replace_resume:!$('#su-rwrap').hidden&&!!(state.ws&&state.ws.resume)};
+    resume_pdf_b64:SU.pdfB64,replace_resume:!$('#su-rwrap').hidden&&!!(state.ws&&state.ws.resume),
+    attachments:SU.atts};
   SU.running=true;
   const go_=$('#su-go');go_.disabled=true;go_.textContent=t('su_running');
   const log=$('#su-log');log.hidden=false;log.innerHTML='';

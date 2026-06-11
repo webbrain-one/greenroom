@@ -433,6 +433,48 @@ updated: {date}
 """.replace("{date}", __import__("datetime").date.today().strftime("%Y-%m"))
 
 
+# ---------------- JD 链接抓取（/api/fetch-jd） ----------------
+
+class _TextExtractor(__import__("html.parser", fromlist=["HTMLParser"]).HTMLParser):
+    _SKIP = {"script", "style", "noscript", "svg", "head", "nav", "footer"}
+
+    def __init__(self):
+        super().__init__()
+        self.parts, self._skip = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self._SKIP:
+            self._skip += 1
+
+    def handle_endtag(self, tag):
+        if tag in self._SKIP and self._skip:
+            self._skip -= 1
+
+    def handle_data(self, data):
+        if not self._skip and data.strip():
+            self.parts.append(data.strip())
+
+
+def fetch_page_text(url):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        raw = resp.read(2_000_000)
+        try:
+            html = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            html = raw.decode("gbk", "ignore")
+    ex = _TextExtractor()
+    ex.feed(html)
+    return "\n".join(ex.parts)
+
+
+FETCH_JD_SYS = """从下面的网页文本里提取招聘信息，只输出一个 JSON 对象，不加任何解释、不加代码块标记：
+{"company": "公司名（中文优先）", "role": "岗位名", "jd": "职位描述全文（职责+要求，保留原文行文，Markdown 列表）", "domain": "公司官网域名（凭常识，不确定留空）"}
+若页面里根本没有招聘信息，输出 {"error": "页面里没有可识别的职位信息"}。"""
+
+
 # ---------------- 工作台打包 ----------------
 
 def workspace_bundle():
@@ -520,6 +562,8 @@ class Handler(BaseHTTPRequestHandler):
             self._handle_mock()
         elif self.path == "/api/setup":
             self._handle_setup()
+        elif self.path == "/api/fetch-jd":
+            self._handle_fetch_jd()
         else:
             self._send(404, b"not found")
 
@@ -591,6 +635,40 @@ class Handler(BaseHTTPRequestHandler):
             max_tokens = 500
         self._stream_upstream(build_payload(messages, 0.5, max_tokens), api_key)
 
+    def _handle_fetch_jd(self):
+        """贴链接自动填充：抓取页面 → LLM 提取 {company, role, jd, domain}。"""
+        req = self._read_json()
+        if req is None or not (req.get("url") or "").strip():
+            self._send(400, b"need url")
+            return
+        url = req["url"].strip()
+        if not re.match(r"^https?://", url):
+            self._send(400, "链接需要以 http(s):// 开头".encode("utf-8"))
+            return
+        api_key = self._require_key()
+        if not api_key:
+            return
+        try:
+            text = fetch_page_text(url)
+        except Exception as e:
+            self._send(502, f"抓取失败（站点可能需要登录或有反爬）：{e}".encode("utf-8"))
+            return
+        if len(text.strip()) < 80:
+            self._send(502, "页面没有可读文本（多半是登录墙或纯前端渲染），请手动粘贴 JD。".encode("utf-8"))
+            return
+        try:
+            out = llm_complete(FETCH_JD_SYS, text[:24000], 2500)
+            m = re.search(r"\{[\s\S]*\}", out)
+            obj = json.loads(m.group(0)) if m else {}
+        except Exception as e:
+            self._send(500, f"提取失败：{e}".encode("utf-8"))
+            return
+        if obj.get("error") or not obj.get("jd"):
+            self._send(422, (obj.get("error") or "页面里没有可识别的职位信息").encode("utf-8"))
+            return
+        self._send(200, json.dumps(obj, ensure_ascii=False).encode("utf-8"),
+                   "application/json; charset=utf-8")
+
     def _handle_setup(self):
         """不依赖 Claude 的工作台生成：简历转写 + 岗位档案 + 调研底稿，流式进度。
         协议：POST JSON {company, role, jd, notes?, resume_text?, resume_pdf_b64?, replace_resume?}
@@ -649,10 +727,18 @@ class Handler(BaseHTTPRequestHandler):
                     emit("##STEP 简历 PDF 原件已存入工作台")
                 except Exception:
                     emit("##STEP PDF 存档失败（不影响后续）")
+            # 附件：文本类内容注入生成，原件落 jobs/<slug>/attachments/（slug 出来后再写）
+            atts = req.get("attachments") or []
+            att_texts = []
+            for a in atts[:8]:
+                nm = re.sub(r"[^\w.\u4e00-\u9fff-]", "_", (a.get("name") or "附件"))[:80]
+                if a.get("text"):
+                    att_texts.append(f"## 附件：{nm}\n{a['text'][:6000]}")
             # 2) 岗位档案 + 情报首稿
             emit("##STEP 正在生成岗位档案与调研底稿…")
             today = __import__("datetime").date.today().strftime("%Y-%m")
-            user = (f"（今天日期：{today}，updated 字段用它）\n公司：{company}\n岗位：{role}\n\n# JD\n{jd[:12000]}\n\n# 补充信息\n{notes or '无'}"
+            extra = (notes or "") + ("\n\n" + "\n\n".join(att_texts) if att_texts else "")
+            user = (f"（今天日期：{today}，updated 字段用它）\n公司：{company}\n岗位：{role}\n\n# JD\n{jd[:12000]}\n\n# 补充信息\n{extra or '无'}"
                     f"\n\n# 候选人简历（用于 JD 拆解对照）\n{_read_ws('resume.md')[:8000] or '（暂无）'}")
             out = llm_complete(SETUP_JOB_SYS, user, 5000)
             m = re.search(r"^SLUG:\s*([a-z0-9][a-z0-9-]{1,48})\s*$", out, re.M)
@@ -676,6 +762,35 @@ class Handler(BaseHTTPRequestHandler):
             if not wrote:
                 emit("##ERR 模型输出里没有可写入的岗位文件，请重试")
                 return
+            # 附件原件落盘
+            if atts:
+                adir = WORKSPACE / "jobs" / slug / "attachments"
+                saved = 0
+                for a in atts[:8]:
+                    nm = re.sub(r"[^\w.\u4e00-\u9fff-]", "_", (a.get("name") or "附件"))[:80]
+                    try:
+                        if a.get("b64"):
+                            import base64
+                            adir.mkdir(parents=True, exist_ok=True)
+                            (adir / nm).write_bytes(base64.b64decode(a["b64"]))
+                            saved += 1
+                        elif a.get("text"):
+                            adir.mkdir(parents=True, exist_ok=True)
+                            (adir / (nm if nm.endswith((".md", ".txt")) else nm + ".md")).write_text(a["text"], encoding="utf-8")
+                            saved += 1
+                    except Exception:
+                        continue
+                if saved:
+                    emit(f"##STEP 已存入 {saved} 个附件（jobs/{slug}/attachments/）")
+            # 时间线首条（## 时间线 区块：控制台岗位页渲染，后续轮次手动或 debrief 回写）
+            jp = WORKSPACE / "jobs" / slug / "job.md"
+            today_full = __import__("datetime").date.today().strftime("%Y.%m.%d")
+            try:
+                jtxt = jp.read_text(encoding="utf-8")
+                if "## 时间线" not in jtxt:
+                    jp.write_text(jtxt.rstrip() + f"\n\n## 时间线\n\n- {today_full} 建档\n", encoding="utf-8")
+            except Exception:
+                pass
             # 3) 骨架补齐
             if not (WORKSPACE / "claims.md").exists():
                 (WORKSPACE / "claims.md").write_text(setup_claims_skeleton(), encoding="utf-8")

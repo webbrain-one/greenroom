@@ -137,7 +137,7 @@ updated: 2026-06-10
 ---
 ```
 
-正文：JD 原文（保留原话，拆解放 intel.md）。两个 logo 字段都不填则显示公司名首字母章；注意 `domain:` 模式会向 Google 的 favicon 服务发起该域名的图片请求（不含任何个人数据，介意则留空或自备 `logo:` URL）。
+正文：JD 原文（保留原话，拆解放 intel.md）。可选「## 时间线」区块记录岗位进程，每行 `- YYYY.MM.DD 事件`（投递 / 一面 / offer…）——控制台在岗位页渲染成事件流、总览卡显示最新一条；/api/setup 建档时写入首条，后续轮次由 debrief 回写或手动补。两个 logo 字段都不填则显示公司名首字母章；注意 `domain:` 模式会向 Google 的 favicon 服务发起该域名的图片请求（不含任何个人数据，介意则留空或自备 `logo:` URL）。
 
 ### jobs/<slug>/intel.md（情报）
 
