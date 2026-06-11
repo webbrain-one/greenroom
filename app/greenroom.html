@@ -378,13 +378,15 @@ body.mock-live .foot{display:none}
 .mkh-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:11px;max-width:560px}
 .mkh-card{font:inherit;font-size:12px;border:1px solid var(--line-soft);background:var(--card);border-radius:99px;padding:5px 13px;cursor:pointer;color:var(--ink-2)}
 .mkh-card:hover{border-color:var(--ink-3);color:var(--ink)}
+.mkv-dt{font:600 10.5px var(--mono);letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.mkv-dt::after{content:"";flex:1;height:1px;background:var(--line-soft)}
 .mk-foot{flex:none;max-width:var(--w-read);width:100%;margin:0 auto;padding-top:11px}
 /* 候场舞台卡（pre-join）：单视觉重心，岗位/配置/开始垂直流 */
 .mk-lobby{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;padding:10px 0 16px}
 .mk-card{width:min(560px,100%);background:var(--card);border:1px solid var(--line-soft);border-radius:20px;padding:24px 26px 22px;box-shadow:0 14px 44px rgba(20,19,16,.07)}
 .mkc-cap{font:600 11px var(--mono);letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;text-align:center;margin-bottom:16px}
 /* 岗位手牌：扇形名片，hover 抬出、选中抽高（扑克牌持牌逻辑，数量自适应角度与重叠） */
-.mk-fan{position:relative;height:252px;margin-bottom:12px}
+.mk-fan{position:relative;height:256px;margin-bottom:26px}
 .mk-fan .mk-jobs-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .mk-fcard{position:absolute;left:50%;bottom:10px;width:150px;height:200px;margin-left:-75px;background:var(--card);border:1.5px solid var(--line-soft);border-radius:14px;padding:16px 15px;cursor:pointer;display:flex;flex-direction:column;transform:translate(var(--x),var(--y)) rotate(var(--rot));transform-origin:50% 130%;transition:transform .22s var(--ease),border-color .15s var(--ease),box-shadow .22s var(--ease);box-shadow:0 10px 26px rgba(20,19,16,.09)}
 .mk-fcard:hover{transform:translate(var(--x),calc(var(--y) - 12px)) rotate(var(--rot))}
@@ -474,6 +476,34 @@ body.mock-mode #v-mock.on{display:flex;flex-direction:column;flex:1;min-height:0
 
 /* 简历 */
 .resume-tools{display:flex;gap:9px;margin:0 0 16px;flex-wrap:wrap}
+/* 人生时间轴：中脊年刻度，教育左轨/经历右轨，等比区间卡，新的在上 */
+.tl-wrap{position:relative;max-width:var(--w-read);margin:6px auto 0;padding-top:22px}
+.tl-spine{position:absolute;left:50%;top:22px;width:1px;background:var(--line-soft)}
+.tl-tick{position:absolute;left:0;transform:translate(-50%,-50%);font:600 11px var(--mono);color:var(--ink-3);background:var(--paper);padding:3px 0;display:flex;flex-direction:column;align-items:center;gap:0}
+.tl-tick i{display:none}
+.tl-now{position:absolute;left:50%;transform:translateX(-50%);width:0}
+.tl-now::before{content:"";position:absolute;left:-440px;right:-440px;top:0;border-top:1.5px dashed color-mix(in srgb,var(--live) 50%,transparent)}
+.tl-now span{position:absolute;top:-8px;left:10px;font:600 10px var(--mono);letter-spacing:.12em;color:var(--live);background:var(--paper);padding:0 6px;white-space:nowrap}
+.tl-col{position:absolute;top:22px;width:calc(50% - 34px)}
+.tl-left{left:0}
+.tl-right{right:0}
+.tl-item{position:absolute;left:0;right:0;border:1.5px solid var(--line-soft);border-radius:13px;background:var(--card);padding:11px 14px;overflow:hidden;transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+.tl-item:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(20,19,16,.1);z-index:5}
+.tl-item.founder{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.tl-item.founder .tl-date,.tl-item.founder .tl-k{color:color-mix(in srgb,var(--paper) 65%,transparent)}
+.tl-item.intern{border-style:dashed}
+.tl-item.edu{background:#F6F4EF}
+.tl-item.now{box-shadow:0 16px 40px rgba(20,19,16,.16)}
+.tl-k{font:600 9.5px var(--mono);letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase}
+.tl-org{font-family:var(--serif);font-weight:600;font-size:15px;margin-top:3px;line-height:1.4}
+.tl-role{font-size:12px;color:var(--ink-2);margin-top:2px;line-height:1.55}
+.tl-item.founder .tl-role{color:color-mix(in srgb,var(--paper) 80%,transparent)}
+.tl-date{font:500 10.5px var(--mono);color:var(--ink-3);margin-top:5px}
+.tl-item.compact{padding:8px 13px}
+.tl-item.compact .tl-k,.tl-item.compact .tl-role{display:none}
+.tl-item.compact .tl-org{font-size:13px;margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-item.compact .tl-date{margin-top:2px;font-size:10px}
+@media(max-width:760px){.tl-spine,.tl-tick{display:none}.tl-col{position:static;width:auto;height:auto!important}.tl-item{position:static;height:auto!important;margin-bottom:10px}.tl-wrap{height:auto!important}}
 .resume-sheet{background:var(--card);border:1px solid var(--line-soft);border-radius:18px;padding:46px 54px;max-width:var(--w-read);margin:0 auto;box-shadow:0 10px 34px rgba(20,19,16,.05)}
 .resume-sheet h1{font-family:var(--serif);font-size:31px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
 .resume-sheet h1+p{color:var(--ink-3);font-family:var(--mono);font-size:12px;margin-bottom:8px}
@@ -827,7 +857,7 @@ npx skills add YunyueLi/greenroom</div>
 <script>
 /* ================= state ================= */
 const state={ws:null,raw:null,demo:false,route:'#/start',jobTab:{},
-  lang:localStorage.getItem('gr_lang')||'zh',src:null,serverBase:null,libDoc:null,knowDoc:null,bankDoc:null,libInd:'all'};
+  lang:localStorage.getItem('gr_lang')||'zh',src:null,serverBase:null,libDoc:null,knowDoc:null,bankDoc:null,libInd:'all',resumeMode:localStorage.getItem('gr_resume_mode')||'sheet'};
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 
 /* ================= i18n ================= */
@@ -862,7 +892,7 @@ mk_style:['风格','Style'],mk_s_gentle:['温和','Gentle'],mk_s_std:['标准','
 mk_dur:['时长','Length'],mk_lang:['语言','Language'],mk_start:['开始面试','Start interview'],mk_end:['结束并出报告','End & get report'],
 mk_iv:['面试官','INTERVIEWER'],mk_me:['我','ME'],mk_ans_ph:['输入你的回答…（建议照真实面试的口语说，教练报告会按你的原话评分）','Type your answer — answer as you would speak in a real interview.'],
 mk_send:['作答','Answer'],mk_send_hint:['⌘/Ctrl + Enter 发送','⌘/Ctrl + Enter to send'],
-mk_mic:['语音作答','Speak'],mk_pick:['先选一个岗位','Pick a role first'],mk_loading:['正在读取岗位…','Loading roles…'],mk_entering:['面试官正在进入…','Interviewer joining…'],mk_hist:['历史模拟','Past mocks'],mk_green:['候场中','Green room'],mk_green_sub:['选好岗位和轮次，点下方开始——面试官的提问会出现在这里','Pick a role and round, hit start — interviewer questions appear here'],mk_back:['← 模拟面试','← Mock'],mk_del:['删除这份','Delete'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
+mk_mic:['语音作答','Speak'],mk_pick:['先选一个岗位','Pick a role first'],mk_loading:['正在读取岗位…','Loading roles…'],mk_entering:['面试官正在进入…','Interviewer joining…'],mk_hist:['历史模拟','Past mocks'],mk_green:['候场中','Green room'],mk_green_sub:['选好岗位和轮次，点下方开始——面试官的提问会出现在这里','Pick a role and round, hit start — interviewer questions appear here'],mk_back:['← 模拟面试','← Mock'],mk_del:['删除这份','Delete'],mk_dialog:['完整对话记录','Full transcript'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
 mk_grading:['教练正在复盘整场对话、对账口径……','Coach is reviewing the session and reconciling claims…'],
 mk_save:['复制复盘 Markdown（存入 rounds/mock-N.md）','Copy debrief Markdown (save as rounds/mock-N.md)'],
 mk_again:['再来一场','New session'],mk_saved:['已复制，粘贴存为工作台 jobs/<岗位>/rounds/mock-N.md','Copied — save under jobs/<slug>/rounds/mock-N.md'],
@@ -911,7 +941,7 @@ bk_back:['← 经历库','← Stories'],bk_open:['读全卡','Open card'],lib_ba
 lib_title:['资料','Reading'],lib_sub:['岗位之外的参考阅读：行业与岗位通识、范本拆解、长文摘记。放进工作台 library/ 目录即可被收录。','Reference reading beyond any single role. Anything in library/ shows up here, grouped by subfolder.'],
 no_lib_t:['还没有资料','No reading yet'],no_lib_p:['industry-brief 会按目标岗位生成行业与岗位通识；也可以把任何 Markdown 文件放进 library/。','industry-brief generates briefs per target role; or drop any Markdown into library/.'],
 toc:['本篇目录','Contents'],prev_doc:['上一篇','Previous'],next_doc:['下一篇','Next'],
-rs_title:['简历','Resume'],
+rs_title:['简历','Resume'],rs_m_sheet:['排版','Sheet'],rs_m_tl:['时间轴','Timeline'],tl_edu:['教育','EDU'],tl_work:['工作','WORK'],tl_intern:['实习','INTERN'],tl_founder:['创业','FOUNDER'],tl_now:['今天','NOW'],tl_yr:['年','yr'],tl_mo:['个月','mo'],tl_empty:['简历里没有可解析的时间段（### 机构｜角色｜2024.01 – 2025.01 格式）','No parsable date ranges in resume'],
 rs_print:['打印 / 存 PDF','Print / Save PDF'],rs_pdf:['查看 PDF 原件','Open source PDF'],
 no_resume_t:['还没有简历文件','No resume yet'],no_resume_p:['把简历存成工作台根目录的 resume.md（greenroom 入口 skill 初始化时会自动转写）。','Save your resume as resume.md at the workspace root (the greenroom entry skill transcribes it during init).'],
 kn_title:['岗位百科','Roles'],kn_g_func:['职能','Function'],kn_g_vert:['行业','Industry'],
@@ -1097,7 +1127,7 @@ function buildWorkspace(filesIn){
     }
     const type=fm.type||(path==='profile.md'?'profile':path==='resume.md'?'resume':path==='story-bank.md'?'story-bank':path==='claims.md'?'claims':'md');
     if(type==='profile')ws.profile={fm,html:mdToHtml(body)};
-    else if(type==='resume')ws.resume={fm,html:mdToHtml(body)};
+    else if(type==='resume')ws.resume={fm,html:mdToHtml(body),raw:body};
     else if(type==='story-bank')ws.bank=parseBank(body);
     else if(type==='claims')ws.claims=parseClaims(body);
   }
@@ -1346,10 +1376,19 @@ function renderResume(){
     el.innerHTML=h+'</div>';return;
   }
   const pdf=state.src==='server'&&(state.ws.assets||[]).find(a=>/resume\.pdf$/i.test(a));
+  const mode=state.resumeMode;
   h+=`<div class="resume-tools">
+    <span class="seg">
+      <button class="segc ${mode==='sheet'?'on':''}" onclick="rsMode('sheet')">${t('rs_m_sheet')}</button>
+      <button class="segc ${mode==='timeline'?'on':''}" onclick="rsMode('timeline')">${t('rs_m_tl')}</button>
+    </span>
     <button class="btn small ghost" onclick="printResume()">${t('rs_print')}</button>
     ${pdf?`<a class="btn small ghost" style="text-decoration:none" href="${state.serverBase}/workspace/file?path=${encodeURIComponent(pdf)}" target="_blank" rel="noopener">${t('rs_pdf')}</a>`:''}
   </div>`;
+  if(mode==='timeline'){
+    h+=renderTimeline(r.raw||'')+'</div>';
+    el.innerHTML=h;return;
+  }
   // 三段式抬头行「公司｜岗位｜日期」→ 日期右对齐
   const html=r.html.replace(/<h3>([^<]*)｜([^<｜]*)<\/h3>/g,(m,a,b)=>{
     if(/\d{4}/.test(b))return `<h3><span>${a}</span><span class="rdate">${b}</span></h3>`;
@@ -1357,6 +1396,59 @@ function renderResume(){
   });
   h+=`<div class="resume-sheet">${html}</div></div>`;
   el.innerHTML=h;
+}
+function rsMode(m){state.resumeMode=m;localStorage.setItem('gr_resume_mode',m);renderResume()}
+/* ---- 人生时间轴：教育左轨 / 工作右轨，等比垂直甘特，新的在上 ---- */
+function tlParse(raw){
+  const items=[];let sec='';
+  raw.split('\n').forEach(ln=>{
+    const h2=ln.match(/^##\s+(.+)/);if(h2){sec=h2[1].trim();return}
+    const h3=ln.match(/^###\s+(.+)/);if(!h3)return;
+    const parts=h3[1].split('｜').map(x=>x.trim());
+    if(parts.length<2)return;
+    const ds=parts[parts.length-1];
+    const m=ds.match(/(\d{4})[.年](\d{1,2})\s*[–\-—~]+\s*(?:(\d{4})[.年](\d{1,2})|至今|present)/i);
+    if(!m)return;
+    const s0=+m[1]+(+m[2]-1)/12;
+    const e0=m[3]?+m[3]+(+m[4])/12:null;
+    const kind=/教育/.test(sec)?'edu':/实习/.test(parts.slice(1,-1).join(''))?'intern':/创业/.test(sec)?'founder':'work';
+    items.push({org:parts[0],title:parts.slice(1,-1).join(' · '),s:s0,e:e0,kind,period:ds});
+  });
+  return items;
+}
+function tlDur(s,e){
+  const mo=Math.max(1,Math.round((e-s)*12));
+  const y=Math.floor(mo/12),m2=mo%12;
+  return (y?y+' '+t('tl_yr')+(m2?' ':''):'')+(m2?m2+' '+t('tl_mo'):'');
+}
+function renderTimeline(raw){
+  const items=tlParse(raw);
+  if(!items.length)return `<div class="empty"><p>${t('tl_empty')}</p></div>`;
+  const now=new Date();const nowY=now.getFullYear()+now.getMonth()/12;
+  const lo=Math.floor(Math.min(...items.map(i=>i.s)));
+  const hi=Math.ceil(Math.max(nowY,...items.map(i=>i.e||nowY)));
+  const PPY=150;const H=(hi-lo)*PPY;
+  const y=t2=>(hi-t2)*PPY;
+  const card=it=>{
+    const e=it.e||nowY;
+    const top=y(e),hh=Math.max(44,(e-it.s)*PPY-3);
+    const compact=hh<86;
+    return `<div class="tl-item ${it.kind}${it.e?'':' now'}${compact?' compact':''}" style="top:${top.toFixed(0)}px;height:${hh.toFixed(0)}px;z-index:${Math.round((it.s-2000)*10)}">
+      <span class="tl-k">${t('tl_'+it.kind)}</span>
+      <div class="tl-org">${esc(it.org)}</div>
+      <div class="tl-role">${esc(it.title)}</div>
+      <div class="tl-date">${esc(it.period)} · ${tlDur(it.s,e)}</div>
+    </div>`;
+  };
+  const ticks=[];
+  for(let yr=hi;yr>=lo;yr--)ticks.push(`<div class="tl-tick" style="top:${y(yr).toFixed(0)}px"><i></i>${yr}</div>`);
+  const left=items.filter(i=>i.kind==='edu').map(card).join('');
+  const right=items.filter(i=>i.kind!=='edu').map(card).join('');
+  return `<div class="tl-wrap" style="height:${H+44}px">
+    <div class="tl-spine" style="height:${H}px">${ticks.join('')}<div class="tl-now" style="top:${y(nowY).toFixed(0)}px"><span>${t('tl_now')}</span></div></div>
+    <div class="tl-col tl-left" style="height:${H}px">${left}</div>
+    <div class="tl-col tl-right" style="height:${H}px">${right}</div>
+  </div>`;
 }
 function printResume(){
   document.body.classList.add('print-resume');
@@ -2150,7 +2242,8 @@ function renderMock(){
     if(!x){MK.stage='setup';renderMock();return}
     el.innerHTML=`<span class="crumb" onclick="MK.stage='setup';renderMock()">${t('mk_back')}</span>
       <div class="mk-report"><div class="prose">${mdToHtml(x.report)}</div>
-      <div style="display:flex;gap:10px;margin-top:16px"><button class="btn small ghost" onclick="mkDelHist(${MK.viewIdx})">${t('mk_del')}</button></div></div>`;
+      ${(x.dialog&&x.dialog.length)?`<div class="mkv-dt">${t('mk_dialog')}</div><div class="mk-chat" style="flex:none;overflow:visible;padding:0">`+x.dialog.map(m=>`<div class="mk-msg ${m.role==='assistant'?'iv':'me'}"><span class="who">${m.role==='assistant'?t('mk_iv'):t('mk_me')}</span><div class="bub">${esc(m.content)}</div></div>`).join('')+`</div>`:''}
+      <div style="display:flex;gap:10px;margin-top:18px"><button class="btn small ghost" onclick="mkDelHist(${MK.viewIdx})">${t('mk_del')}</button></div></div>`;
     return;
   }
   /* 单一面试舞台（一屏）：顶部配置/摘要条 + 中部对话区 + 底部操作区；开始后配置行原地变摘要，布局不跳变 */
@@ -2376,7 +2469,7 @@ async function mkFinish(){
   if(full&&!full.startsWith('[ERR]')){
     try{
       const hist=JSON.parse(localStorage.getItem('gr_mock_hist')||'[]');
-      hist.unshift({ts:Date.now(),persona:MK.persona,name:(MK.personas||{})[MK.persona]||MK.persona,round:MK.round,style:MK.style,minutes:MK.minutes,report:full});
+      hist.unshift({ts:Date.now(),persona:MK.persona,name:(MK.personas||{})[MK.persona]||MK.persona,round:MK.round,style:MK.style,minutes:MK.minutes,report:full,dialog:MK.history.filter(m=>m.content!=='[开始面试]')});
       localStorage.setItem('gr_mock_hist',JSON.stringify(hist.slice(0,20)));
     }catch(e){}
   }
