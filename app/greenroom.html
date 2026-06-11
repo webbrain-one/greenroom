@@ -386,11 +386,12 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-soft);bor
 .kcard .kmeta{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:10px}
 .knote{margin-top:22px;font-size:12.5px;color:var(--ink-3);max-width:640px;line-height:1.9}
 
-/* 实时助手：视口内 flex 布局（提词卡内部滚动，下方面板不被顶走） */
+/* 实时助手：视口内 flex 布局（提词卡内部滚动，下方面板不被顶走）
+   设置面板展开等导致总高超出视口时：提词卡守住最小高度、视图自身滚动、操作条 sticky 钉底 */
 body.live-mode .foot{display:none}
 body.live-mode main.wrap{padding:14px 24px 14px;height:calc(100dvh - 58px);overflow:hidden;display:flex;flex-direction:column}
-#v-live.on{display:flex;flex-direction:column;gap:11px;flex:1;min-height:0}
-.lv-prompter{position:static;top:auto;display:flex;flex-direction:column;flex:1;min-height:0;padding:15px 22px 14px}
+#v-live.on{display:flex;flex-direction:column;gap:11px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.lv-prompter{position:static;top:auto;display:flex;flex-direction:column;flex:1;min-height:300px;padding:15px 22px 14px}
 .lv-main{flex:1;min-height:0;overflow-y:auto;padding-right:6px;overscroll-behavior:contain}
 .lv-meta{padding-bottom:10px;margin-bottom:11px}
 .lv-quick{margin-top:11px;padding-top:10px}
@@ -400,7 +401,7 @@ body.live-mode main.wrap{padding:14px 24px 14px;height:calc(100dvh - 58px);overf
 .lv-offline{flex:none;margin-top:0}
 .lv-bar{position:static;background:none;border:0;backdrop-filter:none;flex:none}
 .lv-bar-in{max-width:none;padding:2px 0 0}
-@media(max-height:760px){.lv-scribe-body{max-height:60px}.lv-answer{--answer-size:18px}}
+@media(max-height:760px){.lv-scribe-body{max-height:60px}.lv-answer{--answer-size:18px}.lv-prompter{min-height:240px}}
 @media(max-width:760px){.lv-bar-in{gap:7px}.lv-hint{display:none}}
 .lv-engine-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
 .lv-engine-row select{font:inherit;font-size:12px;color:var(--ink);border:1px solid var(--line-soft);border-radius:8px;padding:4px 7px;background:var(--card);max-width:240px}
@@ -534,7 +535,7 @@ npx skills add YunyueLi/greenroom</div>
       </div>
     </section>
 
-    <details class="lv-audio" id="lv-audio">
+    <details class="lv-audio" id="lv-audio" ontoggle="if(this.open)this.scrollIntoView({block:'start'})">
       <summary><span data-i18n="lv_audio_t">让它只听面试官（输入设备 + 系统音频设置）</span><span style="margin-left:auto;color:var(--ink-3)">›</span></summary>
       <div class="body">
         <div class="lv-engine-row" style="margin-bottom:10px">
