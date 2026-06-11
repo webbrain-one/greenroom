@@ -384,11 +384,11 @@ body.mock-live .foot{display:none}
 .mk-card{width:min(560px,100%);background:var(--card);border:1px solid var(--line-soft);border-radius:20px;padding:24px 26px 22px;box-shadow:0 14px 44px rgba(20,19,16,.07)}
 .mkc-cap{font:600 11px var(--mono);letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;text-align:center;margin-bottom:16px}
 /* 岗位手牌：扇形名片，hover 抬出、选中抽高（扑克牌持牌逻辑，数量自适应角度与重叠） */
-.mk-fan{position:relative;height:236px;margin-bottom:14px}
+.mk-fan{position:relative;height:252px;margin-bottom:12px}
 .mk-fan .mk-jobs-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.mk-fcard{position:absolute;left:50%;bottom:10px;width:150px;height:200px;margin-left:-75px;background:var(--card);border:1.5px solid var(--line-soft);border-radius:14px;padding:16px 15px;cursor:pointer;display:flex;flex-direction:column;transform:translateX(var(--x)) rotate(var(--rot));transform-origin:50% 130%;transition:transform .22s var(--ease),border-color .15s var(--ease),box-shadow .22s var(--ease);box-shadow:0 10px 26px rgba(20,19,16,.09)}
-.mk-fcard:hover{transform:translateX(var(--x)) rotate(var(--rot)) translateY(-12px)}
-.mk-fcard.on{border-color:var(--ink);transform:translateX(var(--x)) rotate(var(--rot)) translateY(-20px);box-shadow:0 20px 44px rgba(20,19,16,.15)}
+.mk-fcard{position:absolute;left:50%;bottom:10px;width:150px;height:200px;margin-left:-75px;background:var(--card);border:1.5px solid var(--line-soft);border-radius:14px;padding:16px 15px;cursor:pointer;display:flex;flex-direction:column;transform:translate(var(--x),var(--y)) rotate(var(--rot));transform-origin:50% 130%;transition:transform .22s var(--ease),border-color .15s var(--ease),box-shadow .22s var(--ease);box-shadow:0 10px 26px rgba(20,19,16,.09)}
+.mk-fcard:hover{transform:translate(var(--x),calc(var(--y) - 12px)) rotate(var(--rot))}
+.mk-fcard.on{border-color:var(--ink);transform:translate(var(--x),calc(var(--y) - 20px)) rotate(var(--rot));box-shadow:0 20px 44px rgba(20,19,16,.15)}
 .mk-fcard .jlogo{margin-bottom:auto}
 .mkf-co{font:600 10.5px var(--mono);letter-spacing:.07em;color:var(--ink-3);text-transform:uppercase;margin:10px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mkf-role{font-weight:600;font-size:13.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -2213,12 +2213,14 @@ function renderMock(){
       if(!MK.persona||!ps[MK.persona])MK.persona=Object.keys(ps)[0];
       box.innerHTML=Object.entries(ps).map(([k,n],i,arr)=>{
         const N=arr.length;
-        const rot=N>1?(i-(N-1)/2)*Math.min(6,16/(N-1)):0;
-        const x=N>1?(i-(N-1)/2)*Math.min(92,190/(N-1)):0;
+        const d=i-(N-1)/2;
+        const rot=N>1?d*Math.min(8,30/(N-1)):0;
+        const x=N>1?d*Math.min(92,190/(N-1)):0;
+        const y=N>1?Math.min(12,40/Math.pow((N-1)/2,2))*d*d:0;
         const j=(state.ws&&state.ws.jobs||[]).find(w=>w.slug===k||w.slug.startsWith(k+'-')||k.startsWith(w.slug));
         const logo=j?jobLogo(j):`<span class="jlogo"><i>${esc(n.trim().charAt(0).toUpperCase())}</i></span>`;
         const parts=n.split('·');const co=esc((parts[0]||'').trim());const role=esc(parts.slice(1).join('·').trim());
-        return `<div class="mk-fcard ${MK.persona===k?'on':''}" style="--rot:${rot.toFixed(2)}deg;--x:${x.toFixed(0)}px;z-index:${MK.persona===k?40:10+i}" onclick="mkSet('persona','${esc(k)}')">${logo}<div class="mkf-co">${co}</div><div class="mkf-role">${role||co}</div></div>`;
+        return `<div class="mk-fcard ${MK.persona===k?'on':''}" style="--rot:${rot.toFixed(2)}deg;--x:${x.toFixed(0)}px;--y:${y.toFixed(1)}px;z-index:${Math.round(100-Math.abs(d)*10)+(MK.persona===k?200:0)}" onclick="mkSet('persona','${esc(k)}')">${logo}<div class="mkf-co">${co}</div><div class="mkf-role">${role||co}</div></div>`;
       }).join('');
     });
     return;
