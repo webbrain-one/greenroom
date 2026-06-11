@@ -21,7 +21,7 @@ Manual: copy `skills/*` into `~/.claude/skills/`.
 
 ## Quick start
 
-1. Tell Claude: **「我要面试了，这是我的简历，目标是 X 公司的 Y 岗位，JD 如下」** — the `greenroom` skill runs the pipeline end to end: workspace init → research → experience bank → industry brief → verbatim scripts.
+1. Tell Claude: **「我要面试了，这是我的简历，目标是 X 公司的 Y 岗位，JD 如下」** — the `greenroom` skill runs the pipeline end to end: workspace init → research → experience bank → industry brief → verbatim scripts. **No Claude?** Run `serve.py` with a `MODEL_API_KEY` and use the in-console「添加岗位 / Add role」screen instead: drop your resume, paste the JD — it generates the workspace files directly (skills still produce the deeper research/scripts).
 2. Run **`python3 serve.py ~/my-greenroom`** — the console opens in your browser with the workspace auto-connected (no folder picking). Add `MODEL_API_KEY=sk-xxx` to a `.env` in the workspace to unlock the live copilot and mock interviews (any OpenAI-compatible API via `MODEL_API_BASE`/`MODEL_NAME`; jobs under `jobs/` become personas automatically). Or open `app/greenroom.html` directly and drag the folder in; press the demo button to see a complete fictional example.
 3. Before the round: `mock-interview`. Within 24h after: `debrief` — what you said gets recorded and constrains the next round.
 4. During the round (optional): the built-in live copilot view connects to a local backend you run, fed by the same workspace. A floating always-on-top prompt window (Document PiP) can sit right under your camera.
@@ -106,7 +106,7 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 - [ ] 转写说话人分离（diarization，FunASR cam++ 路线）——当前靠 BlackHole 物理通道分离（系统音频=只有面试官）
 - [ ] **悬浮提词 v2（优先）：Electron 常驻小窗**——浏览器窗口对「共享整个屏幕」必然可见（Web 没有内容保护 API，控制台里已加投屏安全警示与共享单窗口/标签页的引导），真隐身只有 `setContentProtection` 一条路；外加贴摄像头位置吸附、毛玻璃质感（对标 macOS 新 Siri 浮层）、系统音频直采（免 BlackHole）
 - [ ] knowledge/ 条目扩充：互联网增长、后端工程、咨询、金融等方向
-- [ ] 工作台生成的非 skills 实现（CLI / 托管 agent，同一契约）
+- [x] 工作台生成的非 skills 实现：控制台「添加岗位」页 + serve.py /api/setup（拖简历+公司+岗位+JD → 直接生成 resume/profile/job/intel/骨架，不依赖 Claude，v0.9.0）
 - [ ] 控制台：逐字稿朗读计时器；稿内数字与口径记录的前端对账
 - [ ] skill：offer 谈判与背调口径模块
 - [x] 实时提词 + 模拟面试参考后端并入 serve.py（persona 自动扫 jobs/、OpenAI 兼容任意模型、/api/answer + /api/mock，v0.8.0）

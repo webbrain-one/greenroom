@@ -68,6 +68,13 @@ POST /api/mock          # 模拟面试，两阶段
   {"stage": "report", "persona": "<key>", "history": [完整问答]}
   # 教练报告：对照 claims.md 做口径对账（只对账本场实际说出的数字，历史漂移单列）
 → 均为流式 text/plain
+
+POST /api/setup         # 不依赖 Claude 的工作台生成（serve.py 参考实现）
+  {"company": "...", "role": "...", "jd": "...", "notes": "?", "resume_text": "?",
+   "resume_pdf_b64": "?", "replace_resume": false}
+→ 流式 text/plain 按行：##STEP 进度 / ##OK {"slug","name"} / ##ERR 信息
+  # 生成 resume.md+profile.md（契约格式）、jobs/<slug>/job.md+intel.md（模型知识首稿，
+  # 建议后续用 job-intel skill 做带 web 检索的深度版）、claims/story-bank 骨架
 ```
 
 后端责任：按本文上方契约从工作台组装 system prompt（红线 + 逐字稿），代理模型流式接口、藏 key。响应头带 `Access-Control-Allow-Origin: *`；建议同时实现 `OPTIONS`（204 + CORS 头）兼容带 JSON header 的客户端。转写若用本地 FunASR：WebSocket 端口 8766，客户端发 `start` 后推 16kHz 单声道 Int16 PCM，服务端回 `{"text": "增量文本"}`。

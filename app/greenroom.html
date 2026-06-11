@@ -399,6 +399,31 @@ body.mock-live .foot{display:none}
 .mk-card .segc{padding:4px 13px;font-size:12.5px}
 .mk-go-big{width:100%;margin-top:14px;padding:12px 0;font-size:14.5px}
 .mk-past{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:640px}
+/* setup（新岗位）：拖简历 + 三字段 + 流式进度 */
+.su-card{width:min(620px,100%)}
+.su-addcard{display:flex;align-items:center;justify-content:center;gap:9px;border:1.5px dashed var(--hatch);background:transparent;box-shadow:none;color:var(--ink-3);font-weight:600;font-size:14px;cursor:pointer;min-height:96px;border-radius:16px;transition:border-color .15s var(--ease),color .15s var(--ease)}
+.su-addcard:hover{border-color:var(--ink-3);color:var(--ink)}
+.su-plus{font-size:21px;font-weight:500;line-height:1}
+.su-have{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ok);margin-bottom:14px}
+.su-drop{border:1.5px dashed var(--hatch);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;transition:border-color .15s var(--ease),background .15s var(--ease);margin-bottom:10px}
+.su-drop:hover,.su-drop.over{border-color:var(--ink-3);background:#F6F4EF}
+.su-drop .su-d1{font-weight:600;font-size:14px}
+.su-drop .su-d2{font-size:12px;color:var(--ink-3);margin-top:4px}
+.su-rtext{width:100%;min-height:88px;border:1px solid var(--line-soft);border-radius:11px;padding:10px 13px;font:inherit;font-size:13px;line-height:1.7;resize:vertical;background:var(--card);margin-bottom:14px}
+.su-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.su-field{display:block;margin-bottom:11px}
+.su-field span{display:block;font:600 10.5px var(--mono);letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;margin-bottom:5px}
+.su-field input{width:100%;border:1px solid var(--line-soft);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;background:var(--card)}
+.su-jd{width:100%;min-height:130px;border:1px solid var(--line-soft);border-radius:11px;padding:10px 13px;font:inherit;font-size:13px;line-height:1.7;resize:vertical;background:var(--card)}
+.su-field input:focus,.su-jd:focus,.su-rtext:focus,.su-extra textarea:focus{outline:none;border-color:var(--ink-3)}
+.su-extra{margin:3px 0 6px}
+.su-extra summary{font-size:12.5px;color:var(--ink-3);cursor:pointer;padding:5px 0}
+.su-extra textarea{width:100%;min-height:64px;border:1px solid var(--line-soft);border-radius:11px;padding:9px 12px;font:inherit;font-size:13px;line-height:1.7;resize:vertical;background:var(--card);margin-top:6px}
+.su-log{margin-top:14px;border-top:1px dashed var(--line-soft);padding-top:12px}
+.su-line{font:500 12px var(--mono);color:var(--ink-2);padding:3px 0}
+.su-line.err{color:var(--live)}
+.su-line.ok{color:var(--ok);font-weight:700}
+@media(max-width:560px){.su-row2{grid-template-columns:1fr}}
 .mk-cfg{flex:none;padding-bottom:13px;border-bottom:1px solid var(--line-soft)}
 .mk-cline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mk-sep{width:1px;height:16px;background:var(--line-soft);margin:0 7px;flex:none}
@@ -799,6 +824,7 @@ npx skills add YunyueLi/greenroom</div>
 
   <!-- ============ MOCK（模拟面试） ============ -->
   <section class="view" id="v-mock"></section>
+  <section class="view" id="v-setup"></section>
 
   <!-- ============ METHOD ============ -->
   <section class="view" id="v-method">
@@ -892,7 +918,19 @@ mk_style:['风格','Style'],mk_s_gentle:['温和','Gentle'],mk_s_std:['标准','
 mk_dur:['时长','Length'],mk_lang:['语言','Language'],mk_start:['开始面试','Start interview'],mk_end:['结束并出报告','End & get report'],
 mk_iv:['面试官','INTERVIEWER'],mk_me:['我','ME'],mk_ans_ph:['输入你的回答…（建议照真实面试的口语说，教练报告会按你的原话评分）','Type your answer — answer as you would speak in a real interview.'],
 mk_send:['作答','Answer'],mk_send_hint:['⌘/Ctrl + Enter 发送','⌘/Ctrl + Enter to send'],
-mk_mic:['语音作答','Speak'],mk_pick:['先选一个岗位','Pick a role first'],mk_loading:['正在读取岗位…','Loading roles…'],mk_entering:['面试官正在进入…','Interviewer joining…'],mk_hist:['历史模拟','Past mocks'],mk_green:['候场中','Green room'],mk_green_sub:['选好岗位和轮次，点下方开始——面试官的提问会出现在这里','Pick a role and round, hit start — interviewer questions appear here'],mk_back:['← 模拟面试','← Mock'],mk_del:['删除这份','Delete'],mk_dialog:['完整对话记录','Full transcript'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
+mk_mic:['语音作答','Speak'],mk_pick:['先选一个岗位','Pick a role first'],mk_loading:['正在读取岗位…','Loading roles…'],mk_entering:['面试官正在进入…','Interviewer joining…'],mk_hist:['历史模拟','Past mocks'],
+su_cap:['新岗位','New role'],su_have_resume:['已有简历 resume.md','resume.md already in workspace'],su_replace:['替换','Replace'],
+su_drop1:['拖入简历文件，或点击选择','Drop your resume file, or click to choose'],su_drop2:['支持 .md / .txt 直接读取；PDF 存档原件、文本请粘贴到下框','.md / .txt read directly; PDF kept as asset — paste text below'],
+su_rtext_ph:['或直接把简历文本粘贴到这里（拖入 md/txt 会自动填充）','…or paste your resume text here (md/txt files auto-fill)'],
+su_company:['公司','Company'],su_company_ph:['如：星澜科技','e.g. Acme Inc.'],su_role:['岗位','Role'],su_role_ph:['如：AI 产品经理','e.g. AI Product Manager'],
+su_jd_ph:['粘贴 JD 原文','Paste the job description'],
+su_extra:['补充信息（可选：猎头/内推的说法、岗位侧重、已知面试官…）','Extra context (optional: recruiter notes, focus areas, known interviewers…)'],
+su_notes_ph:['想到什么写什么，生成时会用上','Anything helpful — it feeds the generation'],
+su_go:['生成准备材料','Generate prep materials'],su_running:['生成中…','Generating…'],
+su_need:['公司、岗位、JD 都要填','Company, role and JD are required'],su_done:['完成','Done'],
+su_pdf_hint:['PDF 已收好将存入工作台；文本提取请把简历内容粘贴到下框','PDF stored as asset — paste the text content below'],
+su_loaded:['已读取，可在下框检查编辑','Loaded — review/edit below'],
+ov_add:['添加岗位','Add role'],mk_green:['候场中','Green room'],mk_green_sub:['选好岗位和轮次，点下方开始——面试官的提问会出现在这里','Pick a role and round, hit start — interviewer questions appear here'],mk_back:['← 模拟面试','← Mock'],mk_del:['删除这份','Delete'],mk_dialog:['完整对话记录','Full transcript'],mk_mic_listening:['正在听你说——说完再点一下结束，文字进作答框还能改','Listening — click again to stop; text lands in the box, editable'],mk_mic_unsup:['此浏览器不支持语音输入，请用 Chrome','Voice input unsupported — use Chrome'],
 mk_grading:['教练正在复盘整场对话、对账口径……','Coach is reviewing the session and reconciling claims…'],
 mk_save:['复制复盘 Markdown（存入 rounds/mock-N.md）','Copy debrief Markdown (save as rounds/mock-N.md)'],
 mk_again:['再来一场','New session'],mk_saved:['已复制，粘贴存为工作台 jobs/<岗位>/rounds/mock-N.md','Copied — save under jobs/<slug>/rounds/mock-N.md'],
@@ -1304,6 +1342,7 @@ function render(){
   else if(r==='#/knowledge'){renderKnowledge();$('#v-knowledge').classList.add('on')}
   else if(r==='#/live'){$('#mainnav').style.display='';$('#v-live').classList.add('on');lvInit()}
   else if(r==='#/mock'){$('#mainnav').style.display='';renderMock();$('#v-mock').classList.add('on')}
+  else if(r==='#/setup'){$('#mainnav').style.display='';renderSetup();$('#v-setup').classList.add('on')}
   else if(r==='#/method'){$('#v-method').classList.add('on')}
   else{$('#v-start').classList.add('on')}
   if(r!=='#/mock'&&typeof MKA!=='undefined'&&MKA.on)mkMicStop();
@@ -1361,7 +1400,7 @@ function renderOverview(){
         <div class="pipeline">${j.steps.map(s=>`<div class="pstep ${s.done?'done':''}"><div class="dot"></div><div class="pl">${t(s.key)}</div></div>`).join('')}</div>
         <div class="next">${next?`${t('next_lbl')} <code>${next.cmd}</code>`:t('done_lbl')}</div>
       </div>`;
-    }).join('')+`</div>`;
+    }).join('')+(state.src==='server'?`<div class="jobcard su-addcard" onclick="go('#/setup')"><span class="su-plus">+</span><span>${t('ov_add')}</span></div>`:'')+`</div>`;
   }
   h+=`</div>`;
   $('#v-overview').innerHTML=h;
@@ -2231,6 +2270,91 @@ async function mkPersonas(){
   try{const r=await fetch((LV.backend||'http://127.0.0.1:8765')+'/config');const c=await r.json();MK.personas=c.personas||{}}
   catch(e){MK.personas=null}
   return MK.personas;
+}
+/* ================= setup（新岗位 / 首次准备）=================
+   不依赖 Claude 的入口：拖简历 + 公司/岗位/JD → serve.py /api/setup 生成工作台文件 */
+const SU={running:false,pdfB64:''};
+function renderSetup(){
+  const el=$('#v-setup');
+  const hasResume=!!(state.ws&&state.ws.resume);
+  el.innerHTML=`<span class="crumb" onclick="go('#/overview')">${t('back_ov')}</span>
+  <div class="mk-lobby"><div class="mk-card su-card">
+    <div class="mkc-cap">${t('su_cap')}</div>
+    ${hasResume?`<div class="su-have">${t('su_have_resume')}<button class="lv-qk ghostk" onclick="$('#su-rwrap').hidden=!$('#su-rwrap').hidden">${t('su_replace')}</button></div>`:''}
+    <div id="su-rwrap" ${hasResume?'hidden':''}>
+      <div class="su-drop" id="su-drop" onclick="$('#su-file').click()">
+        <div class="su-d1">${t('su_drop1')}</div>
+        <div class="su-d2">${t('su_drop2')}</div>
+        <input type="file" id="su-file" accept=".md,.txt,.pdf" hidden>
+      </div>
+      <textarea class="su-rtext" id="su-rtext" placeholder="${t('su_rtext_ph')}"></textarea>
+    </div>
+    <div class="su-row2">
+      <label class="su-field"><span>${t('su_company')}</span><input id="su-company" placeholder="${t('su_company_ph')}"></label>
+      <label class="su-field"><span>${t('su_role')}</span><input id="su-role" placeholder="${t('su_role_ph')}"></label>
+    </div>
+    <label class="su-field"><span>JD</span><textarea id="su-jd" class="su-jd" placeholder="${t('su_jd_ph')}"></textarea></label>
+    <details class="su-extra"><summary>${t('su_extra')}</summary>
+      <textarea id="su-notes" placeholder="${t('su_notes_ph')}"></textarea></details>
+    <button class="btn mk-go-big" id="su-go" onclick="setupRun()">${t('su_go')}</button>
+    <div class="su-log" id="su-log" hidden></div>
+  </div></div>`;
+  const drop=$('#su-drop');
+  ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+  drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)suFile(f)});
+  $('#su-file').addEventListener('change',e=>{const f=e.target.files[0];if(f)suFile(f)});
+}
+function suFile(f){
+  const drop=$('#su-drop');
+  if(/\.pdf$/i.test(f.name)){
+    const r=new FileReader();
+    r.onload=()=>{SU.pdfB64=btoa(String.fromCharCode(...new Uint8Array(r.result)));
+      drop.querySelector('.su-d1').textContent=f.name+' ✓';
+      drop.querySelector('.su-d2').textContent=t('su_pdf_hint');
+      $('#su-rtext').focus()};
+    r.readAsArrayBuffer(f);
+  }else{
+    const r=new FileReader();
+    r.onload=()=>{$('#su-rtext').value=r.result;
+      drop.querySelector('.su-d1').textContent=f.name+' ✓';
+      drop.querySelector('.su-d2').textContent=t('su_loaded')};
+    r.readAsText(f);
+  }
+}
+async function setupRun(){
+  if(SU.running)return;
+  const company=$('#su-company').value.trim(),role=$('#su-role').value.trim(),jd=$('#su-jd').value.trim();
+  if(!company||!role||!jd){toast(t('su_need'));return}
+  const body={company,role,jd,notes:$('#su-notes').value.trim(),
+    resume_text:($('#su-rtext')?$('#su-rtext').value.trim():''),
+    resume_pdf_b64:SU.pdfB64,replace_resume:!$('#su-rwrap').hidden&&!!(state.ws&&state.ws.resume)};
+  SU.running=true;
+  const go_=$('#su-go');go_.disabled=true;go_.textContent=t('su_running');
+  const log=$('#su-log');log.hidden=false;log.innerHTML='';
+  const line=(txt,cls)=>{const d=document.createElement('div');d.className='su-line '+(cls||'');d.textContent=txt;log.appendChild(d)};
+  try{
+    const base=(state.src==='server'&&state.serverBase)?state.serverBase:(LV.backend||location.origin);
+    const resp=await fetch(base+'/api/setup',{method:'POST',body:JSON.stringify(body)});
+    if(!resp.ok){line('[ERR] '+await resp.text(),'err');return}
+    const reader=resp.body.getReader();const dec=new TextDecoder();let buf='';let ok=null;
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n'))>=0){
+        const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);
+        if(ln.startsWith('##STEP '))line(ln.slice(7));
+        else if(ln.startsWith('##ERR '))line(ln.slice(6),'err');
+        else if(ln.startsWith('##OK ')){try{ok=JSON.parse(ln.slice(5))}catch(e){}}
+      }
+    }
+    if(ok){
+      line(t('su_done')+'：'+ok.name,'ok');
+      await tryServer();
+      setTimeout(()=>{MK.personas=null;go('#/overview')},900);
+    }
+  }catch(e){line('[ERR] '+e,'err')}
+  finally{SU.running=false;go_.disabled=false;go_.textContent=t('su_go')}
 }
 function renderMock(){
   const el=$('#v-mock');

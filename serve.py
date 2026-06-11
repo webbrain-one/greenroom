@@ -18,6 +18,7 @@
     /config            personas（自动扫 jobs/）+ 模型与 key 状态
     /api/answer        实时提词（流式纯文本）
     /api/mock          模拟面试：面试官出题 / 教练报告（流式纯文本）
+    /api/setup         不依赖 Claude 的工作台生成：简历+公司+岗位+JD → resume/job/intel（流式进度）
 """
 import json
 import os
@@ -282,6 +283,156 @@ def build_mock_coach_prompt(slug):
 {jd or ''}"""
 
 
+# ---------------- 工作台生成（/api/setup：不依赖 Claude 的入口） ----------------
+
+def llm_complete(system, user, max_tokens=4000):
+    """非流式补全（生成工作台文件用）。"""
+    payload = {"model": get_model(),
+               "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+               "stream": False, "temperature": 0.3, "max_tokens": max_tokens}
+    if "deepseek" in get_api_base():
+        payload["thinking"] = {"type": "disabled"}
+    req = urllib.request.Request(
+        get_api_base() + "/chat/completions", data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {get_api_key()}"},
+        method="POST")
+    with urllib.request.urlopen(req, timeout=180) as resp:
+        obj = json.loads(resp.read().decode("utf-8"))
+    return obj["choices"][0]["message"]["content"]
+
+
+def split_files(text):
+    """按 ===FILE:path=== 标记切多文件输出。"""
+    out = {}
+    cur = None
+    for line in text.splitlines():
+        m = re.match(r"^===FILE:(.+?)===\s*$", line.strip())
+        if m:
+            cur = m.group(1).strip()
+            out[cur] = []
+            continue
+        if line.strip() == "===END===":
+            cur = None
+            continue
+        if cur is not None:
+            out[cur].append(line)
+    return {k: "\n".join(v).strip() + "\n" for k, v in out.items()}
+
+
+SETUP_RESUME_SYS = """你负责把候选人的简历原文转写成 greenroom 工作台的两个 Markdown 文件。只输出文件内容，用标记分隔，不加任何解释。
+
+输出格式（严格遵守）：
+===FILE:resume.md===
+---
+type: resume
+name: <候选人姓名>
+updated: <YYYY-MM>
+---
+
+# <姓名>
+
+<联系方式一行>
+
+## <分区名，如 工作经历>
+
+### <公司>｜<岗位>｜<YYYY.MM – YYYY.MM 或 至今>
+
+- <要点，忠实原文，不增不减不润色>
+…
+===FILE:profile.md===
+---
+type: profile
+name: <姓名>
+updated: <YYYY-MM>
+---
+
+# 候选人档案
+
+<三五行：当前身份、履历主线、可量化亮点，全部来自简历原文>
+===END===
+
+规则：忠实转写、零编造；日期一律「YYYY.MM – YYYY.MM」（在职用「至今」）；条目标题必须是「公司｜岗位｜日期」三段式（全角｜）；教育经历放「## 教育经历」分区。"""
+
+SETUP_JOB_SYS = """你负责为 greenroom 面试准备工作台生成一个新岗位的档案。只输出文件内容，用标记分隔，不加任何解释。
+
+第一行先单独输出岗位的目录名：SLUG: <小写英文-连字符，如 acme-product-manager>
+
+然后输出两个文件：
+===FILE:jobs/{slug}/job.md===
+---
+type: job
+company: <公司名>
+role: <岗位名>
+domain: <公司官网域名，凭常识填，不确定留空>
+status: tracking
+updated: <YYYY-MM>
+---
+
+# <公司> · <岗位>
+
+<JD 原文，原样保留>
+
+<若有补充信息，列在「## 补充信息」下>
+===FILE:jobs/{slug}/intel.md===
+---
+type: intel
+job: {slug}
+updated: <YYYY-MM>
+---
+
+# <公司> · <岗位> · 岗位情报（首稿）
+
+> 本文件由模型基于自身知识生成（未联网调研）。建议之后用 /greenroom:job-intel 做带 web 检索的深度版替换。
+
+## 公司概况
+<你所知的公司业务、阶段、文化，三五条；不确定的明确标注「待核实」>
+
+## JD 拆解
+<逐条拆 JD 要求 → 这条考察什么、候选人简历里哪段经历能对上（对照下方简历）>
+
+## 高概率考题（按轮次）
+<HR 轮 3 题 / 业务面 5 题 / 高管面 2 题，贴着 JD 与简历出>
+
+## 建议准备动作
+<三条以内>
+===END===
+
+规则：JD 原文一字不动；公司信息凭真实知识、宁缺毋滥；考题必须扣 JD 和简历的交集。"""
+
+
+def setup_claims_skeleton():
+    return """---
+type: claims
+updated: {date}
+---
+
+# 口径记录
+
+> 你对外说过的每个数字、职级、时间线的统一说法。逐字稿生成与实时提词都以此为约束；每轮面试后回写。
+
+## 红线
+
+- （把绝不能说错的事实写在这里，例如职级、离职原因的统一表述）
+
+## 台账
+
+| ID | 条目 | 统一口径 | 版本备选 | 状态 | 范围 | 备注 |
+|----|------|----------|----------|------|------|------|
+""".replace("{date}", __import__("datetime").date.today().strftime("%Y-%m"))
+
+
+def setup_storybank_skeleton():
+    return """---
+type: story-bank
+updated: {date}
+---
+
+# 经历库
+
+> 真实经历整理成经历卡：事实和数字只有一份、都标出处，讲法按岗位选。用 /greenroom:story-bank 生成，或手写。
+""".replace("{date}", __import__("datetime").date.today().strftime("%Y-%m"))
+
+
 # ---------------- 工作台打包 ----------------
 
 def workspace_bundle():
@@ -367,6 +518,8 @@ class Handler(BaseHTTPRequestHandler):
             self._handle_answer()
         elif self.path == "/api/mock":
             self._handle_mock()
+        elif self.path == "/api/setup":
+            self._handle_setup()
         else:
             self._send(404, b"not found")
 
@@ -437,6 +590,102 @@ class Handler(BaseHTTPRequestHandler):
                     messages.append({"role": role, "content": content})
             max_tokens = 500
         self._stream_upstream(build_payload(messages, 0.5, max_tokens), api_key)
+
+    def _handle_setup(self):
+        """不依赖 Claude 的工作台生成：简历转写 + 岗位档案 + 调研底稿，流式进度。
+        协议：POST JSON {company, role, jd, notes?, resume_text?, resume_pdf_b64?, replace_resume?}
+        响应：text/plain 按行——##STEP 进度 / ##OK {json} / ##ERR 信息"""
+        req = self._read_json()
+        if req is None:
+            self._send(400, b"bad request")
+            return
+        company = (req.get("company") or "").strip()
+        role = (req.get("role") or "").strip()
+        jd = (req.get("jd") or "").strip()
+        notes = (req.get("notes") or "").strip()
+        resume_text = (req.get("resume_text") or "").strip()
+        if not (company and role and jd):
+            self._send(400, "公司、岗位、JD 为必填".encode("utf-8"))
+            return
+        if WORKSPACE is None:
+            self._send(400, "服务未挂载工作台目录（启动时：python3 serve.py ~/my-greenroom）".encode("utf-8"))
+            return
+        api_key = self._require_key()
+        if not api_key:
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+        def emit(line):
+            try:
+                self.wfile.write((line + "\n").encode("utf-8"))
+                self.wfile.flush()
+            except Exception:
+                pass
+
+        try:
+            WORKSPACE.mkdir(parents=True, exist_ok=True)
+            # 1) 简历：提供了文本，且（无 resume.md 或要求替换）才转写
+            has_resume = (WORKSPACE / "resume.md").exists()
+            if resume_text and (req.get("replace_resume") or not has_resume):
+                emit("##STEP 正在转写简历（契约格式 + 候选人档案）…")
+                today = __import__("datetime").date.today().strftime("%Y-%m")
+                out = llm_complete(SETUP_RESUME_SYS, f"（今天日期：{today}，updated 字段用它）\n\n" + resume_text[:20000])
+                files = split_files(out)
+                for rel in ("resume.md", "profile.md"):
+                    if files.get(rel):
+                        (WORKSPACE / rel).write_text(files[rel], encoding="utf-8")
+            elif resume_text:
+                emit("##STEP 已有 resume.md，跳过简历转写")
+            # PDF 原件存档（可选）
+            b64 = req.get("resume_pdf_b64") or ""
+            if b64 and len(b64) < 14_000_000:
+                try:
+                    import base64
+                    (WORKSPACE / "resume.pdf").write_bytes(base64.b64decode(b64))
+                    emit("##STEP 简历 PDF 原件已存入工作台")
+                except Exception:
+                    emit("##STEP PDF 存档失败（不影响后续）")
+            # 2) 岗位档案 + 情报首稿
+            emit("##STEP 正在生成岗位档案与调研底稿…")
+            today = __import__("datetime").date.today().strftime("%Y-%m")
+            user = (f"（今天日期：{today}，updated 字段用它）\n公司：{company}\n岗位：{role}\n\n# JD\n{jd[:12000]}\n\n# 补充信息\n{notes or '无'}"
+                    f"\n\n# 候选人简历（用于 JD 拆解对照）\n{_read_ws('resume.md')[:8000] or '（暂无）'}")
+            out = llm_complete(SETUP_JOB_SYS, user, 5000)
+            m = re.search(r"^SLUG:\s*([a-z0-9][a-z0-9-]{1,48})\s*$", out, re.M)
+            if not m:
+                emit("##ERR 模型未返回有效岗位目录名，请重试")
+                return
+            slug = m.group(1)
+            if (WORKSPACE / "jobs" / slug).exists():
+                emit(f"##ERR 岗位 {slug} 已存在（同一岗位重复添加？如需重建请先在工作台删除该目录）")
+                return
+            files = {k.replace("{slug}", slug): v for k, v in split_files(out).items()}
+            allowed = {f"jobs/{slug}/job.md", f"jobs/{slug}/intel.md"}
+            wrote = 0
+            for rel, content in files.items():
+                if rel not in allowed or not content.strip():
+                    continue
+                fp = WORKSPACE / rel
+                fp.parent.mkdir(parents=True, exist_ok=True)
+                fp.write_text(content, encoding="utf-8")
+                wrote += 1
+            if not wrote:
+                emit("##ERR 模型输出里没有可写入的岗位文件，请重试")
+                return
+            # 3) 骨架补齐
+            if not (WORKSPACE / "claims.md").exists():
+                (WORKSPACE / "claims.md").write_text(setup_claims_skeleton(), encoding="utf-8")
+                emit("##STEP 已创建口径记录骨架")
+            if not (WORKSPACE / "story-bank.md").exists():
+                (WORKSPACE / "story-bank.md").write_text(setup_storybank_skeleton(), encoding="utf-8")
+            emit("##STEP 写入完成")
+            emit("##OK " + json.dumps({"slug": slug, "name": f"{company} · {role}"}, ensure_ascii=False))
+        except Exception as e:
+            emit(f"##ERR {e}")
 
     def _stream_upstream(self, payload, api_key):
         up_req = urllib.request.Request(
