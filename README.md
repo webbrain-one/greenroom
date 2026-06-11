@@ -99,6 +99,8 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 - [x] 控制台内置实时提词客户端（v0.2.0）
 - [x] 行业 × 岗位公共知识库底座 + industry-brief（v0.3.0）
 - [x] 服务直连免选文件夹（serve.py + /workspace/bundle 契约）、简历视图、双语界面、知识库前端、悬浮提词小窗（v0.4.0）
+- [x] 行业×岗位知识库 15 行业 89 岗（内行视角+追问链）、模拟面试视图（/api/mock 面试官人格+教练报告口径对账）、实时助手提词一屏化+误触发合并+垫场句（v0.6.0）
+- [ ] 转写说话人分离（diarization，FunASR cam++ 路线）——当前靠 BlackHole 物理通道分离（系统音频=只有面试官）
 - [ ] 悬浮提词 v2：Electron 常驻小窗——`setContentProtection` 对屏幕共享隐身、贴摄像头位置吸附、毛玻璃质感（对标 macOS 新 Siri 浮层）、系统音频直采（免 BlackHole）
 - [ ] knowledge/ 条目扩充：互联网增长、后端工程、咨询、金融等方向
 - [ ] 工作台生成的非 skills 实现（CLI / 托管 agent，同一契约）
