@@ -2,6 +2,7 @@
 *.pyc
 __pycache__/
 node_modules/
+tools/.avatar-cache/
 # 真实工作台数据永远不进仓库
 my-greenroom/
 workspace/

@@ -70,7 +70,7 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 - **逐字稿**：题卡视图（题号 / 谁高频问 / 要点提纲 / 折叠口径），左侧题目录随滚动高亮，速查模式一键只看提纲
 - **经历库**：左侧卡片索引随滚动高亮，告别从头翻到尾
 - **资料**：左侧分组目录树 + 右侧阅读窗，文内目录、上一篇/下一篇
-- **知识库**：随产品内置的行业 × 岗位公共条目，线条小人插图卡片，点开即读
+- **知识库**：随产品内置的行业 × 岗位公共条目，每岗一张像素头像工卡（岗位名作种子确定性生成，行业决定服装色与眼镜/帽子概率），点开即读
 - **实时助手**：内置提词客户端——视口内布局（提词卡内部滚动，长答案不再把转写和操作条顶走）、双引擎转写（本地 FunASR 优先 / Chrome Web Speech 回退）、输入设备可选 + 电平实测（BlackHole 系统音频排障）、静音自动触发、流式提词、悬浮提词小窗（置顶，可拖到摄像头下方）、追加指令、打字兜底；连接你自己跑的本地后端
 - **搜索**：⌘F / Ctrl+F 全局跳转（岗位、题目、资料、知识库、口径）
 - 口径记录与方法论在页脚入口，需要时再看
@@ -100,6 +100,7 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 - [x] 行业 × 岗位公共知识库底座 + industry-brief（v0.3.0）
 - [x] 服务直连免选文件夹（serve.py + /workspace/bundle 契约）、简历视图、双语界面、知识库前端、悬浮提词小窗（v0.4.0）
 - [x] 行业×岗位知识库 15 行业 89 岗（内行视角+追问链）、模拟面试视图（/api/mock 面试官人格+教练报告口径对账）、实时助手提词一屏化+误触发合并+垫场句（v0.6.0）
+- [x] 岗位像素头像：DiceBear pixel-art（CC0），构建期预生成嵌入、每岗唯一、行业气质参数（v0.6.1）
 - [ ] 转写说话人分离（diarization，FunASR cam++ 路线）——当前靠 BlackHole 物理通道分离（系统音频=只有面试官）
 - [ ] 悬浮提词 v2：Electron 常驻小窗——`setContentProtection` 对屏幕共享隐身、贴摄像头位置吸附、毛玻璃质感（对标 macOS 新 Siri 浮层）、系统音频直采（免 BlackHole）
 - [ ] knowledge/ 条目扩充：互联网增长、后端工程、咨询、金融等方向
@@ -111,3 +112,5 @@ The console UI is bilingual (中文 / English, toggle in the top bar).
 ## License
 
 MIT © 2026 [Yunyue Li](https://github.com/YunyueLi)
+
+知识库岗位头像使用 [DiceBear](https://www.dicebear.com/) 的 [Pixel Art 风格](https://www.dicebear.com/styles/pixel-art/)（画师 [Plastic Jam](https://www.figma.com/community/file/1198754108850888330)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)），由 `tools/embed-avatars.py` 构建期预生成嵌入，运行时零网络请求。
