@@ -1,5 +1,7 @@
 # greenroom · 候场
 
+**[▶ Live demo](https://yunyueli.github.io/greenroom/) — runs the full console in your browser on fictional data, nothing uploaded.**
+
 **An open-source interview preparation workbench.** Give it your resume, a target company and the JD — eight Claude skills run the full pipeline: company and interviewer research, an experience bank mined from what you actually did, verbatim spoken scripts, industry reference reading, mock interviews and post-round debriefs. A quiet claim ledger keeps every number and statement consistent across rounds. Everything lives in one Markdown folder on your machine, read by a local-first single-file console; nothing is uploaded anywhere.
 
 > The greenroom is where performers wait and prepare before going on stage. 候场：上台之前，把每一句话备好、对好。
@@ -18,6 +20,8 @@ npx skills add YunyueLi/greenroom
 ```
 
 Manual: copy `skills/*` into `~/.claude/skills/`.
+
+**Just want the console?** [Download `greenroom-console.html`](https://github.com/YunyueLi/greenroom/releases/latest) from the latest release — a single zero-dependency file. Open it, drag your workspace folder in (or press the demo button). No install, no build, nothing uploaded.
 
 ## Quick start
 

@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
+
+## v0.17.0 — 2026-06
+- **Live demo + landing page.** A polished `index.html` deployed to GitHub Pages; the console auto-loads the embedded demo workspace via `?demo`, so visitors land straight in the full product on fictional data — nothing uploaded.
+
+## v0.16.0 — 2026-06
+- **Four more industries** filling the gaps surfaced by research: Energy & Environment (solar/wind, storage, carbon & ESG, power, environmental), Agriculture & Food, Travel & Hospitality, Legal Services. Plus clinical roles (clinician, nurse, clinical pharmacist) added to Healthcare. 15 industries, 155 role playbooks.
+
+## v0.15.0 — 2026-06
+- **Sports & Entertainment industry** (esports, sports, talent agency, live shows) with esports event ops, club manager, team analyst, caster, talent agent, show producer, sports marketing. Added Game Producer.
+
+## v0.14.0 — 2026-06
+- **Roles encyclopedia rebuilt to highest standard.** Function axis redefined into 11 mutually-exclusive groups, each with a primary-deliverable boundary rule (hover to see it): split AI·Data → Algorithm·AI + Data, split Consulting·HR·Legal → Strategy·Consulting + People·Legal·Admin. Role library 60 → 128 base+specialized; every industry's segments filled out.
+
+## v0.13.0–v0.13.1 — 2026-06
+- **Function × industry as a composition model (A×B).** Functions are base roles; industries are a context layer with hardcore briefs. Any combination produces content — no empty cells. Added Consumer Retail (incl. beauty). Lanyard badge clip fixed to actually thread through the card hole.
+
+## v0.10.0–v0.12.0 — 2026-06
+- Resume life timeline v2 (proportional bands + content cards + leader lines). Orthogonal function × industry filtering with live-linked counts. Live copilot role switcher as an anchored menu. Experience bank profile-card removed.
+
+## v0.8.0–v0.9.2 — 2026-06
+- `serve.py` upgraded to a full reference backend (`/api/answer` + `/api/mock` + `/config` + `/api/setup`); personas auto-discovered from `jobs/`. No-Claude "Add role" screen generates the workspace from a dropped resume + pasted JD. Job timelines.
+
+## v0.6.0–v0.7.x — 2026-06
+- Mock-interview view (interviewer persona + coach report with claim reconciliation). Roles encyclopedia with DiceBear pixel-art ID badges. Reading anchor for the live prompter; screen-share safety notice. Single-stage immersive mock setup.
+
+## v0.1.0–v0.5.0 — 2026-06
+- Initial release: 8 skills (the full prep pipeline) + the claim ledger mechanism + a single-file local-first console (overview, resume, experience bank, library, roles, live copilot) + the workspace data contract. Bilingual UI.
