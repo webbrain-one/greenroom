@@ -1,6 +1,6 @@
 ---
 industry: 地产建筑
-order: 19
+order: 21
 kind: industry
 updated: 2026-06
 ---
