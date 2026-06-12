@@ -1,6 +1,6 @@
 ---
 industry: 智能制造
-order: 17
+order: 18
 kind: industry
 updated: 2026-06
 ---

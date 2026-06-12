@@ -1,6 +1,6 @@
 ---
 industry: 公共部门
-order: 19
+order: 20
 kind: industry
 updated: 2026-06
 ---
