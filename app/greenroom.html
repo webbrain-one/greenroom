@@ -1407,17 +1407,78 @@ function render(){
 $$('#mainnav button').forEach(b=>b.onclick=()=>go(b.dataset.r));
 
 const statusLabel=st=>({tracking:t('st_tracking'),applied:t('st_applied'),interviewing:t('st_interviewing'),offer:t('st_offer'),closed:t('st_closed')}[st]||st);
-/* 公司 logo：job.md frontmatter 的 logo:（高清 URL，优先）→ domain:（Google favicon 兜底）→ 公司名首字母章。
-   链式回退：logo 加载失败自动换 favicon，再失败露出首字母。 */
+/* 公司 logo：优先 job.md frontmatter 的 logo:（高清直链，setup 时已自动解析写入）；
+   缺省时前端自动解析高清图标——App Store 官方图标(JSONP) → Clearbit → Google favicon(滤掉 404 通用地球) → DuckDuckGo → 公司名首字母章。
+   异步：先出首字母，拿到高清图标再贴上；结果按「公司|域名」缓存。 */
 function jobLogo(j,size){
-  const direct=(j.fm.logo||'').trim();
+  const logo=(j.fm.logo||'').trim();
   const dom=(j.fm.domain||'').trim();
-  const gurl=dom?`https://www.google.com/s2/favicons?domain=${encodeURIComponent(dom)}&sz=128`:'';
-  const src=direct||gurl;
-  const alt=(direct&&gurl)?gurl:'';
-  const ch=esc((j.fm.company||j.slug).trim().charAt(0).toUpperCase());
-  return `<span class="jlogo${size==='lg'?' lg':''}"><i>${ch}</i>${src?`<img src="${esc(src)}"${alt?` data-alt="${esc(alt)}"`:''} alt="" loading="lazy" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.removeAttribute('data-alt')}else{this.remove()}">`:''}</span>`;
+  const company=(j.fm.company||j.slug||'').trim();
+  const ch=esc(company.charAt(0).toUpperCase()||'·');
+  const cls='jlogo'+(size==='lg'?' lg':'');
+  const da=`data-company="${esc(company)}" data-domain="${esc(dom)}"`;
+  if(logo) return `<span class="${cls}" ${da}><i>${ch}</i><img src="${esc(logo)}" alt="" loading="lazy" onerror="this.remove()"></span>`;
+  return `<span class="${cls}" ${da} data-logo-resolve="1"><i>${ch}</i></span>`;
 }
+/* —— 高清 logo 自动解析（纯前端，无需后端；iTunes 走 JSONP，favicon 用尺寸守卫滤掉通用地球）—— */
+const _logoCache={};
+function _normName(s){return (s||'').toLowerCase().replace(/[\s\-–—_·•|()\[\]【】（）.,，、]+/g,'');}
+function _probeImg(src,minW){return new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};const im=new Image();im.onload=()=>fin(im.naturalWidth>=minW?src:'');im.onerror=()=>fin('');setTimeout(()=>fin(''),6500);im.src=src;});}
+function _itunesIcon(company,dom){return new Promise(res=>{
+  if(!company)return res('');
+  const labels=(dom||'').split('.').filter(Boolean);
+  const domLabel=labels.length>=2?labels[labels.length-2]:(labels[0]||'');
+  const cb='__gricb'+Math.floor(performance.now()).toString(36)+Math.floor(Math.random()*1e6).toString(36);
+  const cc=/[一-鿿]/.test(company)?'cn':'us';
+  const s=document.createElement('script');let done=false;
+  const fin=v=>{if(done)return;done=true;try{delete window[cb]}catch(e){}s.remove();res(v||'')};
+  window[cb]=data=>{try{
+    const t=_normName(company);let fb='';
+    for(const r of (data&&data.results||[])){const nn=_normName(r.trackName);
+      const strong=nn&&(nn===t||nn.startsWith(t)||(t.startsWith(nn)&&nn.length>=4)||nn.includes(t)||t.includes(nn));
+      if(!strong)continue;
+      let a=r.artworkUrl512||r.artworkUrl100||r.artworkUrl60||'';if(!a)continue;
+      a=a.replace(/\/\d+x\d+(bb)?\.(png|jpe?g)$/,'/512x512bb.png');
+      if(domLabel){                                                       // 有域名：开发者官网域名 / 厂商名 佐证才信，杜绝同名误配
+        let host='';try{host=new URL(r.sellerUrl||'').hostname||''}catch(e){}
+        const artist=(r.artistName||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+        if(host.toLowerCase().split('.').includes(domLabel)||(domLabel.length>=4&&artist.includes(domLabel)))return fin(a);
+      }else if(!fb){fb=a;}                                                // 无域名：留首个强名匹配兜底
+    }
+    return fin(fb);
+  }catch(e){fin('')}};
+  s.onerror=()=>fin('');setTimeout(()=>fin(''),6500);
+  s.src=`https://itunes.apple.com/search?term=${encodeURIComponent(company)}&entity=software&limit=8&country=${cc}&callback=${cb}`;
+  document.head.appendChild(s);
+});}
+async function resolveLogoUrl(company,dom){
+  const key=company+'|'+dom;
+  if(key in _logoCache)return _logoCache[key];
+  const p=(async()=>{
+    const it=await _itunesIcon(company,dom); if(it)return it;                                                          // 1) App Store 官方图标 512px（域名佐证）
+    if(dom){
+      const cb=await _probeImg(`https://logo.clearbit.com/${encodeURIComponent(dom)}?size=256`,64); if(cb)return cb;    // 2) Clearbit 公司 logo
+      const gf=await _probeImg(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(dom)}&sz=128`,32); if(gf)return gf; // 3) Google favicon（≥32 滤掉 16px 通用地球）
+      const dg=await _probeImg(`https://icons.duckduckgo.com/ip3/${encodeURIComponent(dom)}.ico`,32); if(dg)return dg;  // 4) DuckDuckGo favicon
+    }
+    return '';
+  })();
+  _logoCache[key]=p;
+  let url=''; try{url=await p}catch(e){} _logoCache[key]=url; return url;
+}
+function _paintLogo(span){
+  if(!span||span.dataset.logoResolve!=='1')return;
+  span.dataset.logoResolve='0';
+  const company=span.dataset.company||'',dom=span.dataset.domain||'';
+  if(!company&&!dom)return;
+  resolveLogoUrl(company,dom).then(url=>{
+    if(!url||span.querySelector('img'))return;
+    const img=document.createElement('img');img.alt='';img.loading='lazy';img.onerror=()=>img.remove();img.src=url;span.appendChild(img);
+  });
+}
+function hydrateLogos(){document.querySelectorAll('.jlogo[data-logo-resolve="1"]').forEach(_paintLogo);}
+(function(){const run=()=>{let raf=0;new MutationObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;hydrateLogos()})}).observe(document.documentElement,{childList:true,subtree:true});hydrateLogos();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();})();
 function emptyBlock(ico,title,desc,cmd){
   return `<div class="empty"><h3>${title}</h3><p>${desc}</p>
   ${cmd?`<span class="cmdchip" onclick="copyText('${cmd}')">${cmd}<span class="cc">点击复制</span></span>`:''}</div>`;

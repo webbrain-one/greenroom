@@ -2,6 +2,9 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.18.0 — 2026-06
+- **Automatic high-resolution company logos.** Add a job (or upload materials via `/api/setup`) and greenroom resolves a crisp official icon on its own — no manual URL hunting. The ladder: App Store official icon (512px, via the iTunes search API) → Clearbit → site `apple-touch-icon` → Google favicon → DuckDuckGo → letter monogram. App Store hits require **domain corroboration** (the developer's site domain or vendor name must match the job's domain) so a generic name like "Converge" can't pull in an unrelated app's icon. The console resolves client-side too (iTunes via JSONP, favicon guarded by a 32px minimum to reject Google's 404 globe placeholder), and `/api/setup` writes the resolved URL straight into `job.md`. New `/api/resolve-logo` endpoint in `serve.py`.
+
 ## v0.17.0 — 2026-06
 - **Live demo + landing page.** A polished `index.html` deployed to GitHub Pages; the console auto-loads the embedded demo workspace via `?demo`, so visitors land straight in the full product on fictional data — nothing uploaded.
 

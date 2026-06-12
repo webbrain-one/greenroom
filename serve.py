@@ -24,11 +24,12 @@ import json
 import os
 import sys
 import re
+import struct
 import webbrowser
 import urllib.request
 import urllib.error
 from pathlib import Path
-from urllib.parse import urlparse, parse_qs, unquote
+from urllib.parse import urlparse, parse_qs, unquote, quote, urlencode
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 8787
@@ -497,6 +498,141 @@ def workspace_bundle():
     return {"root": WORKSPACE.name if WORKSPACE else "", "files": files, "assets": assets}
 
 
+# ---------------- 公司高清 logo 自动解析（/api/resolve-logo + setup 内嵌） ----------------
+
+_LOGO_UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+                          "(KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+            "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8"}
+_logo_cache = {}
+
+
+def _img_size(data):
+    """从图片字节读宽高（PNG / JPEG / GIF / ICO），读不出返回 (0, 0)。"""
+    try:
+        if data[:8] == b"\x89PNG\r\n\x1a\n":
+            w, h = struct.unpack(">II", data[16:24]); return w, h
+        if data[:6] in (b"GIF87a", b"GIF89a"):
+            w, h = struct.unpack("<HH", data[6:10]); return w, h
+        if data[:2] == b"\xff\xd8":  # JPEG：扫到 SOF 段读尺寸
+            i, n = 2, len(data)
+            while i + 9 < n:
+                if data[i] != 0xFF:
+                    i += 1; continue
+                m = data[i + 1]
+                if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
+                    h, w = struct.unpack(">HH", data[i + 5:i + 9]); return w, h
+                i += 2 + struct.unpack(">H", data[i + 2:i + 4])[0]
+            return 0, 0
+        if data[:4] == b"\x00\x00\x01\x00":  # ICO：取最大一帧
+            cnt = struct.unpack("<H", data[4:6])[0]; best = 0
+            for k in range(cnt):
+                wb = data[6 + k * 16]; best = max(best, 256 if wb == 0 else wb)
+            return best, best
+    except Exception:
+        pass
+    return 0, 0
+
+
+def _fetch_img(url, timeout=4, limit=900_000):
+    """取图并校验，返回 (url, 最大边, 字节数) 或 None。拒绝非 200 / 非图片 / HTML。"""
+    try:
+        req = urllib.request.Request(url, headers=_LOGO_UA)
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            if r.status != 200:
+                return None
+            ctype = (r.headers.get("Content-Type") or "").lower()
+            data = r.read(limit)
+        if not data:
+            return None
+        head = data[:64].lstrip().lower()
+        if head.startswith(b"<!doctype") or head.startswith(b"<html") or "html" in ctype:
+            return None
+        if "image" not in ctype and not url.split("?")[0].lower().endswith((".ico", ".png", ".jpg", ".jpeg", ".gif")):
+            return None
+        w, h = _img_size(data)
+        return (url, max(w, h), len(data))
+    except Exception:
+        return None
+
+
+def _itunes_icon(company, domain=""):
+    """App Store 官方图标（消费类 App 最准，512px）。命名强匹配 + 域名佐证（开发者官网域名含本域名主词，或厂商名含主词≥4），
+    杜绝『同名无关 App』误配（如 converge.ai 误命中第三方 Converge App）。给了 domain 却佐证不上就不返回，交给域名权威源。"""
+    norm = lambda s: re.sub(r"[\s\-–—_·•|()\[\]【】（）.,，、]+", "", (s or "").lower())
+    target = norm(company)
+    if not target:
+        return ""
+    labels = [x for x in domain.split(".") if x]
+    dom_label = labels[-2] if len(labels) >= 2 else (labels[0] if labels else "")
+    countries = ["cn", "us"] if re.search(r"[一-鿿]", company) else ["us", "cn"]
+    fallback = ""
+    for cc in countries:
+        try:
+            q = urlencode({"term": company, "entity": "software", "limit": 8, "country": cc})
+            req = urllib.request.Request("https://itunes.apple.com/search?" + q, headers=_LOGO_UA)
+            with urllib.request.urlopen(req, timeout=5) as r:
+                if r.status != 200:
+                    continue
+                results = json.loads(r.read(300_000).decode("utf-8", "ignore")).get("results", [])
+            for it in results:
+                nn = norm(it.get("trackName"))
+                if not nn:
+                    continue
+                strong = (nn == target or nn.startswith(target)
+                          or (target.startswith(nn) and len(nn) >= 4)
+                          or target in nn or nn in target)
+                if not strong:
+                    continue
+                art = it.get("artworkUrl512") or it.get("artworkUrl100") or it.get("artworkUrl60") or ""
+                if not art:
+                    continue
+                art = re.sub(r"/\d+x\d+(bb)?\.(png|jpe?g)$", "/512x512bb.png", art)
+                if dom_label:
+                    try:
+                        host_labels = set((urlparse(it.get("sellerUrl") or "").hostname or "").lower().split("."))
+                    except Exception:
+                        host_labels = set()
+                    artist = re.sub(r"[^a-z0-9]", "", (it.get("artistName") or "").lower())
+                    if dom_label in host_labels or (len(dom_label) >= 4 and dom_label in artist):
+                        return art            # 域名佐证通过 → 强信任
+                    # 有 domain 但本条佐证不上 → 跳过，避免误配
+                elif not fallback:
+                    fallback = art            # 无 domain 时，留首个强名匹配兜底
+        except Exception:
+            continue
+    return fallback
+
+
+def resolve_logo(company, domain):
+    """解析公司高清图标，返回直链或空串。结果按 公司|域名 缓存。
+    阶梯：App Store 官方图标 → Clearbit → 站点 apple-touch-icon → Google favicon(过滤通用地球) → DuckDuckGo。"""
+    company = (company or "").strip()
+    domain = re.sub(r"^https?://", "", (domain or "").strip().lower()).split("/")[0]
+    key = company + "|" + domain
+    if key in _logo_cache:
+        return _logo_cache[key]
+    found = _itunes_icon(company, domain)  # mzstatic 512；命名强匹配 + 域名佐证，不再回探
+    if not found and domain:
+        v = _fetch_img(f"https://logo.clearbit.com/{quote(domain)}?size=256")
+        if v and v[1] >= 64:
+            found = v[0]
+    if not found and domain:
+        for path in ("apple-touch-icon.png", "apple-touch-icon-precomposed.png"):
+            v = _fetch_img(f"https://{domain}/{path}")
+            if v and v[1] >= 96:
+                found = v[0]; break
+    if not found and domain:  # Google favicon：通用地球是 404（已拒）或 16px，这里再卡 32
+        v = _fetch_img(f"https://www.google.com/s2/favicons?domain={quote(domain)}&sz=128")
+        if v and v[1] >= 32:
+            found = v[0]
+    if not found and domain:
+        v = _fetch_img(f"https://icons.duckduckgo.com/ip3/{quote(domain)}.ico")
+        if v and v[1] >= 32:
+            found = v[0]
+    _logo_cache[key] = found
+    return found
+
+
 # ---------------- HTTP ----------------
 
 class Handler(BaseHTTPRequestHandler):
@@ -531,6 +667,11 @@ class Handler(BaseHTTPRequestHandler):
         elif route == "/config":
             cfg = {"has_key": bool(get_api_key()), "model": get_model(), "personas": list_personas()}
             self._send(200, json.dumps(cfg, ensure_ascii=False).encode("utf-8"),
+                       "application/json; charset=utf-8")
+        elif route == "/api/resolve-logo":
+            qs = parse_qs(url.query)
+            logo = resolve_logo((qs.get("company") or [""])[0], (qs.get("domain") or [""])[0])
+            self._send(200, json.dumps({"logo": logo}, ensure_ascii=False).encode("utf-8"),
                        "application/json; charset=utf-8")
         elif route == "/workspace/bundle":
             if WORKSPACE is None:
@@ -789,6 +930,23 @@ class Handler(BaseHTTPRequestHandler):
                 jtxt = jp.read_text(encoding="utf-8")
                 if "## 时间线" not in jtxt:
                     jp.write_text(jtxt.rstrip() + f"\n\n## 时间线\n\n- {today_full} 建档\n", encoding="utf-8")
+            except Exception:
+                pass
+            # logo：自动解析公司高清图标，写进 job.md frontmatter（用户上传材料后零手动）
+            try:
+                jtxt = jp.read_text(encoding="utf-8")
+                if not re.search(r"^logo:\s*\S", jtxt, re.M):
+                    mdom = re.search(r"^domain:\s*(.+)$", jtxt, re.M)
+                    dom = mdom.group(1).strip() if mdom else ""
+                    emit("##STEP 正在解析公司高清图标…")
+                    logo = resolve_logo(company, dom)
+                    if logo:
+                        anchor = r"^(domain:.*)$" if mdom else r"^(role:.*)$"
+                        jtxt = re.sub(anchor, lambda m: m.group(1) + "\nlogo: " + logo, jtxt, count=1, flags=re.M)
+                        jp.write_text(jtxt, encoding="utf-8")
+                        emit("##STEP 已写入高清图标")
+                    else:
+                        emit("##STEP 未匹配到图标，先用公司名首字母（可手动补 logo:）")
             except Exception:
                 pass
             # 3) 骨架补齐
