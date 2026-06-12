@@ -2909,6 +2909,8 @@ applyI18n();
 buildPalIndex();
 render();
 (async()=>{
+  /* 托管 demo（GitHub Pages 等）：?demo 直接载入内嵌示例工作台，跳过后端探测 */
+  if(new URLSearchParams(location.search).has('demo')){loadDemo();return}
   if(await tryServer())return;
   tryAutoReconnect();
 })();
