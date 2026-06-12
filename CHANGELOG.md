@@ -2,6 +2,9 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.19.1 — 2026-06
+- **Reading freshness now fires on date-named files.** When a `library/` doc has no `updated:` frontmatter, the date is parsed from its filename (`…_2026.06.10.md`, `…-2026-06.md`; a 20xx year prefix is required so version strings like `V5.1` aren't mistaken for dates). Intel notes named by date light up their freshness pill and newest-first sort without needing frontmatter.
+
 ## v0.19.0 — 2026-06
 - **Time on the card walls.** Story cards now carry an optional `**时间**：<org> · <span>` line that renders as a context anchor under the title (where & when, at a glance) and unlocks a **By time / By story** sort toggle — no second timeline, the resume view already owns that. Reading docs (`library/`) surface relative freshness from their `updated:` date ("3 days ago", flagged red past six months) and sort newest-first within each group; undated reference material is untouched. Contract documented in `docs/workspace-spec.md`; `story-bank` skill template updated.
 

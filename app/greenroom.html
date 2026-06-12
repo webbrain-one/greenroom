@@ -1218,7 +1218,7 @@ function buildWorkspace(filesIn){
     const lm=path.match(/^library\/(.+)\.md$/);
     if(lm){
       const h1=(body.match(/^#\s+(.*)$/m)||[])[1];
-      ws.library.push({path,title:fm.title||h1||lm[1].split('/').pop(),group:lm[1].includes('/')?lm[1].split('/')[0]:'通用',html:mdToHtml(body),updated:fm.updated||''});
+      ws.library.push({path,title:fm.title||h1||lm[1].split('/').pop(),group:lm[1].includes('/')?lm[1].split('/')[0]:'通用',html:mdToHtml(body),updated:fm.updated||fileDate(path)});
       continue;
     }
     const jm=path.match(/^jobs\/([^/]+)\/(.*)$/);
@@ -2008,6 +2008,7 @@ function renderClaims(){
 }
 
 /* ---- library（资料：分组 chips + 文档卡墙 → 沉浸阅读） ---- */
+function fileDate(p){const m=String(p).match(/(20\d\d)[._\-](\d{1,2})(?:[._\-](\d{1,2}))?/);return m?`${m[1]}-${String(m[2]).padStart(2,'0')}${m[3]?'-'+String(m[3]).padStart(2,'0'):''}`:'';}
 function dateKey(s){if(!s)return 0;const m=String(s).match(/(\d{4})[.\-/](\d{1,2})(?:[.\-/](\d{1,2}))?/);if(!m)return 0;return new Date(+m[1],+m[2]-1,+(m[3]||1)).getTime();}
 function relDays(s){const k=dateKey(s);if(!k)return'';const days=Math.floor((Date.now()-k)/864e5);if(days<0)return'';if(days===0)return t('rel_today');if(days<30)return days+t('rel_d');if(days<365)return Math.floor(days/30)+t('rel_mo');return Math.floor(days/365)+t('rel_y');}
 function libDigest(d){
