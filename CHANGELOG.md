@@ -2,6 +2,10 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.21.0 — 2026-06
+- **Segment-level industry briefs.** An industry file can carry `## 细分导读：<segment>` sections (same fields as the industry brief). When that segment is selected, the console swaps the industry-brief card for a segment-specific one with its own reading page — shipping with a Game brief under Internet. Falls back to the industry brief when a segment has none.
+- **Removed the in-page role search** added in v0.20.0: the top-right command palette (⌘F) already searches roles, so the dedicated box was redundant.
+
 ## v0.20.0 — 2026-06
 - **In-page role search.** The roles encyclopedia gets a search box above the filter chips: it matches roles by name, English title, one-liner and insider vocabulary, plus industries by name and segment — scoped to the encyclopedia, with the global ⌘F palette kept separate. Only the result grid re-renders, so the box never loses focus.
 - **World-class playbook format + first verticals.** Role entries adopt a two-tier "怎么想 / 怎么考" (how they think / how they test it) structure — mental models, benchmarks, canonical cases, two-sided open debates, and the watershed between strong and weak candidates — distilled to an insider bar (non-obvious, actionable, fact-checked). The nine product-management roles are rewritten to this bar, and the game-design family lands its first seven playbooks (systems / numerical / combat / level / gameplay / monetization / narrative designer), each adversarially calibrated against authoritative sources with a `来源` line.
