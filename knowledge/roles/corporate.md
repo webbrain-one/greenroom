@@ -5,7 +5,7 @@ kind: function
 updated: 2026-06
 ---
 
-# 咨询与职能
+# 咨询·人力·法务
 
 ## 管理咨询顾问 · Management Consultant
 > 给企业解结构化问题：诊断、方案、落地陪跑。

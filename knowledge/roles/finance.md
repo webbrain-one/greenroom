@@ -1,11 +1,11 @@
 ---
-industry: 金融与投资
+industry: 投资·财务
 order: 8
 kind: function
 updated: 2026-06
 ---
 
-# 金融与投资
+# 投资·财务
 
 ## 一级市场投资 · VC / PE Investor
 > 找项目、做尽调、写 memo、投后跟踪，对回报负责。

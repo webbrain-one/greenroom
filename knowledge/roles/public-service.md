@@ -1,5 +1,5 @@
 ---
-industry: 政府与公共
+industry: 公共部门
 order: 18
 kind: industry
 updated: 2026-06

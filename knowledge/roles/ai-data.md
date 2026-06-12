@@ -1,11 +1,11 @@
 ---
-industry: AI 与数据
+industry: AI·数据
 order: 4
 kind: function
 updated: 2026-06
 ---
 
-# AI 与数据
+# AI·数据
 
 ## 大模型算法工程师 · LLM Engineer
 > 做大模型的训练、对齐或推理优化，离模型本体最近的工程岗。

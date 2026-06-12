@@ -1,11 +1,11 @@
 ---
-industry: 销售与商务
+industry: 销售·商务
 order: 7
 kind: function
 updated: 2026-06
 ---
 
-# 销售与商务
+# 销售·商务
 
 ## B 端销售 / 大客户 · Enterprise Sales
 > 做企业级订单：从线索到回款的全周期，对业绩数字负责。
