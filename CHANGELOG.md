@@ -2,6 +2,9 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.19.0 — 2026-06
+- **Time on the card walls.** Story cards now carry an optional `**时间**：<org> · <span>` line that renders as a context anchor under the title (where & when, at a glance) and unlocks a **By time / By story** sort toggle — no second timeline, the resume view already owns that. Reading docs (`library/`) surface relative freshness from their `updated:` date ("3 days ago", flagged red past six months) and sort newest-first within each group; undated reference material is untouched. Contract documented in `docs/workspace-spec.md`; `story-bank` skill template updated.
+
 ## v0.18.0 — 2026-06
 - **Automatic high-resolution company logos.** Add a job (or upload materials via `/api/setup`) and greenroom resolves a crisp official icon on its own — no manual URL hunting. The ladder: App Store official icon (512px, via the iTunes search API) → Clearbit → site `apple-touch-icon` → Google favicon → DuckDuckGo → letter monogram. App Store hits require **domain corroboration** (the developer's site domain or vendor name must match the job's domain) so a generic name like "Converge" can't pull in an unrelated app's icon. The console resolves client-side too (iTunes via JSONP, favicon guarded by a 32px minimum to reject Google's 404 globe placeholder), and `/api/setup` writes the resolved URL straight into `job.md`. New `/api/resolve-logo` endpoint in `serve.py`.
 
