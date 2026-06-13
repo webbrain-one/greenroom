@@ -2,6 +2,12 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.22.0 — 2026-06
+- **Deeper playbook scaffold.** Role entries gain a top-level **Core responsibilities** (CWF) block; mental models follow a 6-probe cognitive-task-analysis checklist (incl. the often-missed self-calibration probe); the watershed renders as a **5-axis table** (strong vs weak, decidable on the spot); must-knows carry **Bloom-level** tags (fail-line vs expert-line). A portrait's **core-tension** line is now optional — kept for design/product roles, dropped where it degrades into generic "speed vs quality". Parser/renderer/CSS/i18n updated, fully backward-compatible with existing entries.
+- **ID-badge redesign.** The role detail's lanyard card is rebuilt to a real employee-badge layout (logo · photo · name · dept / function / ID · barcode); the long role description moved out of the card into the body.
+- **First technical-role playbook.** Game Client Programmer lands under Internet as the golden sample for the game-programming family, produced by the deep-write → adversarial-calibration workflow (atBar, sources attached).
+- **Plain-language labels.** Renamed abstract section labels to plain Chinese: 战例→经典案例, 悬案→行业争论, 分水岭→强弱分界, 追问链→追问方向 (心智模型 / 基准线 / 前沿 kept).
+
 ## v0.21.0 — 2026-06
 - **Segment-level industry briefs.** An industry file can carry `## 细分导读：<segment>` sections (same fields as the industry brief). When that segment is selected, the console swaps the industry-brief card for a segment-specific one with its own reading page — shipping with a Game brief under Internet. Falls back to the industry brief when a segment has none.
 - **Removed the in-page role search** added in v0.20.0: the top-right command palette (⌘F) already searches roles, so the dedicated box was redundant.
