@@ -2,6 +2,10 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.23.0 — 2026-06
+- **AI & product playbooks upgraded to the deeper scaffold.** All nine Algorithm·AI roles (LLM / CV / RecSys / Search / NLP / Speech / ML / Risk / AD-perception) are rewritten to the CWF + 6-probe mental models + 5-axis watershed + Bloom-tagged must-knows structure, and the eight remaining Product roles (functional / strategy / data / B2B / monetization / head-of-product / growth / globalization) are back-filled to the same scaffold with their 2026 numbers re-verified. Every role was produced by the deep-write → adversarial-calibration workflow (all atBar, sources attached); calibration caught real errors — DeepSeek-R1 date, GRPO model count, OneRec's fabricated watch-time metric, stale SaaS/eCPM/retention benchmarks.
+- **New AI industry brief.** 人工智能 (AI) lands as its own industry, ordered first and separate from the Algorithm·AI *function* axis — covering the 2026 landscape (foundation-model oligopoly, infra layer, the burn-vs-revenue tension and circular financing), per-function differences, and five segments (foundation models / AI apps / AI Infra / AIGC / embodied AI). Function × AI composes like any other industry pairing.
+
 ## v0.22.0 — 2026-06
 - **Deeper playbook scaffold.** Role entries gain a top-level **Core responsibilities** (CWF) block; mental models follow a 6-probe cognitive-task-analysis checklist (incl. the often-missed self-calibration probe); the watershed renders as a **5-axis table** (strong vs weak, decidable on the spot); must-knows carry **Bloom-level** tags (fail-line vs expert-line). A portrait's **core-tension** line is now optional — kept for design/product roles, dropped where it degrades into generic "speed vs quality". Parser/renderer/CSS/i18n updated, fully backward-compatible with existing entries.
 - **ID-badge redesign.** The role detail's lanyard card is rebuilt to a real employee-badge layout (logo · photo · name · dept / function / ID · barcode); the long role description moved out of the card into the body.
