@@ -2664,7 +2664,7 @@ async function lvGenerate(forceText){
       const{done,value}=await reader.read();if(done)break;
       if(my!==LV.lastReq)return;
       full+=dec.decode(value,{stream:true});
-      ans.textContent=full;lvPipSync();
+      lvRenderAnswer(full);
     }
     ans.classList.remove('streaming');
     lvRenderAnswer(full);
@@ -2674,7 +2674,7 @@ async function lvGenerate(forceText){
   lvDone();
 }
 function lvDone(){LV.generating=false;$('#lv-dot').className=LV.listening?'lv-dot live':'lv-dot';lvSyncListenBtn();lvPipSync()}
-function lvFmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}
+function lvFmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*\*([^*]*)$/,'<strong>$1</strong>')}
 function lvRenderAnswer(text){
   text=text.replace(/\*?\*?【这么起】\*?\*?[：:]?[\s\n]*/,'【这么起】');
   $('#lv-answer').innerHTML=text.split('\n').map(ln=>{

@@ -2,6 +2,9 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.23.4 — 2026-06
+- **Live copilot answer no longer snaps from raw text to formatted on completion.** While streaming it showed raw text (literal `**`, the `【这么起】` marker, blank-line gaps under `white-space:pre-wrap`); the moment generation finished it reflowed into compact formatted HTML — a jarring jump. The stream now renders progressively through the same `lvRenderAnswer` formatter, so bold, the highlighted lead and compact spacing appear as text arrives. `lvFmt` also renders an unclosed trailing `**…` as in-progress bold, so the actively-streaming label doesn't briefly flash literal asterisks.
+
 ## v0.23.3 — 2026-06
 - **Live copilot's "let it hear only the interviewer" panel is now a centered modal.** It was a bottom-right popover capped at `62vh`, so the audio/BlackHole setup steps scrolled out of view. It now opens as a centered dialog over a dimmed backdrop (`88vh`, content fits without scrolling), closes on backdrop-click and Esc.
 - **Fix: the panel's 收起 (Close) button did nothing.** The button carried the `lv-qk` class, so `lvInit`'s `$$('.lv-qk')` binding overwrote its inline `onclick` with the quick-action handler — clicking it fired "ask a question first" instead of closing. Given a dedicated class and handler; Esc now closes the modal without also clearing the prompter.
