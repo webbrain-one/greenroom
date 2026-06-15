@@ -2,6 +2,9 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.23.1 — 2026-06
+- **Fix: clicking a transcript question in the TOC bounced to the landing page.** The script (逐字稿) table-of-contents links were plain `<a href="#q-N">` anchors. Because the whole console is hash-routed, clicking one set `location.hash` to `#q-N`, which matches no route and fell through to the start view. The links now scroll via `jumpQ()` without touching the route hash (matching the library TOC's `jumpHeading` pattern); `.stoc a` gains `cursor:pointer` for the now href-less anchors.
+
 ## v0.23.0 — 2026-06
 - **AI & product playbooks upgraded to the deeper scaffold.** All nine Algorithm·AI roles (LLM / CV / RecSys / Search / NLP / Speech / ML / Risk / AD-perception) are rewritten to the CWF + 6-probe mental models + 5-axis watershed + Bloom-tagged must-knows structure, and the eight remaining Product roles (functional / strategy / data / B2B / monetization / head-of-product / growth / globalization) are back-filled to the same scaffold with their 2026 numbers re-verified. Every role was produced by the deep-write → adversarial-calibration workflow (all atBar, sources attached); calibration caught real errors — DeepSeek-R1 date, GRPO model count, OneRec's fabricated watch-time metric, stale SaaS/eCPM/retention benchmarks.
 - **New AI industry brief.** 人工智能 (AI) lands as its own industry, ordered first and separate from the Algorithm·AI *function* axis — covering the 2026 landscape (foundation-model oligopoly, infra layer, the burn-vs-revenue tension and circular financing), per-function differences, and five segments (foundation models / AI apps / AI Infra / AIGC / embodied AI). Function × AI composes like any other industry pairing.

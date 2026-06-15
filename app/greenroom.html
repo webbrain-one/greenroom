@@ -136,7 +136,7 @@ body.dragging::after{content:"松手载入工作台文件夹";position:fixed;ins
 .stoc{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 110px);overflow-y:auto;padding-right:6px}
 .stoc .mod{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-3);margin:14px 0 5px}
 .stoc .mod:first-child{margin-top:0}
-.stoc a{display:block;font-size:12.5px;color:var(--ink-2);text-decoration:none;padding:3px 9px;border-left:2px solid transparent;border-radius:0 7px 7px 0;line-height:1.5}
+.stoc a{display:block;font-size:12.5px;color:var(--ink-2);text-decoration:none;padding:3px 9px;border-left:2px solid transparent;border-radius:0 7px 7px 0;line-height:1.5;cursor:pointer}
 .stoc a:hover{color:var(--ink);background:#EBE8E1}
 .stoc a.on{color:var(--ink);border-left-color:var(--ink);font-weight:600;background:#EBE8E1}
 /* 资料沉浸阅读双栏（同逐字稿）：左目录随滚动高亮；窄屏收起侧栏、顶部扁平目录回退 */
@@ -2017,6 +2017,8 @@ function jumpHeading(scope,i){
   const hs=$$(scope+' .prose h2');
   if(hs[i])hs[i].scrollIntoView({block:'start'});
 }
+/* 逐字稿题目录：滚到题卡即可，不改 location.hash（#q-N 不是路由，会被路由器当未知路径打回起始页） */
+function jumpQ(n){const el=document.getElementById('q-'+n);if(el)el.scrollIntoView({block:'start'})}
 
 /* ---- job detail ---- */
 function renderJob(slug){
@@ -2052,7 +2054,7 @@ function renderJob(slug){
     h+=`<div class="script-layout"><nav class="stoc" id="stoc">`;
     j.script.mods.forEach(m=>{
       h+=`<div class="mod">${esc(m.no)}、${esc(m.t)}</div>`;
-      m.items.forEach(q=>{h+=`<a href="#q-${q.n}" data-q="q-${q.n}">${q.n}. ${esc(q.title)}</a>`});
+      m.items.forEach(q=>{h+=`<a onclick="jumpQ(${q.n})" data-q="q-${q.n}">${q.n}. ${esc(q.title)}</a>`});
     });
     h+=`</nav><div>`;
     j.script.mods.forEach(m=>{
