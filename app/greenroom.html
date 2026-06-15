@@ -883,6 +883,10 @@ npx skills add YunyueLi/greenroom</div>
           <button data-v="brief" data-i18n="lv_brief">要点</button>
           <button data-v="detail" data-i18n="lv_detail_full">详答</button>
         </span></span>
+        <span class="lv-seg"><span class="lv-seg-lb" data-i18n="lv_src">音频</span><span class="sgr" id="lv-seg-src">
+          <button data-v="speaker" data-i18n="lv_src_spk_s" title="收听外放（麦克风收外放声音，零配置）">外放</button>
+          <button data-v="system" data-i18n="lv_src_sys_s" title="接收系统音频（走虚拟声卡，最干净）">系统</button>
+        </span></span>
         <span class="lv-font"><span data-i18n="lv_font">字号</span><button id="lv-fdec">A−</button><button id="lv-finc">A+</button></span>
         <button class="lv-btn ghost" id="lv-pip" title="悬浮提词小窗（置顶，可拖到摄像头下方）" data-i18n="lv_pip">悬浮窗</button>
         <button class="lv-btn ghost" id="lv-copy" data-i18n="lv_copy">复制</button>
@@ -897,10 +901,6 @@ npx skills add YunyueLi/greenroom</div>
       <div class="lvap-card">
       <div class="lvap-h"><span data-i18n="lv_audio_t">让它只听面试官（输入设备 + 系统音频设置）</span><button class="lvap-x" onclick="$('#lv-audio').hidden=true" data-i18n="lv_close">收起</button></div>
       <div class="body">
-        <span class="lv-seg" style="margin-bottom:10px"><span class="lv-seg-lb" data-i18n="lv_src">音频</span><span class="sgr" id="lv-seg-src">
-          <button data-v="speaker" data-i18n="lv_src_spk">收听外放</button>
-          <button data-v="system" data-i18n="lv_src_sys">接收系统音频</button>
-        </span></span>
         <div id="lv-srchint" class="lv-srchint"></div>
         <div class="lv-engine-row" style="margin-bottom:10px">
           <span style="font:600 11px var(--mono);color:var(--ink-3)" data-i18n="lv_dev">输入设备</span>
@@ -1053,7 +1053,7 @@ lv_audio_4:['上面「输入设备」选 <b>BlackHole 2ch</b>（转写到的就�
 lv_audio_5:['会议软件里把麦克风手动选回你的真麦克风，否则对方听不到你','In the meeting app, set the mic back to your real microphone, or they can\'t hear you'],
 lv_audio_6:['把下方「触发」切成<b>自动·静音1.5秒</b>——面试官一停就出词，全程不用按键','Switch Trigger to <b>Auto · 1.5s silence</b> — prompts fire the moment the interviewer pauses'],
 lv_share_safe:['⚠️ <b>投屏安全</b>：本页面和「悬浮窗」都是普通浏览器窗口，<b>共享整个屏幕/整个桌面时对方看得见</b>。被要求共享时只选「窗口」或「Chrome 标签页」（共享你要演示的那一个），提词就不会被拍进去；先关掉悬浮窗再共享更稳。对整屏共享也隐身的 Electron 版在路线图里。','⚠️ <b>Screen-share safety</b>: this page and the floating window are normal browser windows — <b>they ARE visible if you share your entire screen</b>. When asked to share, pick a single window or Chrome tab instead; close the floating window first to be safe. A true stealth Electron build (invisible even to full-screen capture) is on the roadmap.'],
-lv_close:['收起','Close'],lv_mode_manual_s:['手动','Manual'],lv_mode_auto_s:['自动','Auto'],lv_src:['音频','Audio'],lv_src_spk:['收听外放','Speaker'],lv_src_sys:['接收系统音频','System audio'],lv_src_spk_h:['用麦克风收外放的面试官声音，零配置；会混入你的声音和环境音。','Catch the interviewer from your speakers via the mic — zero setup, but it also picks up your own voice and the room.'],lv_src_sys_ok:['已接入虚拟声卡，直接从系统里收面试官的声音（最干净）：','Routed through a virtual audio device — captured straight from the system (cleanest):'],lv_src_sys_none:['没检测到虚拟声卡。按下面步骤装一次 BlackHole，或在「输入设备」里手动选一个：','No virtual audio device detected. Set up BlackHole once below, or pick one under Input device:'],lv_src_sys_web:['当前是 Web Speech 引擎，它只认系统默认输入——请把系统默认输入也设成虚拟声卡，或改用 FunASR。','Web Speech only uses the OS default input — also set the OS default input to the virtual device, or switch to FunASR.'],tt_pip_warn:['悬浮窗已开 ⚠️ 共享整屏时对方看得见——共享时只选窗口/标签页','Floating window on ⚠️ visible to full-screen sharing — share a single window/tab instead'],
+lv_close:['收起','Close'],lv_mode_manual_s:['手动','Manual'],lv_mode_auto_s:['自动','Auto'],lv_src:['音频','Audio'],lv_src_spk_s:['外放','Speaker'],lv_src_sys_s:['系统','System'],lv_src_t_sys:['已切到系统音频（虚拟声卡）','Switched to system audio (virtual device)'],lv_src_t_none:['没检测到虚拟声卡——按面板里的步骤装一次 BlackHole','No virtual audio device — set up BlackHole via the panel'],lv_src_spk:['收听外放','Speaker'],lv_src_sys:['接收系统音频','System audio'],lv_src_spk_h:['用麦克风收外放的面试官声音，零配置；会混入你的声音和环境音。','Catch the interviewer from your speakers via the mic — zero setup, but it also picks up your own voice and the room.'],lv_src_sys_ok:['已接入虚拟声卡，直接从系统里收面试官的声音（最干净）：','Routed through a virtual audio device — captured straight from the system (cleanest):'],lv_src_sys_none:['没检测到虚拟声卡。按下面步骤装一次 BlackHole，或在「输入设备」里手动选一个：','No virtual audio device detected. Set up BlackHole once below, or pick one under Input device:'],lv_src_sys_web:['当前是 Web Speech 引擎，它只认系统默认输入——请把系统默认输入也设成虚拟声卡，或改用 FunASR。','Web Speech only uses the OS default input — also set the OS default input to the virtual device, or switch to FunASR.'],tt_pip_warn:['悬浮窗已开 ⚠️ 共享整屏时对方看得见——共享时只选窗口/标签页','Floating window on ⚠️ visible to full-screen sharing — share a single window/tab instead'],
 lv_offline:['<b>提词后端未连接。</b>实时助手需要一个本地后端（组装红线+逐字稿、代理模型流式接口，协议见仓库 <span class="k" style="font-family:var(--mono)">docs/realtime-bridge.md</span>）。','<b>Prompt backend not connected.</b> The live copilot needs a local backend (assembles claims + scripts, proxies a streaming model API — see <span class="k" style="font-family:var(--mono)">docs/realtime-bridge.md</span>).'],
 lv_connect:['连接','Connect'],lv_listen:['开始聆听','Start listening'],lv_listen_stop:['停止聆听','Stop listening'],lv_gen:['出提词','Prompt'],lv_space:['空格','Space'],
 lv_persona:['岗位','Role'],lv_noroles:['后端未连接，或工作台 jobs/ 还没有岗位。','Backend offline, or no roles under jobs/ yet.'],lv_trigger:['触发','Trigger'],lv_mode_manual:['手动·按空格','Manual · Space'],lv_mode_auto:['自动·静音1.5秒','Auto · 1.5s silence'],
@@ -2443,7 +2443,9 @@ function lvSetAudioSrc(v){
   LV.audioSrc=v;localStorage.setItem('gr_lv_audiosrc',v);
   const sel=$('#lv-device');
   if(sel){
-    if(v==='system'){const lb=lvFindLoopback();if(lb){sel.value=lb.value;LV.deviceId=lb.value;localStorage.setItem('gr_lv_device',LV.deviceId);selSync(sel)}}
+    if(v==='system'){const lb=lvFindLoopback();
+      if(lb){sel.value=lb.value;LV.deviceId=lb.value;localStorage.setItem('gr_lv_device',LV.deviceId);selSync(sel);toast(t('lv_src_t_sys'))}
+      else{toast(t('lv_src_t_none'));setTimeout(()=>{const p=$('#lv-audio');if(p)p.hidden=false},0)}}   // 没虚拟声卡：延后到本次点击冒泡结束再弹面板，否则会被「点外关闭」当场误关
     else{const o=[...sel.options].find(x=>x.value===sel.value);if(o&&lvIsLoopback(o.textContent)){sel.value='';LV.deviceId='';localStorage.setItem('gr_lv_device','');selSync(sel)}}
   }
   lvApplyAudioSrc();

@@ -2,6 +2,9 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.24.1 — 2026-06
+- **Audio-source toggle moved into the control bar.** The Speaker / System pill now sits inline next to Trigger and Detail (short labels 外放 / 系统) instead of being tucked inside the audio panel — one row, three consistent switches. The panel keeps the device dropdown, status hint and BlackHole setup steps; picking System with no virtual device detected toasts and opens that panel (deferred past the click so the outside-click handler doesn't immediately re-close it).
+
 ## v0.24.0 — 2026-06
 - **Live copilot settings are now segmented toggles instead of dropdowns.** Trigger (Manual / Auto) and Detail (Brief / Full) became inline segmented pills in the control bar — one tap to switch, no dropdown to open. Their values moved from the `<select>` DOM into `LV.mode` / `LV.detail` state.
 - **New audio-source toggle: Speaker vs System audio.** A segmented pill at the top of the audio panel switches between picking the interviewer up through the microphone (zero setup, but catches your own voice) and routing system audio through a virtual device (cleanest). System mode auto-detects a loopback device (BlackHole / Loopback / VB-Audio / Stereo Mix / aggregate / …) and selects it; if none is found it shows the one-time BlackHole setup steps (now revealed only in system mode) or lets you pick manually. The device dropdown and the pill stay in sync, and on Web Speech a note reminds you it only uses the OS default input.
