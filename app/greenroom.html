@@ -686,8 +686,12 @@ body.live-mode .foot{display:none}
 body.live-mode main.wrap{padding:14px 24px 0;display:block}
 /* 提词卡自适应内容高度（完整包住稿子）；转写+控制条成 sticky 底坞，页面延展时钉在视口底 */
 .lv-dock{position:sticky;bottom:0;z-index:30;background:var(--paper);padding:9px 0 10px}
-.lv-audio-pop{position:fixed;right:24px;bottom:84px;width:min(600px,calc(100vw - 48px));max-height:62vh;overflow-y:auto;background:var(--card);border:1px solid var(--line-soft);border-radius:16px;box-shadow:0 26px 70px rgba(20,19,16,.2);padding:15px 20px 17px;z-index:80;font-size:13px;line-height:1.7;color:var(--ink-2)}
-.lv-audio-pop .lvap-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 12.5px var(--sans);color:var(--ink);margin-bottom:8px}
+.lv-audio-pop{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(20,19,16,.42);backdrop-filter:blur(2px)}
+.lv-audio-pop[hidden]{display:none}
+.lv-audio-pop .lvap-card{width:min(620px,100%);max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--line-soft);border-radius:18px;box-shadow:0 30px 80px rgba(20,19,16,.3);padding:18px 22px 20px;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.lv-audio-pop .lvap-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 13px var(--sans);color:var(--ink);margin-bottom:10px}
+.lv-audio-pop .lvap-x{border:1px solid var(--line-soft);background:var(--card);border-radius:999px;padding:5px 14px;font:500 12.5px var(--sans);color:var(--ink-3);cursor:pointer;flex:none;transition:.12s var(--ease)}
+.lv-audio-pop .lvap-x:hover{border-color:var(--ink);color:var(--ink)}
 .lv-audio-pop .body ol{margin:6px 0 0 18px}
 .lv-audio-pop .body li{margin-bottom:6px}
 .lv-audio-pop .body code{font-family:var(--mono);font-size:12px;background:rgba(20,19,16,.05);padding:1px 6px;border-radius:5px}
@@ -883,8 +887,9 @@ npx skills add YunyueLi/greenroom</div>
     </footer>
     </div>
 
-    <div class="lv-audio-pop" id="lv-audio" hidden>
-      <div class="lvap-h"><span data-i18n="lv_audio_t">让它只听面试官（输入设备 + 系统音频设置）</span><button class="lv-qk ghostk" onclick="$('#lv-audio').hidden=true" data-i18n="lv_close">收起</button></div>
+    <div class="lv-audio-pop" id="lv-audio" hidden onclick="if(event.target===this)this.hidden=true">
+      <div class="lvap-card">
+      <div class="lvap-h"><span data-i18n="lv_audio_t">让它只听面试官（输入设备 + 系统音频设置）</span><button class="lvap-x" onclick="$('#lv-audio').hidden=true" data-i18n="lv_close">收起</button></div>
       <div class="body">
         <div class="lv-engine-row" style="margin-bottom:10px">
           <span style="font:600 11px var(--mono);color:var(--ink-3)" data-i18n="lv_dev">输入设备</span>
@@ -903,6 +908,7 @@ npx skills add YunyueLi/greenroom</div>
           <li data-i18n-html="lv_audio_6">把下方「触发」切成<b>自动·静音1.5秒</b>——面试官一停就出词，全程不用按键</li>
         </ol>
         <div class="lv-sharewarn" data-i18n-html="lv_share_safe">⚠️ <b>投屏安全</b>：本页面和「悬浮窗」都是普通浏览器窗口，<b>共享整个屏幕/整个桌面时对方看得见</b>。被要求共享时只选「窗口」或「Chrome 标签页」（共享你要演示的那一个），提词就不会被拍进去；先关掉悬浮窗再共享更稳。对整屏共享也隐身的 Electron 版在路线图里。</div>
+      </div>
       </div>
     </div>
 
@@ -2365,6 +2371,8 @@ function lvInit(){
   $$('.lv-qk').forEach(b=>b.onclick=()=>{if(!LV.history.length){toast(t('tt_first'));return}lvGenerate(b.dataset.cmd)});
   document.addEventListener('keydown',e=>{
     if(state.route!=='#/live')return;
+    const ap=$('#lv-audio');
+    if(ap&&!ap.hidden){if(e.key==='Escape')ap.hidden=true;return}   // 弹窗开着：Esc 关弹窗，其余键不打扰提词
     const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
     if(e.code==='Space'&&!typing){e.preventDefault();lvGenerate()}
     else if(e.key==='Escape'&&!typing&&!$('#palmask').classList.contains('on'))lvClear();

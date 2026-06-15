@@ -2,6 +2,10 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.23.3 — 2026-06
+- **Live copilot's "let it hear only the interviewer" panel is now a centered modal.** It was a bottom-right popover capped at `62vh`, so the audio/BlackHole setup steps scrolled out of view. It now opens as a centered dialog over a dimmed backdrop (`88vh`, content fits without scrolling), closes on backdrop-click and Esc.
+- **Fix: the panel's 收起 (Close) button did nothing.** The button carried the `lv-qk` class, so `lvInit`'s `$$('.lv-qk')` binding overwrote its inline `onclick` with the quick-action handler — clicking it fired "ask a question first" instead of closing. Given a dedicated class and handler; Esc now closes the modal without also clearing the prompter.
+
 ## v0.23.2 — 2026-06
 - **Bug-hunt sweep across parsers, the live copilot, mock interview and the roles encyclopedia.**
   - *Markdown:* `inline()` no longer rewrites `**bold**` / links inside `` `code` `` spans (e.g. `` `npm i **pkg**` `` rendered correctly), via a single-pass alternation.
