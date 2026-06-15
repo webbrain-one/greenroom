@@ -2,6 +2,16 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.23.2 — 2026-06
+- **Bug-hunt sweep across parsers, the live copilot, mock interview and the roles encyclopedia.**
+  - *Markdown:* `inline()` no longer rewrites `**bold**` / links inside `` `code` `` spans (e.g. `` `npm i **pkg**` `` rendered correctly), via a single-pass alternation.
+  - *Frontmatter:* `splitFrontmatter` now tolerates CRLF (Windows-authored files kept their frontmatter) and no longer mistakes a leading `---` thematic break for frontmatter — which had silently eaten the body up to the next `---` (data loss).
+  - *Story bank sort:* `whenSortKey` no longer treats any string containing `今` (e.g. 如今/今后) as "present", and anchors the 4-digit-year match so `工号 20245` no longer reads as year 2024.
+  - *Story bank parse:* a card whose heading is the file's last line (no trailing newline) no longer loses the last character of its title.
+  - *Live copilot:* clearing (Esc / 清空) while an answer is still streaming no longer leaves `generating` stuck true — the prompter was bricked for the rest of the session. A merge clicked mid-stream no longer drops the merged question and corrupts the next-merge anchor.
+  - *Mock interview:* the round timer no longer leaks when you navigate away mid-session (the clock now resumes on return); the FunASR socket is captured before nulling so its deferred `close()` actually runs; the grading report re-acquires its node each chunk so it still renders after navigating away and back.
+  - *Roles encyclopedia:* four medical roles (CRA / MSL / RA / bioinformatics engineer) carried function-axis names retired in v0.14.0, so they dropped out of every function filter and showed a dead label — remapped to current axes. Function-chip counts now match the grid's empty-cell fallback, and that fallback now honors the selected segment filter.
+
 ## v0.23.1 — 2026-06
 - **Fix: clicking a transcript question in the TOC bounced to the landing page.** The script (逐字稿) table-of-contents links were plain `<a href="#q-N">` anchors. Because the whole console is hash-routed, clicking one set `location.hash` to `#q-N`, which matches no route and fell through to the start view. The links now scroll via `jumpQ()` without touching the route hash (matching the library TOC's `jumpHeading` pattern); `.stoc a` gains `cursor:pointer` for the now href-less anchors.
 
