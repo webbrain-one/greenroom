@@ -2,6 +2,10 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.24.0 — 2026-06
+- **Live copilot settings are now segmented toggles instead of dropdowns.** Trigger (Manual / Auto) and Detail (Brief / Full) became inline segmented pills in the control bar — one tap to switch, no dropdown to open. Their values moved from the `<select>` DOM into `LV.mode` / `LV.detail` state.
+- **New audio-source toggle: Speaker vs System audio.** A segmented pill at the top of the audio panel switches between picking the interviewer up through the microphone (zero setup, but catches your own voice) and routing system audio through a virtual device (cleanest). System mode auto-detects a loopback device (BlackHole / Loopback / VB-Audio / Stereo Mix / aggregate / …) and selects it; if none is found it shows the one-time BlackHole setup steps (now revealed only in system mode) or lets you pick manually. The device dropdown and the pill stay in sync, and on Web Speech a note reminds you it only uses the OS default input.
+
 ## v0.23.4 — 2026-06
 - **Live copilot answer no longer snaps from raw text to formatted on completion.** While streaming it showed raw text (literal `**`, the `【这么起】` marker, blank-line gaps under `white-space:pre-wrap`); the moment generation finished it reflowed into compact formatted HTML — a jarring jump. The stream now renders progressively through the same `lvRenderAnswer` formatter, so bold, the highlighted lead and compact spacing appear as text arrives. `lvFmt` also renders an unclosed trailing `**…` as in-progress bold, so the actively-streaming label doesn't briefly flash literal asterisks.
 

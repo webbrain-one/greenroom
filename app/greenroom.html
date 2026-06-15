@@ -692,6 +692,12 @@ body.live-mode main.wrap{padding:14px 24px 0;display:block}
 .lv-audio-pop .lvap-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 13px var(--sans);color:var(--ink);margin-bottom:10px}
 .lv-audio-pop .lvap-x{border:1px solid var(--line-soft);background:var(--card);border-radius:999px;padding:5px 14px;font:500 12.5px var(--sans);color:var(--ink-3);cursor:pointer;flex:none;transition:.12s var(--ease)}
 .lv-audio-pop .lvap-x:hover{border-color:var(--ink);color:var(--ink)}
+.lv-seg{display:inline-flex;align-items:center;gap:7px;font:600 11px var(--mono);letter-spacing:.05em;color:var(--ink-3)}
+.lv-seg .sgr{display:inline-flex;border:1px solid var(--line-soft);border-radius:999px;background:var(--card);padding:2px}
+.lv-seg .sgr button{appearance:none;border:0;background:none;font:600 12.5px var(--sans);color:var(--ink-2);padding:3px 12px;border-radius:999px;cursor:pointer;transition:.12s var(--ease);white-space:nowrap}
+.lv-seg .sgr button.on{background:var(--ink);color:var(--paper)}
+.lv-seg .sgr button:not(.on):hover{color:var(--ink)}
+.lv-srchint{font-size:12.5px;line-height:1.6;color:var(--ink-2);margin-bottom:10px}
 .lv-audio-pop .body ol{margin:6px 0 0 18px}
 .lv-audio-pop .body li{margin-bottom:6px}
 .lv-audio-pop .body code{font-family:var(--mono);font-size:12px;background:rgba(20,19,16,.05);padding:1px 6px;border-radius:5px}
@@ -869,14 +875,14 @@ npx skills add YunyueLi/greenroom</div>
         <button class="lv-btn primary" id="lv-listen" data-i18n="lv_listen">开始聆听</button>
         <button class="lv-btn" id="lv-gen"><span data-i18n="lv_gen">出提词</span>&nbsp;<kbd data-i18n="lv_space">空格</kbd></button>
         <span class="lv-sep"></span>
-        <label class="lv-sel"><span data-i18n="lv_trigger">触发</span>&nbsp;<select id="lv-mode"><button><selectedcontent></selectedcontent></button>
-          <option value="manual" data-i18n="lv_mode_manual">手动·按空格</option>
-          <option value="auto" data-i18n="lv_mode_auto">自动·静音1.5秒</option>
-        </select></label>
-        <label class="lv-sel"><span data-i18n="lv_detail">详略</span>&nbsp;<select id="lv-detail"><button><selectedcontent></selectedcontent></button>
-          <option value="brief" data-i18n="lv_brief">要点</option>
-          <option value="detail" data-i18n="lv_detail_full">详答</option>
-        </select></label>
+        <span class="lv-seg"><span class="lv-seg-lb" data-i18n="lv_trigger">触发</span><span class="sgr" id="lv-seg-mode">
+          <button data-v="manual" data-i18n="lv_mode_manual_s" title="手动·按空格出提词">手动</button>
+          <button data-v="auto" data-i18n="lv_mode_auto_s" title="自动·静音 1.5 秒出提词">自动</button>
+        </span></span>
+        <span class="lv-seg"><span class="lv-seg-lb" data-i18n="lv_detail">详略</span><span class="sgr" id="lv-seg-detail">
+          <button data-v="brief" data-i18n="lv_brief">要点</button>
+          <button data-v="detail" data-i18n="lv_detail_full">详答</button>
+        </span></span>
         <span class="lv-font"><span data-i18n="lv_font">字号</span><button id="lv-fdec">A−</button><button id="lv-finc">A+</button></span>
         <button class="lv-btn ghost" id="lv-pip" title="悬浮提词小窗（置顶，可拖到摄像头下方）" data-i18n="lv_pip">悬浮窗</button>
         <button class="lv-btn ghost" id="lv-copy" data-i18n="lv_copy">复制</button>
@@ -891,6 +897,11 @@ npx skills add YunyueLi/greenroom</div>
       <div class="lvap-card">
       <div class="lvap-h"><span data-i18n="lv_audio_t">让它只听面试官（输入设备 + 系统音频设置）</span><button class="lvap-x" onclick="$('#lv-audio').hidden=true" data-i18n="lv_close">收起</button></div>
       <div class="body">
+        <span class="lv-seg" style="margin-bottom:10px"><span class="lv-seg-lb" data-i18n="lv_src">音频</span><span class="sgr" id="lv-seg-src">
+          <button data-v="speaker" data-i18n="lv_src_spk">收听外放</button>
+          <button data-v="system" data-i18n="lv_src_sys">接收系统音频</button>
+        </span></span>
+        <div id="lv-srchint" class="lv-srchint"></div>
         <div class="lv-engine-row" style="margin-bottom:10px">
           <span style="font:600 11px var(--mono);color:var(--ink-3)" data-i18n="lv_dev">输入设备</span>
           <select id="lv-device"><button><selectedcontent></selectedcontent></button><option value="" data-i18n="lv_dev_default">系统默认麦克风</option></select>
@@ -898,6 +909,7 @@ npx skills add YunyueLi/greenroom</div>
           <span class="lv-vu2" id="lv-vu2"><i></i></span>
           <span id="lv-devhint" style="font-size:11.5px;color:var(--ink-3)" data-i18n="lv_dev_hint">点「测试音量」后播放一段视频——电平亮起＝路由正确</span>
         </div>
+        <div id="lv-bhsetup">
         <span data-i18n-html="lv_audio_body">默认转写走麦克风，会混入你自己和环境音。想让它只听面试官、放心开自动模式，macOS 配一次 BlackHole 虚拟声卡（开源免费），配好后上面输入设备选「BlackHole 2ch」：</span>
         <ol>
           <li data-i18n-html="lv_audio_1">终端装：<code>brew install blackhole-2ch</code></li>
@@ -907,6 +919,7 @@ npx skills add YunyueLi/greenroom</div>
           <li class="danger" data-i18n-html="lv_audio_5">会议软件里把麦克风手动选回你的真麦克风，否则对方听不到你</li>
           <li data-i18n-html="lv_audio_6">把下方「触发」切成<b>自动·静音1.5秒</b>——面试官一停就出词，全程不用按键</li>
         </ol>
+        </div>
         <div class="lv-sharewarn" data-i18n-html="lv_share_safe">⚠️ <b>投屏安全</b>：本页面和「悬浮窗」都是普通浏览器窗口，<b>共享整个屏幕/整个桌面时对方看得见</b>。被要求共享时只选「窗口」或「Chrome 标签页」（共享你要演示的那一个），提词就不会被拍进去；先关掉悬浮窗再共享更稳。对整屏共享也隐身的 Electron 版在路线图里。</div>
       </div>
       </div>
@@ -1040,7 +1053,7 @@ lv_audio_4:['上面「输入设备」选 <b>BlackHole 2ch</b>（转写到的就�
 lv_audio_5:['会议软件里把麦克风手动选回你的真麦克风，否则对方听不到你','In the meeting app, set the mic back to your real microphone, or they can\'t hear you'],
 lv_audio_6:['把下方「触发」切成<b>自动·静音1.5秒</b>——面试官一停就出词，全程不用按键','Switch Trigger to <b>Auto · 1.5s silence</b> — prompts fire the moment the interviewer pauses'],
 lv_share_safe:['⚠️ <b>投屏安全</b>：本页面和「悬浮窗」都是普通浏览器窗口，<b>共享整个屏幕/整个桌面时对方看得见</b>。被要求共享时只选「窗口」或「Chrome 标签页」（共享你要演示的那一个），提词就不会被拍进去；先关掉悬浮窗再共享更稳。对整屏共享也隐身的 Electron 版在路线图里。','⚠️ <b>Screen-share safety</b>: this page and the floating window are normal browser windows — <b>they ARE visible if you share your entire screen</b>. When asked to share, pick a single window or Chrome tab instead; close the floating window first to be safe. A true stealth Electron build (invisible even to full-screen capture) is on the roadmap.'],
-lv_close:['收起','Close'],tt_pip_warn:['悬浮窗已开 ⚠️ 共享整屏时对方看得见——共享时只选窗口/标签页','Floating window on ⚠️ visible to full-screen sharing — share a single window/tab instead'],
+lv_close:['收起','Close'],lv_mode_manual_s:['手动','Manual'],lv_mode_auto_s:['自动','Auto'],lv_src:['音频','Audio'],lv_src_spk:['收听外放','Speaker'],lv_src_sys:['接收系统音频','System audio'],lv_src_spk_h:['用麦克风收外放的面试官声音，零配置；会混入你的声音和环境音。','Catch the interviewer from your speakers via the mic — zero setup, but it also picks up your own voice and the room.'],lv_src_sys_ok:['已接入虚拟声卡，直接从系统里收面试官的声音（最干净）：','Routed through a virtual audio device — captured straight from the system (cleanest):'],lv_src_sys_none:['没检测到虚拟声卡。按下面步骤装一次 BlackHole，或在「输入设备」里手动选一个：','No virtual audio device detected. Set up BlackHole once below, or pick one under Input device:'],lv_src_sys_web:['当前是 Web Speech 引擎，它只认系统默认输入——请把系统默认输入也设成虚拟声卡，或改用 FunASR。','Web Speech only uses the OS default input — also set the OS default input to the virtual device, or switch to FunASR.'],tt_pip_warn:['悬浮窗已开 ⚠️ 共享整屏时对方看得见——共享时只选窗口/标签页','Floating window on ⚠️ visible to full-screen sharing — share a single window/tab instead'],
 lv_offline:['<b>提词后端未连接。</b>实时助手需要一个本地后端（组装红线+逐字稿、代理模型流式接口，协议见仓库 <span class="k" style="font-family:var(--mono)">docs/realtime-bridge.md</span>）。','<b>Prompt backend not connected.</b> The live copilot needs a local backend (assembles claims + scripts, proxies a streaming model API — see <span class="k" style="font-family:var(--mono)">docs/realtime-bridge.md</span>).'],
 lv_connect:['连接','Connect'],lv_listen:['开始聆听','Start listening'],lv_listen_stop:['停止聆听','Stop listening'],lv_gen:['出提词','Prompt'],lv_space:['空格','Space'],
 lv_persona:['岗位','Role'],lv_noroles:['后端未连接，或工作台 jobs/ 还没有岗位。','Backend offline, or no roles under jobs/ yet.'],lv_trigger:['触发','Trigger'],lv_mode_manual:['手动·按空格','Manual · Space'],lv_mode_auto:['自动·静音1.5秒','Auto · 1.5s silence'],
@@ -2310,7 +2323,7 @@ const LV={inited:false,backend:localStorage.getItem('gr_live_backend')||(locatio
   listening:false,generating:false,recog:null,engine:'none',
   committed:'',pending:'',interim:'',history:[],autoTimer:null,lastReq:0,
   asrWs:null,audioCtx:null,micStream:null,procNode:null,font:+(localStorage.getItem('gr_live_font')||20),
-  deviceId:localStorage.getItem('gr_lv_device')||'',testCtx:null,testStream:null,testRaf:0,
+  deviceId:localStorage.getItem('gr_lv_device')||'',mode:localStorage.getItem('gr_lv_mode')||'manual',detail:localStorage.getItem('gr_lv_detail')||'brief',audioSrc:localStorage.getItem('gr_lv_audiosrc')||'speaker',testCtx:null,testStream:null,testRaf:0,
   pipWin:null,pipQ:null,pipA:null,follow:true,
   lastQ:'',lastGenAt:0};
 const lvStore={get:(k,d)=>{const v=localStorage.getItem('gr_lv_'+k);return v===null?d:v},set:(k,v)=>localStorage.setItem('gr_lv_'+k,v)};
@@ -2318,8 +2331,6 @@ const lvStore={get:(k,d)=>{const v=localStorage.getItem('gr_lv_'+k);return v===n
 function lvInit(){
   if(LV.inited)return;LV.inited=true;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  $('#lv-mode').value=lvStore.get('mode','manual');
-  $('#lv-detail').value=lvStore.get('detail','brief');
   lvApplyFont();lvSyncTags();
   lvFetchConfig();
   /* FunASR 探测（模型加载需几秒，扑空重试） */
@@ -2338,7 +2349,7 @@ function lvInit(){
       LV.interim='';
       for(let i=e.resultIndex;i<e.results.length;i++){
         const txt=e.results[i][0].transcript;
-        if(e.results[i].isFinal){const c=txt.trim();if(c&&!lvNoise(c))LV.pending+=(LV.pending?' ':'')+c;if($('#lv-mode').value==='auto')lvAuto();else lvMaybeMerge()}
+        if(e.results[i].isFinal){const c=txt.trim();if(c&&!lvNoise(c))LV.pending+=(LV.pending?' ':'')+c;if(LV.mode==='auto')lvAuto();else lvMaybeMerge()}
         else LV.interim+=txt;
       }
       lvScribe();
@@ -2356,11 +2367,13 @@ function lvInit(){
   $('#lv-copy').onclick=lvCopyAnswer;
   $('#lv-pip').onclick=lvTogglePip;
   $('#lv-key').onclick=lvSetBackend;
-  $('#lv-mode').onchange=()=>{lvStore.set('mode',$('#lv-mode').value);lvSyncTags()};
-  $('#lv-detail').onchange=()=>lvStore.set('detail',$('#lv-detail').value);
+  $$('#lv-seg-mode button').forEach(b=>b.onclick=()=>lvSetMode(b.dataset.v));
+  $$('#lv-seg-detail button').forEach(b=>b.onclick=()=>lvSetDetail(b.dataset.v));
+  $$('#lv-seg-src button').forEach(b=>b.onclick=()=>lvSetAudioSrc(b.dataset.v));
+  lvApplyToggles();lvApplyAudioSrc();
   $('#lv-finc').onclick=()=>{LV.font=Math.min(40,LV.font+1);lvApplyFont()};
   $('#lv-fdec').onclick=()=>{LV.font=Math.max(14,LV.font-1);lvApplyFont()};
-  $('#lv-device').onchange=()=>{LV.deviceId=$('#lv-device').value;localStorage.setItem('gr_lv_device',LV.deviceId)};
+  $('#lv-device').onchange=()=>{const s=$('#lv-device');LV.deviceId=s.value;localStorage.setItem('gr_lv_device',LV.deviceId);const o=[...s.options].find(x=>x.value===s.value);LV.audioSrc=lvIsLoopback(o&&o.textContent)?'system':'speaker';localStorage.setItem('gr_lv_audiosrc',LV.audioSrc);lvApplyAudioSrc()};
   $('#lv-devtest').onclick=lvTestInput;
   lvLoadDevices();
   navigator.mediaDevices&&navigator.mediaDevices.addEventListener&&navigator.mediaDevices.addEventListener('devicechange',lvLoadDevices);
@@ -2393,12 +2406,48 @@ async function lvLoadDevices(){
     selOpts(sel,`<option value="">${t('lv_dev_default')}</option>`+ins.filter(d=>d.deviceId&&d.deviceId!=='default')
       .map(d=>`<option value="${esc(d.deviceId)}">${esc(d.label||d.deviceId.slice(0,8))}</option>`).join(''));
     if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;else LV.deviceId=sel.value;
+    if(LV.audioSrc==='system'){const lb=lvFindLoopback();if(lb){sel.value=lb.value;LV.deviceId=lb.value;selSync(sel)}}
+    lvApplyAudioSrc();
   }catch(e){}
 }
 function lvAudioConstraints(){
   const a={channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false};
   if(LV.deviceId)a.deviceId={exact:LV.deviceId};
   return{audio:a};
+}
+/* —— 三个开关：触发 / 详略 / 音频来源 —— */
+const LV_LOOPBACK=/blackhole|loopback|soundflower|vb[\s-]?(audio|cable)|virtual|aggregate|多输出|聚合|系统音频|立体声混音|stereo mix/i;
+function lvIsLoopback(label){return LV_LOOPBACK.test(label||'')}
+function lvFindLoopback(){const sel=$('#lv-device');return sel?[...sel.options].find(o=>o.value&&lvIsLoopback(o.textContent)):null}
+function lvApplyToggles(){
+  $$('#lv-seg-mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===LV.mode));
+  $$('#lv-seg-detail button').forEach(b=>b.classList.toggle('on',b.dataset.v===LV.detail));
+}
+function lvSetMode(v){LV.mode=v;localStorage.setItem('gr_lv_mode',v);lvApplyToggles();lvSyncTags()}
+function lvSetDetail(v){LV.detail=v;localStorage.setItem('gr_lv_detail',v);lvApplyToggles()}
+function lvApplyAudioSrc(){
+  $$('#lv-seg-src button').forEach(b=>b.classList.toggle('on',b.dataset.v===LV.audioSrc));
+  const bh=$('#lv-bhsetup'),hint=$('#lv-srchint');
+  if(LV.audioSrc==='system'){
+    if(bh)bh.style.display='';
+    const lb=lvFindLoopback();
+    let h=lb?t('lv_src_sys_ok')+' <b>'+esc(lb.textContent)+'</b>':t('lv_src_sys_none');
+    if(LV.engine==='webspeech')h+='<br><span style="color:var(--warn)">'+t('lv_src_sys_web')+'</span>';
+    if(hint)hint.innerHTML=h;
+  }else{
+    if(bh)bh.style.display='none';
+    if(hint)hint.innerHTML=t('lv_src_spk_h');
+  }
+}
+function lvSetAudioSrc(v){
+  LV.audioSrc=v;localStorage.setItem('gr_lv_audiosrc',v);
+  const sel=$('#lv-device');
+  if(sel){
+    if(v==='system'){const lb=lvFindLoopback();if(lb){sel.value=lb.value;LV.deviceId=lb.value;localStorage.setItem('gr_lv_device',LV.deviceId);selSync(sel)}}
+    else{const o=[...sel.options].find(x=>x.value===sel.value);if(o&&lvIsLoopback(o.textContent)){sel.value='';LV.deviceId='';localStorage.setItem('gr_lv_device','');selSync(sel)}}
+  }
+  lvApplyAudioSrc();
+  if(LV.listening){lvStop();setTimeout(()=>lvStart(),140)}
 }
 async function lvTestInput(){
   const btn=$('#lv-devtest'),vu=$('#lv-vu2'),bar=vu.querySelector('i');
@@ -2530,8 +2579,9 @@ function lvPersonaSet(k){
   lvPMenuClose();
 }
 function lvSyncTags(){
-  $('#lv-modeTag').textContent=$('#lv-mode').value==='auto'?t('lv_tag_auto'):t('lv_tag_manual');
+  $('#lv-modeTag').textContent=LV.mode==='auto'?t('lv_tag_auto'):t('lv_tag_manual');
   $('#lv-engineTag').textContent=LV.engine==='funasr'?t('lv_engine_fun'):LV.engine==='webspeech'?t('lv_engine_web'):t('lv_engine_none');
+  if($('#lv-seg-src'))lvApplyAudioSrc();
 }
 function lvSyncListenBtn(){
   $('#lv-listen').textContent=LV.listening?t('lv_listen_stop'):t('lv_listen');
@@ -2561,7 +2611,7 @@ function lvAuto(){clearTimeout(LV.autoTimer);LV.autoTimer=setTimeout(()=>{
 function lvInMergeWindow(){return LV.lastQ&&Date.now()-LV.lastGenAt<12000}
 function lvMaybeMerge(){
   if(!LV.pending.trim()||!lvInMergeWindow())return;
-  if($('#lv-mode').value==='auto')return; // 自动模式走 lvAuto 静音判定自动合并
+  if(LV.mode==='auto')return; // 自动模式走 lvAuto 静音判定自动合并
   $('#lv-merge-text').textContent=t('lv_merge_pre')+'…'+LV.pending.trim().slice(-50);
   $('#lv-merge').style.display='flex';
 }
@@ -2608,7 +2658,7 @@ async function lvStartFunasr(){
   LV.asrWs=new WebSocket(LV.asrUrl);LV.asrWs.binaryType='arraybuffer';
   await new Promise((res,rej)=>{LV.asrWs.onopen=res;LV.asrWs.onerror=()=>rej(new Error('ASR 服务连不上'))});
   LV.asrWs.send('start');
-  LV.asrWs.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.text){LV.pending+=d.text;lvScribe();if($('#lv-mode').value==='auto')lvAuto();else lvMaybeMerge()}}catch(e){}};
+  LV.asrWs.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.text){LV.pending+=d.text;lvScribe();if(LV.mode==='auto')lvAuto();else lvMaybeMerge()}}catch(e){}};
   // 显式关掉回声消除/降噪/自动增益：BlackHole 这类环回设备的信号会被当回声消掉
   LV.micStream=await navigator.mediaDevices.getUserMedia(lvAudioConstraints());
   LV.audioCtx=new AudioContext({sampleRate:16000});
@@ -2657,7 +2707,7 @@ async function lvGenerate(forceText){
   try{
     // 不带自定义 header：保持 CORS 简单请求、免预检（极简本地后端通常没实现 OPTIONS）
     const resp=await fetch(LV.backend+'/api/answer',{method:'POST',
-      body:JSON.stringify({question:q,persona:LV.persona,detail:$('#lv-detail').value,history:LV.history})});
+      body:JSON.stringify({question:q,persona:LV.persona,detail:LV.detail,history:LV.history})});
     if(!resp.ok){const msg=await resp.text();ans.classList.remove('streaming');ans.innerHTML='<span class="warn">'+t('lv_err')+'</span> '+esc(msg);lvDone();return}
     const reader=resp.body.getReader();const dec=new TextDecoder();
     while(true){
