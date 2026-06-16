@@ -2,6 +2,13 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.25.0 — 2026-06
+**Breaking — removed the claim-ledger skill and the cross-round "claims log" feature, product-wide.** Tracking whether your wording stays consistent across rounds was a premise that didn't earn its complexity: real interviewers don't diff your answers across rounds, and keeping a ledger pulled focus from the actual deliverable. greenroom now centers squarely on getting your whole interview kit ready — job intel, story bank, say-it-out-loud scripts, a 155-role encyclopedia, mock interviews with coaching, and live prompting.
+- **skills:** deleted `claim-ledger`; the suite is now **7 skills** (greenroom orchestrator + job-intel / story-bank / interview-script / industry-brief / mock-interview / debrief). Stripped claim/ledger references from the remaining skills and both plugin manifests. The anti-fabrication rule — *numbers carry their source, never invent one* — stays; that's honesty, not ledger-keeping.
+- **console (`app/greenroom.html`):** removed the Claims view, its route, parser, CSS, command-palette entries, the overview drift banner, the export-redlines path, and ~21 orphaned i18n keys. Landing copy and the realtime/mock blurbs no longer mention a ledger.
+- **backend (`serve.py`):** dropped the `claims.md` injection, the ⚠️ redline reminder, and the coach's口径-reconciliation pass; mock coaching now scores four content dimensions (structure / evidence / role-fit / follow-up resilience). Kept *only use numbers that appear in the script*.
+- **docs & examples:** `claims.md` removed from `workspace-spec.md` and the demo workspace; `realtime-bridge.md` no longer defines a claims/redline contract.
+
 ## v0.24.1 — 2026-06
 - **Audio-source toggle moved into the control bar.** The Speaker / System pill now sits inline next to Trigger and Detail (short labels 外放 / 系统) instead of being tucked inside the audio panel — one row, three consistent switches. The panel keeps the device dropdown, status hint and BlackHole setup steps; picking System with no virtual device detected toasts and opens that panel (deferred past the click so the outside-click handler doesn't immediately re-close it).
 

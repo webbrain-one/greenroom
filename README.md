@@ -69,23 +69,23 @@ Or **[download `greenroom-console.html`](https://github.com/YunyueLi/greenroom/r
 
 ## What’s inside
 
-- **The whole pipeline as skills.** Eight composable skills — `job-intel`, `story-bank`, `industry-brief`, `interview-script`, `mock-interview`, `debrief`, plus the `greenroom` orchestrator and `claim-ledger` — each usable on its own or chained by one sentence.
+- **The whole pipeline as skills.** Seven composable skills — `job-intel`, `story-bank`, `industry-brief`, `interview-script`, `mock-interview`, `debrief`, plus the `greenroom` orchestrator — each usable on its own or chained by one sentence.
 - **Verbatim scripts, not outlines.** Most tools hand you a bullet list or an obviously AI-written paragraph. greenroom writes spoken-word scripts you can read aloud as-is, to a real style standard (stance, anti-AI-cliché rules, on-the-spot readable formatting). Give it a writing sample and it matches your voice. EN/中文 both covered.
 - **A 155-role encyclopedia.** Function × industry: 155 role playbooks across 15 industries — product, engineering, algorithm·AI, data, design, ops, sales, finance, and verticals from esports to silicon to legal. Each one has must-know concepts, the questions actually asked, the insider “what they’re really screening for,” and a three-deep follow-up chain. Browse it in the [demo](https://yunyueli.github.io/greenroom/#/knowledge).
 - **A local-first single-file console.** Overview, résumé (typeset + a life timeline), experience bank, reading library, roles encyclopedia, a live copilot, and a mock-interview room — one HTML file, no build, bilingual (中文 / English).
 - **Mock interview + live copilot.** A coach that role-plays your interviewer from the real research and grades you; an in-round prompter fed by the same workspace, with a floating window that sits under your camera. BYOK, any OpenAI-compatible model.
 - **No Claude? Generate it anyway.** The console’s “Add role” screen takes a dropped résumé + a pasted JD and generates the workspace files directly (`serve.py /api/setup`).
 - **Honest about screen-share.** No fake “undetectable” claims — macOS 15.4+ killed window-hiding for everyone, and the console says so. The only safe in-room prompt is a second device.
-- **A claim ledger, quietly in the background.** One canonical version of each number and date, so your résumé and your rounds don’t contradict each other. It lives in the footer; it just keeps things consistent.
+- **Numbers carry their source.** Every figure in a script comes with where it came from, so you can answer “how’d you get that?” on the spot — and nothing gets invented.
 
 ## How it works
 
-Your workspace is **one folder of Markdown** — résumé, job files, experience cards, scripts, claims. The console parses it in the browser; the live copilot reads the same files. The generation engine today is **Claude skills**, but the workspace contract is open — a CLI or a hosted agent implements it just the same.
+Your workspace is **one folder of Markdown** — résumé, job files, experience cards, scripts. The console parses it in the browser; the live copilot reads the same files. The generation engine today is **Claude skills**, but the workspace contract is open — a CLI or a hosted agent implements it just the same.
 
 | Layer | What |
 | --- | --- |
 | **Workspace** | A Markdown folder — the single source of truth ([spec](docs/workspace-spec.md)) |
-| **Skills** | The eight-step pipeline; output templates that match the contract |
+| **Skills** | The seven-step pipeline; output templates that match the contract |
 | **`serve.py`** | A zero-dependency reference backend — serves the folder, proxies the model (`/api/answer` · `/api/mock` · `/api/setup`) |
 
 Everything is local-first. Résumé, salary, reasons for leaving — none of it is uploaded. The repo ships only the method, the public knowledge, and a fictional example workspace.
@@ -98,7 +98,7 @@ A public, browsable knowledge base built on a **function × industry** model —
 
 | Path | What | Status |
 | --- | --- | --- |
-| `skills/` | The eight-step prep pipeline (Claude skills, open frontmatter) | ✅ |
+| `skills/` | The seven-step prep pipeline (Claude skills, open frontmatter) | ✅ |
 | `app/greenroom.html` | The product — single-file, zero-dependency, bilingual console | ✅ |
 | `serve.py` | Reference backend (Python stdlib): serve folder + model proxy + workspace generation | ✅ |
 | `knowledge/` | Roles encyclopedia — 155 playbooks × 15 industries (function × industry) | ✅ |

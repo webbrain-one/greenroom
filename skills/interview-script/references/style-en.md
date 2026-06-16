@@ -42,5 +42,5 @@ Test: after each fact, try ending the paragraph right there. Promote a judgment 
 ## 5. Method
 
 - Read the candidate's real speech samples first (interview transcripts, debrief reconstructions). Match their rhythm and vocabulary.
-- Every number must trace to the story bank and the claim ledger. Missing numbers are questions for the candidate, never inventions.
+- Every number must trace to a story bank card and come with its source. Missing numbers are questions for the candidate, never inventions; when no firm number exists, go qualitative.
 - The read-aloud test is final: any sentence the candidate stumbles on gets rewritten.

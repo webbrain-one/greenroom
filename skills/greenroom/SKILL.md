@@ -1,6 +1,6 @@
 ---
 name: greenroom
-description: Interview preparation workbench entry point. Runs the full pipeline from resume + target company + JD to a complete prep workspace (research, experience bank, verbatim scripts, industry brief, claim records), or routes to a single step. Use when the user says they have an interview coming up, wants interview prep, uploads a resume with a target job, mentions 面试准备 / 我要面试了 / 帮我准备面试 / 帮我把面试材料全做出来 / 一条龙, or asks "where do I start". Do NOT use for writing resumes from scratch, salary negotiation after offer, or live in-interview assistance.
+description: Interview preparation workbench entry point. Runs the full pipeline from resume + target company + JD to a complete prep workspace (research, experience bank, verbatim scripts, industry brief), or routes to a single step. Use when the user says they have an interview coming up, wants interview prep, uploads a resume with a target job, mentions 面试准备 / 我要面试了 / 帮我准备面试 / 帮我把面试材料全做出来 / 一条龙, or asks "where do I start". Do NOT use for writing resumes from scratch, salary negotiation after offer, or live in-interview assistance.
 license: MIT
 metadata:
   author: Yunyue Li
@@ -23,14 +23,13 @@ metadata:
 
 | 步 | 调用 | 产出 |
 |----|------|------|
-| 1 | 初始化工作台（见下） | profile.md / claims.md 骨架 |
+| 1 | 初始化工作台（见下） | profile.md 骨架 |
 | 2 | job-intel | `jobs/<slug>/intel.md`（公司与面试官调研、JD 逐条对照、考题预测） |
 | 3 | story-bank | `story-bank.md`（经历卡，含本岗讲法） |
 | 4 | industry-brief | `library/<行业-岗位>-通识.md`（行业与岗位参考阅读） |
 | 5 | interview-script | `jobs/<slug>/script.md`（可朗读逐字稿） |
-| 6 | claim-ledger 建账 | claims.md 成形（静默完成，不当主角） |
 
-收尾：汇报生成清单 + 提示打开控制台 `app/greenroom.html` 阅读；建议面试前跑一次 mock-interview、面试后 24 小时内跑 debrief。这套工作台同时是实时提词后端的取数源（约束 + 逐字稿 + 调研，见 docs/realtime-bridge.md）。
+收尾：汇报生成清单 + 提示打开控制台 `app/greenroom.html` 阅读；建议面试前跑一次 mock-interview、面试后 24 小时内跑 debrief。这套工作台同时是实时提词后端的取数源（逐字稿 + 调研，见 docs/realtime-bridge.md）。
 
 ## 六步方法（单步路由用）
 
@@ -41,9 +40,9 @@ metadata:
 | 3 | 逐字稿 | 口语化、可直接朗读的答题稿 | interview-script | `jobs/<slug>/script.md` |
 | 4 | 行业通识 | 行业格局、岗位画像、高频概念参考阅读 | industry-brief | `library/*.md` |
 | 5 | 模拟面试 | 按面试官背景出题、连续追问、评分 | mock-interview | `jobs/<slug>/rounds/mock-N.md` |
-| 6 | 面后复盘 | 复原问答、记录已说出的口径、回写 | debrief | `jobs/<slug>/rounds/rN-debrief.md` |
+| 6 | 面后复盘 | 复原问答、沉淀本轮要点 | debrief | `jobs/<slug>/rounds/rN-debrief.md` |
 
-口径记录（claims.md）是底层机制而非一个"步骤"：所有 skill 写数字前对它核对、面试后往它回写，保证跨轮一致。它在控制台界面里权重很低（页脚入口），起作用的方式是默默约束生成。
+贯穿所有步骤的底线：生成内容只用候选人真实给出的经历和数字，数字要带得出出处，给不出准确数字就用定性说法，绝不编。
 
 ## 找到或创建工作台
 
@@ -61,19 +60,12 @@ metadata:
 <workspace>/
 ├── profile.md
 ├── story-bank.md
-├── claims.md
 ├── library/
 └── jobs/
 ```
 
-3. 从简历提取生成 `profile.md`（frontmatter `type: profile`）：履历线（时间倒序）、教育背景、关键数字；用户给了风格偏好就加「风格偏好」节。
-4. **敏感事实采集**（口径记录的种子）。逐项问，用户可跳过：
-   - 上家职级和薪资（对外怎么说、对内真实值）
-   - 真实离职原因 vs 对外口径
-   - 简历上每个数字的出处（哪份报表/哪次复盘）
-   - 时间线上有没有需要统一说法的断档或重叠
-5. 把采集结果写进 `claims.md`：红线区放绝不能说错的（职级、离职口径），台账区每行一个口径项，状态 📝草拟。
-6. 建议用户在工作台目录 `git init`，私有保存。**提醒：工作台含敏感数据，永远不要放进公开仓库。**
+3. 从简历提取生成 `profile.md`（frontmatter `type: profile`）：履历线（时间倒序）、教育背景、关键数字；用户给了风格偏好就加「风格偏好」节。提取数字时把出处一并记在 profile.md 里（哪份报表/哪次复盘），后续逐字稿要用；用户记不清出处的数字标「待核」。
+4. 建议用户在工作台目录 `git init`，私有保存。**提醒：工作台含个人简历与面试材料，永远不要放进公开仓库。**
 
 ## 单步路由表
 
@@ -84,7 +76,6 @@ metadata:
 | story-bank.md 为空或缺该岗位讲法 | story-bank |
 | 有调研和经历卡、没 script.md | interview-script |
 | library/ 没有该行业岗位的通识 | industry-brief |
-| 有 script.md、claims.md 里有 📝草拟 或 ⚠️漂移 | claim-ledger 核对更新 |
 | 材料齐了、面试在 48 小时内 | mock-interview |
 | 用户说"刚面完" | debrief |
 

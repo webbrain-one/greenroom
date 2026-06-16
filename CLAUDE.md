@@ -5,7 +5,7 @@
 ## 改动纪律
 
 - **真实个人数据零进入**：本仓库是公开仓库。任何真实候选人的数字、公司名、口径、面试记录都不允许出现；示例只用 `examples/demo-workspace/` 里的虚构人物（林一帆 / 星澜科技 / 远屿资本）。新增示例内容沿用这套虚构世界观。
-- **格式即接口**：`workspace-spec.md` 里的解析契约（script.md 的题卡标记、claims.md 的表列与状态 emoji）被三处同时依赖——skills 的输出模板、`app/greenroom.html` 的 JS 解析器、`docs/realtime-bridge.md` 的取数约定。改任何一处必须三处同步。
+- **格式即接口**：`workspace-spec.md` 里 script.md 的题卡标记（体例行、`**口径**` 等折叠区，逐字稿里每个数字写定口径与出处）被三处同时依赖——skills 的输出模板、`app/greenroom.html` 的 JS 解析器、`docs/realtime-bridge.md` 的取数约定。改任何一处必须三处同步。
 - **示例数据流**：`examples/demo-workspace/` 是源，`app/greenroom.html` 里的 `<!--DEMO:START-->` 块是产物。改了示例后必须跑 `python3 tools/embed-demo.py`。同理 `knowledge/` 是源、`<!--KNOWLEDGE:START-->` 块是产物，改后跑 `python3 tools/embed-knowledge.py`；岗位像素头像 `<!--AVATARS:START-->` 块由 `python3 tools/embed-avatars.py` 生成（DiceBear pixel-art，CC0，构建期需网络），新增/改名岗位后重跑。
 - **界面双语**：控制台所有 chrome 文案走 `I18N` 字典（`data-i18n` / `data-i18n-html` / JS 内 `t()`），新增界面文案必须中英双份；工作台内容本身不翻译。
 - **服务直连契约**：`serve.py` 与 `docs/workspace-spec.md`「工具取数约定」的 `/workspace/bundle`、`/workspace/file` 两端点保持一致，控制台 `tryServer()` 依赖它。

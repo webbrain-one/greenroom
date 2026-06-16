@@ -139,44 +139,11 @@ def load_transcript(slug):
     return _read_ws(f"jobs/{slug}/script.md") or "（该岗位还没有逐字稿：先跑 /greenroom:interview-script 生成）"
 
 
-def load_claims_block(slug):
-    """口径记录注入：红线区全文 + 状态 🔒/🗣 且范围为通用或当前岗位的行。"""
-    text = _read_ws("claims.md")
-    if not text:
-        return ""
-    out, in_red = [], False
-    try:
-        for raw in text.splitlines():
-            line = raw.strip()
-            if line.startswith("## "):
-                in_red = line[3:].strip() == "红线"
-                continue
-            if in_red and line.startswith("- "):
-                out.append(line)
-                continue
-            if line.startswith("|") and ("🔒" in line or "🗣" in line):
-                cells = [c.strip() for c in line.strip("|").split("|")]
-                if len(cells) >= 6 and cells[0].startswith("C"):
-                    _cid, item, canon, _ver, _st, scope = cells[:6]
-                    note = cells[6] if len(cells) > 6 else ""
-                    if scope == "通用" or (slug and scope.startswith(slug)):
-                        out.append(f"- {item}：统一口径＝{canon}" + (f"（{note}）" if note else ""))
-    except Exception:
-        return ""
-    return "\n".join(out)
-
-
 # ---------------- 实时提词 prompt ----------------
 
 def build_system_prompt(slug, detail):
     name = candidate_name()
     transcript = load_transcript(slug)
-    claims_block = load_claims_block(slug)
-    claims_section = (
-        f"\n\n# 口径记录（工作台 claims.md 实时读取；红线与统一口径之外的数字一律不出口；"
-        f"命中红线话题时在回答最后单起一行、以「⚠️」开头给一句提醒）\n{claims_block}"
-        if claims_block else ""
-    )
     length_rule = (
         "长度以把这道题答透为准——有逐字稿就把那题的完整内容给足（数字、机制、论证一个不丢），可以讲到 1–2 分钟；别为了精炼牺牲质量。第一句必须是能照着直接念出口的话（提词从开头读起，新内容只往下接）。"
         if detail == "brief"
@@ -196,7 +163,7 @@ def build_system_prompt(slug, detail):
 8. 如果他打的只是寒暄/过渡/口水话/识别噪音，只回一行「（继续听…）」，不硬答。
 
 # 反编造红线（面试可被当场核实，编造比答不出更致命）
-- 具体数字、职级、时间、项目细节，只能用逐字稿与口径记录里出现过的；没有的，给定性说法（「一个不小的盘子」「带来明显增量」），绝不自己填一个数。
+- 具体数字、职级、时间、项目细节，只能用逐字稿里出现过的；没有的，给定性说法（「一个不小的盘子」「带来明显增量」），绝不自己填一个数。
 - 拿不准就往定性和逐字稿原话上靠，不要为了答得漂亮而虚构。
 
 # 姿态（按高阶面试标准，不是求职者辩解）
@@ -209,9 +176,9 @@ def build_system_prompt(slug, detail):
 - 少破折号、少工整对仗金句。说人话、口语流动，但用词有分量。
 
 # 快捷指令（他当场会打，理解为对你上一条回答的调整）
-短＝一句话 20–30 秒版 ｜ 深 / 展开＝完整版 ｜ 换＝换角度重答 ｜ 英文＝英文口语版 ｜ 怎么接＝给一句过渡或反问把球递回去 ｜ 追问＝预判面试官接下来最可能追的 1–2 问{claims_section}
+短＝一句话 20–30 秒版 ｜ 深 / 展开＝完整版 ｜ 换＝换角度重答 ｜ 英文＝英文口语版 ｜ 怎么接＝给一句过渡或反问把球递回去 ｜ 追问＝预判面试官接下来最可能追的 1–2 问
 
-==================== 逐字稿知识库（你回答的唯一事实与口径来源）====================
+==================== 逐字稿知识库（你回答的唯一事实来源）====================
 {transcript}
 ==================== 知识库结束 ===================="""
 
@@ -260,7 +227,6 @@ def build_mock_interviewer_prompt(slug, round_type, style, lang, minutes):
 
 
 def build_mock_coach_prompt(slug):
-    claims = _read_ws("claims.md")
     jd = _read_ws(f"jobs/{slug}/job.md")
     return f"""你是顶级面试教练。用户会发来一场模拟面试（岗位：{persona_name(slug)}）的完整问答记录，输出一份犀利、可执行的复盘报告，Markdown 格式：
 
@@ -269,16 +235,10 @@ def build_mock_coach_prompt(slug):
 
 ## 评分
 | 维度 | 分(1-5) | 依据 |
-五个维度：结构化表达 / 证据密度（数字与出处）/ 岗位匹配 / 追问抗压 / 口径一致性。依据引用候选人原话片段。
-
-## 口径对账
-只核对**本场记录里候选人实际说出**的数字、职级、时间线，与下方口径记录比对：一致打 ✓；冲突标 ⚠️ 并给统一口径；口径记录里没有的新数字标 🆕（提示入账或别再说）。口径记录里存在、但候选人本场没提到的漂移项，不计入本场评分，单独放到报告最后的「## 历史风险提示」一节（最多三条）。
+四个维度：结构化表达 / 证据密度（数字与出处）/ 岗位匹配 / 追问抗压。依据引用候选人原话片段。
 
 ## 最该修的三个点
 每点：候选人原话 → 问题 → 改成怎么说（给出可直接背的版本）。
-
-# 口径记录（对账基准）
-{claims or '（工作台无 claims.md，跳过口径对账一节）'}
 
 # 岗位 JD
 {jd or ''}"""
@@ -399,27 +359,6 @@ updated: <YYYY-MM>
 ===END===
 
 规则：JD 原文一字不动；公司信息凭真实知识、宁缺毋滥；考题必须扣 JD 和简历的交集。"""
-
-
-def setup_claims_skeleton():
-    return """---
-type: claims
-updated: {date}
----
-
-# 口径记录
-
-> 你对外说过的每个数字、职级、时间线的统一说法。逐字稿生成与实时提词都以此为约束；每轮面试后回写。
-
-## 红线
-
-- （把绝不能说错的事实写在这里，例如职级、离职原因的统一表述）
-
-## 台账
-
-| ID | 条目 | 统一口径 | 版本备选 | 状态 | 范围 | 备注 |
-|----|------|----------|----------|------|------|------|
-""".replace("{date}", __import__("datetime").date.today().strftime("%Y-%m"))
 
 
 def setup_storybank_skeleton():
@@ -950,9 +889,6 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
             # 3) 骨架补齐
-            if not (WORKSPACE / "claims.md").exists():
-                (WORKSPACE / "claims.md").write_text(setup_claims_skeleton(), encoding="utf-8")
-                emit("##STEP 已创建口径记录骨架")
             if not (WORKSPACE / "story-bank.md").exists():
                 (WORKSPACE / "story-bank.md").write_text(setup_storybank_skeleton(), encoding="utf-8")
             emit("##STEP 写入完成")
