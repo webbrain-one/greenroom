@@ -26,6 +26,7 @@ my-greenroom/                      # 工作台根目录（名字随意，私有�
         └── rounds/
             ├── mock-1.md          # 模拟面试记录（第 1 次）
             ├── r1-debrief.md      # 第 1 轮真实面试复盘
+            ├── r2-prep.md         # 第 2 轮赛前备战稿（可选）
             └── r2-debrief.md
 ```
 
@@ -37,9 +38,9 @@ my-greenroom/                      # 工作台根目录（名字随意，私有�
 
 ```yaml
 ---
-type: profile | resume | story-bank | job | intel | script | debrief | mock
+type: profile | resume | story-bank | job | intel | script | debrief | mock | round-prep
 job: <slug>            # jobs/ 下的文件填所属岗位
-round: 1               # debrief / mock 填轮次
+round: 1               # debrief / mock / round-prep 填轮次
 updated: 2026-06-10
 ---
 ```
@@ -155,6 +156,12 @@ updated: 2026-06-10
 ### jobs/<slug>/rounds/mock-N.md（模拟面试）
 
 mock-interview skill 输出：逐题问答记录 + 评分（结构 / 证据密度 / 数字有无出处 / 时长 / 背诵感）+ 修订建议。
+
+### jobs/<slug>/rounds/rN-prep.md（赛前备战，可选）
+
+`type: round-prep`。某一轮面试前的作战稿——方案要点、叙事调整、反问设计、可直接念的口语段。控制台在「轮次记录」里渲染成「备战」卡（与「真实复盘」用不同色区分），按 `round` 排在同轮复盘之前。
+
+> 控制台对岗位目录里**任何**它不认识的 `.md` 都会兜底渲染成「材料」卡，绝不静默丢弃——放进 `jobs/<slug>/` 的文件不会凭空消失。`round-prep` 只是其中一类被赋予了专门的「备战」样式。
 
 ## 工具取数约定
 

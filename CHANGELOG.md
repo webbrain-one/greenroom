@@ -2,6 +2,11 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.26.0 — 2026-06
+**The console no longer silently drops job files, and pre-round prep gets a first-class card.** The job view recognized only five file types (job / intel / script / debrief / mock); any other `.md` in a job folder — a pre-round battle-plan, a stray note — was parsed and then thrown away with no warning. Now nothing vanishes.
+- **console (`app/greenroom.html`):** `buildWorkspace` keeps every unrecognized `.md` instead of discarding it. New `round-prep` type renders as a **Prep / 备战** card in Rounds (amber, distinct from the green Debrief card), sorted before that round's debrief and open by default when it's the latest; any other unknown type falls back to a neutral **Doc / 材料** card. Robust round-number parse (`R2` → 2). Two new bilingual i18n keys (`rk_prep`, `rk_doc`).
+- **docs & examples:** `workspace-spec.md` documents the `round-prep` type and the no-silent-drop guarantee; the demo workspace gains a `round-prep` example so the Prep card shows under `?demo`.
+
 ## v0.25.0 — 2026-06
 **Breaking — removed the claim-ledger skill and the cross-round "claims log" feature, product-wide.** Tracking whether your wording stays consistent across rounds was a premise that didn't earn its complexity: real interviewers don't diff your answers across rounds, and keeping a ledger pulled focus from the actual deliverable. greenroom now centers squarely on getting your whole interview kit ready — job intel, story bank, say-it-out-loud scripts, a 155-role encyclopedia, mock interviews with coaching, and live prompting.
 - **skills:** deleted `claim-ledger`; the suite is now **7 skills** (greenroom orchestrator + job-intel / story-bank / interview-script / industry-brief / mock-interview / debrief). Stripped claim/ledger references from the remaining skills and both plugin manifests. The anti-fabrication rule — *numbers carry their source, never invent one* — stays; that's honesty, not ledger-keeping.
