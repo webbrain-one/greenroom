@@ -2,6 +2,11 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.27.0 — 2026-06
+**Closed roles sink into a collapsed section instead of cluttering the overview.** Once a role's `status` is `closed`, it leaves the active grid and drops into a folded **Closed / 已关闭** area at the bottom of the overview — collapsed by default, with a count.
+- **console (`app/greenroom.html`):** the overview partitions roles into active vs. closed. Active roles render in the grid as before; closed roles move into a native `<details>` disclosure below (zero-JS toggle, dimmed cards). The headline **Active roles / 在投岗位** stat — plus the script-question and round totals — now counts active roles only, matching its own label. Two new bilingual i18n keys (`sect_closed`, `ov_all_closed`) and an all-closed fallback line for the active grid.
+- **demo:** the demo workspace gains a closed role (云梭智能) so the folded section is visible under `?demo`.
+
 ## v0.26.0 — 2026-06
 **The console no longer silently drops job files, and pre-round prep gets a first-class card.** The job view recognized only five file types (job / intel / script / debrief / mock); any other `.md` in a job folder — a pre-round battle-plan, a stray note — was parsed and then thrown away with no warning. Now nothing vanishes.
 - **console (`app/greenroom.html`):** `buildWorkspace` keeps every unrecognized `.md` instead of discarding it. New `round-prep` type renders as a **Prep / 备战** card in Rounds (amber, distinct from the green Debrief card), sorted before that round's debrief and open by default when it's the latest; any other unknown type falls back to a neutral **Doc / 材料** card. Robust round-number parse (`R2` → 2). Two new bilingual i18n keys (`rk_prep`, `rk_doc`).
