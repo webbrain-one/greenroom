@@ -2,6 +2,12 @@
 
 All notable changes to greenroom. Versions track `.claude-plugin/plugin.json`.
 
+## v0.28.0 — 2026-06
+**Brand identity: a real icon, favicons, an OG image and a PWA manifest.** greenroom gets its own mark — a backstage dressing-room door ajar with a warm glow and a gold star (the green room before you walk on stage), on the brand-green field.
+- **Icon set:** `icon.svg` master (squircle) plus a full-bleed `brand/icon-square.svg`, rasterized to `favicon-32.png`, `apple-touch-icon.png` (180), and maskable `icon-192/512.png` — all reproducible via `brand/build-icons.sh` (headless Chrome, no extra deps).
+- **Social + PWA:** a 1200×630 `og.png` (mark + wordmark + tagline) wired into the landing's Open Graph and Twitter card; `site.webmanifest` with maskable icons and theme color; favicon links and `theme-color` added to `index.html` `<head>`.
+- **Console + README:** `app/greenroom.html` carries the mark as an inline data-URI favicon (resolves from any serve root); both README headers now show it.
+
 ## v0.27.0 — 2026-06
 **Closed roles sink into a collapsed section instead of cluttering the overview.** Once a role's `status` is `closed`, it leaves the active grid and drops into a folded **Closed / 已关闭** area at the bottom of the overview — collapsed by default, with a count.
 - **console (`app/greenroom.html`):** the overview partitions roles into active vs. closed. Active roles render in the grid as before; closed roles move into a native `<details>` disclosure below (zero-JS toggle, dimmed cards). The headline **Active roles / 在投岗位** stat — plus the script-question and round totals — now counts active roles only, matching its own label. Two new bilingual i18n keys (`sect_closed`, `ov_all_closed`) and an all-closed fallback line for the active grid.

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="greenroom">
+<title>greenroom</title>
+<rect width="1024" height="1024" rx="232" fill="#2F7D4F"/>
+<path d="M348 808 L612 808 L708 944 L252 944 Z" fill="#E9CE92"/>
+<path d="M408 808 L552 808 L604 944 L356 944 Z" fill="#F6E8BE"/>
+<rect x="332" y="150" width="360" height="664" rx="14" fill="#21503A"/>
+<rect x="372" y="190" width="280" height="624" fill="#F5E1AC"/>
+<path d="M372 190 L540 232 L540 770 L372 814 Z" fill="#285F40"/>
+<path d="M372 190 L398 196 L398 808 L372 814 Z" fill="#173E2A"/>
+<path d="M540 232 L540 770" fill="none" stroke="#F6E8BE" stroke-width="6" opacity="0.5"/>
+<path d="M456 252 L474 306 L530 306 L484 339 L502 393 L456 360 L410 393 L428 339 L382 306 L439 306 Z" fill="#EBC06A"/>
+</svg>

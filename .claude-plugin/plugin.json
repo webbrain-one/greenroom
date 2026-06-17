@@ -1,7 +1,7 @@
 {
   "name": "greenroom",
   "displayName": "Greenroom · 候场",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "description": "Open-source interview prep workbench: 6 skills covering the full loop — job intel, story bank, verbatim scripts, industry briefs, mock interviews, debriefs — plus a local-first console to read it all.",
   "author": {
     "name": "Yunyue Li",
